@@ -219,7 +219,7 @@ describe("handlePendingApprovals — batch confirmation", () => {
       id:        "pa_2",
       toolName:  "cancel_subscription",
       toolInput: {},
-      preview:   "Cancel Evia subscription",
+      preview:   "Cancel Eviacares subscription",
       proposedAt: new Date(Date.now() - 1_000).toISOString(),
     }),
     makePending({
@@ -267,7 +267,7 @@ describe("handlePendingApprovals — batch confirmation", () => {
     });
     const [systemPrompt] = hoisted.quickCompleteMock.mock.calls[0] as [string];
     expect(systemPrompt).toContain("1. Cancel appointment appt_1");
-    expect(systemPrompt).toContain("2. Cancel Evia subscription");
+    expect(systemPrompt).toContain("2. Cancel Eviacares subscription");
   });
 
   it("NO rejects ALL pending actions without executing any", async () => {
@@ -343,7 +343,7 @@ describe("handlePendingApprovals — batch confirmation", () => {
 
 // ── Account deletion (founder, 2026-10-03): only the exact phrase executes ──────
 describe("delete_account — the exact phrase, never a casual yes", () => {
-  const deletion = () => makePending({ id: "pa_del", toolName: "delete_account", toolInput: { userId: "u1" }, preview: "Permanently delete this Evia account" });
+  const deletion = () => makePending({ id: "pa_del", toolName: "delete_account", toolInput: { userId: "u1" }, preview: "Permanently delete this Eviacares account" });
   const sent = () => hoisted.sendMessageMock.mock.calls.map((c: any[]) => c[1]);
 
   it("isDeleteAccountPhrase accepts the phrase in any casing / punctuation and nothing else", () => {

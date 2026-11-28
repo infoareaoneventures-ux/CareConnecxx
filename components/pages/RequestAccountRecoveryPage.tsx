@@ -39,14 +39,14 @@ export default function RequestAccountRecoveryPage() {
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-16">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center space-y-2">
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Evia</div>
+          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Eviacares</div>
         </div>
 
         {sent ? (
           <div className="text-center space-y-4">
             <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Check your email</h2>
             <p className="text-ink-600 text-sm">
-              If that email matches an Evia account, we just sent a link to change the phone number on it. The link
+              If that email matches an Eviacares account, we just sent a link to change the phone number on it. The link
               expires in 30 minutes.
             </p>
             <Link to="/login" className="inline-block text-ink-600 hover:text-ink-900 text-sm font-medium underline underline-offset-2">

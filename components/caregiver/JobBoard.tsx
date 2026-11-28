@@ -371,7 +371,7 @@ export const JobBoard: React.FC<JobBoardProps> = ({ onShowToast, profile, hideAp
             // Move to the Accepted view so the card is still in sight (2026-11-11: Accept removed the card from the
             // current view and left an empty list with no message), and say what happens next.
             setIvFilter('accepted');
-            onShowToast('Interview accepted. You can find it under Accepted, and Evia will text you the call link before it starts.', 'success');
+            onShowToast('Interview accepted. You can find it under Accepted, and Eviacares will text you the call link before it starts.', 'success');
         } catch {
             onShowToast('Failed to accept interview', 'error');
         } finally {

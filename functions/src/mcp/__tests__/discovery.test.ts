@@ -124,7 +124,7 @@ describe("discovery tools", () => {
       expect(r.success).toBe(true);
     });
 
-    it("an account with no published profile is flagged so Evia never quotes the page defaults as facts", async () => {
+    it("an account with no published profile is flagged so Eviacares never quotes the page defaults as facts", async () => {
       hoisted.docState.set("users/cg9", { firstName: "New", lastName: "Caregiver" });
       const r = await handleToolCall("get_caregiver_info", { caregiverId: "cg9" }) as any;
       expect(r.success).toBe(true);

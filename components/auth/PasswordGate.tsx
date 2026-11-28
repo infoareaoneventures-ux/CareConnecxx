@@ -68,7 +68,7 @@ export const PasswordGate: React.FC<{ children: React.ReactNode }> = ({ children
       <div className="w-full max-w-sm space-y-8">
 
         <div className="text-center space-y-2">
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Evia</div>
+          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Eviacares</div>
           <p className="text-ink-500 text-sm">Enter access code to continue</p>
         </div>
 

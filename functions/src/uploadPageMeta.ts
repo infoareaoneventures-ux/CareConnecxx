@@ -26,7 +26,7 @@ export function buildUploadMeta(pathname: string): ProfileMeta {
   const appUrl = getAppUrl();
   if (/^\/bgcheck(\/|$)/i.test(pathname)) {
     return {
-      title:       "Authorize your background check — Evia",
+      title:       "Authorize your background check — Eviacares",
       description: "Review the disclosure and authorize your background check — it's already included in your membership and takes about a minute.",
       image:       `${appUrl}/icon-512.png`,
       url:         `${appUrl}/bgcheck`,
@@ -35,7 +35,7 @@ export function buildUploadMeta(pathname: string): ProfileMeta {
   const isPhoto = /^\/upload\/photo(\/|$)/i.test(pathname);
   if (isPhoto) {
     return {
-      title:       "Add your profile photo — Evia",
+      title:       "Add your profile photo — Eviacares",
       description: "A clear, friendly headshot helps families see who they're trusting. Tap to upload — it takes 30 seconds.",
       image:       `${appUrl}/icon-512.png`,
       url:         `${appUrl}/upload/photo`,
@@ -44,7 +44,7 @@ export function buildUploadMeta(pathname: string): ProfileMeta {
   // /upload/transport retired (2026-10-06): transport documents are no longer
   // collected — Transportation is the service plus the driving record (MVR).
   return {
-    title:       "No documents needed — Evia",
+    title:       "No documents needed — Eviacares",
     description: "Transportation documents are no longer collected. Offer Transportation on your profile and the driving record check runs with your membership.",
     image:       `${appUrl}/icon-512.png`,
     url:         `${appUrl}/upload/transport`,

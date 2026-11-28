@@ -59,7 +59,7 @@ export const ActingBanner: React.FC = () => {
     return (
       <div data-acting-banner className="sticky top-0 z-[60] bg-slate-700 text-white text-sm px-4 py-2 flex items-center gap-3 flex-wrap shadow">
         <Shield className="w-4 h-4 shrink-0" />
-        <span>Viewing <strong>{actingFor.name}</strong>'s pages as the Evia team — <strong>nothing is saved or texted</strong>. To make a change, ask them for a YES from their admin page.</span>
+        <span>Viewing <strong>{actingFor.name}</strong>'s pages as the Eviacares team — <strong>nothing is saved or texted</strong>. To make a change, ask them for a YES from their admin page.</span>
         <div className="ml-auto flex items-center gap-2">
           <button onClick={() => { stopActing(); navigate('/admin'); }} className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900">
             <ArrowLeft className="w-3 h-3" /> Back to admin
@@ -86,7 +86,7 @@ export const ActingBanner: React.FC = () => {
     <div data-acting-banner className="sticky top-0 z-[60] bg-emerald-700 text-white text-sm px-4 py-2 flex items-center gap-3 flex-wrap shadow">
       <Shield className="w-4 h-4 shrink-0" />
       <span>
-        Acting for <strong>{actingFor.name}</strong> as the Evia team, allowed by their YES until {untilLabel}
+        Acting for <strong>{actingFor.name}</strong> as the Eviacares team, allowed by their YES until {untilLabel}
         <span className="ml-2 font-mono text-xs opacity-90">{mm}:{ss}</span>
       </span>
       <span className="text-xs opacity-80 hidden md:inline">Everything you do here is recorded under your name and texted to them. Payment, identity and background-check steps stay with them: send the link from their admin page.</span>

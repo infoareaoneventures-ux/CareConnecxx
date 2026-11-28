@@ -38,7 +38,7 @@ vi.mock("../../utils/caregiverPhone", () => ({ resolveCaregiverPhone: vi.fn(asyn
 
 import {
   runCaregiverTimesheetReminders, shouldRemindUnsubmitted, correctionReminderDue, hoursLeftLabel,
-  UNSUBMITTED_AFTER_MS, UNSUBMITTED_MAX_AGE_MS, CORRECTION_WARN_MS,
+  UNSUBMITTED_AFTER_MS, UNSUBMITTED_MAX_AGE_MS, UNSUBMITTED_REPEAT_MS, CORRECTION_WARN_MS,
 } from "../caregiverTimesheetReminders";
 
 // 2099-02-10 is PST. A visit ended 2099-02-10 at 5:10 PM Pacific.
@@ -49,12 +49,14 @@ const shift = (id: string, over: Record<string, unknown> = {}) => hoisted.docs.s
 beforeEach(() => { hoisted.docs.clear(); hoisted.updates.length = 0; hoisted.bells.length = 0; hoisted.sends.length = 0; hoisted.docs.set("agent_sessions/+1408", { caregiverId: "cg1" }); });
 
 describe("the decisions", () => {
-  it("unsubmitted: a day after the end, within a week, once", () => {
-    expect(shouldRemindUnsubmitted(ENDED, ENDED + UNSUBMITTED_AFTER_MS - 1000, false)).toBe(false);
-    expect(shouldRemindUnsubmitted(ENDED, ENDED + UNSUBMITTED_AFTER_MS, false)).toBe(true);
-    expect(shouldRemindUnsubmitted(ENDED, ENDED + UNSUBMITTED_MAX_AGE_MS + 1000, false)).toBe(false);
-    expect(shouldRemindUnsubmitted(ENDED, NOW, true)).toBe(false);
-    expect(shouldRemindUnsubmitted(null, NOW, false)).toBe(false);
+  it("unsubmitted: a day after the end, within a week, then two days apart, three at most", () => {
+    expect(shouldRemindUnsubmitted(ENDED, ENDED + UNSUBMITTED_AFTER_MS - 1000, null, 0)).toBe(false);
+    expect(shouldRemindUnsubmitted(ENDED, ENDED + UNSUBMITTED_AFTER_MS, null, 0)).toBe(true);
+    expect(shouldRemindUnsubmitted(ENDED, ENDED + UNSUBMITTED_MAX_AGE_MS + 1000, null, 0)).toBe(false);
+    expect(shouldRemindUnsubmitted(ENDED, NOW + UNSUBMITTED_REPEAT_MS - 1000, NOW, 1)).toBe(false);
+    expect(shouldRemindUnsubmitted(ENDED, NOW + UNSUBMITTED_REPEAT_MS, NOW, 1)).toBe(true);
+    expect(shouldRemindUnsubmitted(ENDED, NOW + UNSUBMITTED_REPEAT_MS, NOW, 3)).toBe(false);
+    expect(shouldRemindUnsubmitted(null, NOW, null, 0)).toBe(false);
   });
   it("correction: inside the last 3 hours before the auto-accept, once; hours left rounds up", () => {
     const by = NOW + 2 * 3_600_000;
@@ -71,7 +73,7 @@ describe("the run", () => {
   it("texts + bells an unsubmitted visit once, skips one that has hours, stamps the shift", async () => {
     shift("s1");
     shift("s2"); hoisted.docs.set("shiftHours/s2", { status: "pending_client_review" });
-    shift("s3", { caraSubmitReminderSentAt: "x" });
+    shift("s3", { caraSubmitReminderSentAt: new Date(NOW - 3_600_000).toISOString() });
     const r = await runCaregiverTimesheetReminders(NOW);
     expect(r.unsubmitted).toBe(1); expect(r.skipped).toBe(2);
     expect(hoisted.sends).toHaveLength(1);
@@ -81,6 +83,12 @@ describe("the run", () => {
     // Second run: nothing new.
     const again = await runCaregiverTimesheetReminders(NOW + 3_600_000);
     expect(again.unsubmitted).toBe(0); expect(hoisted.sends).toHaveLength(1);
+  });
+  it("follows up on days 3 and 5 while the hours are still missing, each with its own bell, then stops", async () => {
+    shift("s1");
+    for (const at of [NOW, NOW + UNSUBMITTED_REPEAT_MS, NOW + 2 * UNSUBMITTED_REPEAT_MS, NOW + 3 * UNSUBMITTED_REPEAT_MS - 3_600_000]) await runCaregiverTimesheetReminders(at);
+    expect(hoisted.sends).toHaveLength(3);
+    expect(hoisted.bells.map((b) => b.eventId)).toEqual(["submit-reminder", "submit-reminder-2", "submit-reminder-3"]);
   });
   it("texts + bells a correction 3 hours before it auto-accepts, once; not earlier, not after", async () => {
     const by = new Date(NOW + 2 * 3_600_000 + 1).toISOString();
@@ -94,7 +102,7 @@ describe("the run", () => {
     const again = await runCaregiverTimesheetReminders(NOW + 3_600_000);
     expect(again.corrections).toBe(0);
   });
-  it("no Evia session (or opted out) → no text, and so no bell either (bell ⇄ text, C11); the visit is still stamped", async () => {
+  it("no Eviacares session (or opted out) → no text, and so no bell either (bell ⇄ text, C11); the visit is still stamped", async () => {
     shift("s1", { caregiverId: "cg2" });
     const r = await runCaregiverTimesheetReminders(NOW);
     expect(r.unsubmitted).toBe(1);

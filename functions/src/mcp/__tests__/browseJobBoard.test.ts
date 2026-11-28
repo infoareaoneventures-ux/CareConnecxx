@@ -108,7 +108,7 @@ describe("browse_job_board — the sidebar filters pass through, validated", () 
     expect(sendJobList.mock.calls[1][3]).toEqual({ sort: "newest", limit: undefined, filters: { days: ["Sat", "Sun"] }, more: false, refine: true });
   });
 
-  it("without an Evia conversation the tool refuses (nothing is texted)", async () => {
+  it("without an Eviacares conversation the tool refuses (nothing is texted)", async () => {
     findCaregiverSession.mockResolvedValueOnce(null);
     const r = await handleToolCall("browse_job_board", { caregiverId: CAREGIVER, filters: { payMin: 25 } }) as any;
     expect(r._toolError).toBe(true);

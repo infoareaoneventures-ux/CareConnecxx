@@ -110,7 +110,7 @@ export async function handleInstantPayoutConfirm(caregiverId: string, phone: str
   else if (await isBackOutRequest(text, q)) action = "cancel";
   else if (await isQuestionOrOther(text, q)) { await sendMessage(chatId, await answerMidFlow(text, q, { facts: CASH_OUT_FACTS(previewCents) })); return; } // confirmation stays parked
   else {
-    const v = await quickComplete("Evia showed the care provider their instant payout amount and asked \"Want me to send it now?\". Classify: SEND (yes / go ahead / send it / cash out), CANCEL (no / hold off / not yet / wait), or OTHER.\nReply with ONLY the word.", text, { maxTokens: 5 }).catch(() => "OTHER");
+    const v = await quickComplete("Eviacares showed the care provider their instant payout amount and asked \"Want me to send it now?\". Classify: SEND (yes / go ahead / send it / cash out), CANCEL (no / hold off / not yet / wait), or OTHER.\nReply with ONLY the word.", text, { maxTokens: 5 }).catch(() => "OTHER");
     action = v.toUpperCase().startsWith("SEND") ? "send" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
   }
   if (action === "other") { await reaskOnce(chatId, DIDNT_CATCH, q); return; }

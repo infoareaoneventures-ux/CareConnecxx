@@ -5,14 +5,14 @@ import { functions } from '../../lib/firebase';
 
 
 const MESSAGES: Record<string, { title: string; body: string }> = {
-  payment:           { title: 'Payment set up!',        body: "Evia is already searching for care providers. You'll hear from her shortly." },
-  identity:          { title: 'Identity verified!',     body: "You're all set. Evia will continue your onboarding." },
+  payment:           { title: 'Payment set up!',        body: "Eviacares is already searching for care providers. You'll hear from her shortly." },
+  identity:          { title: 'Identity verified!',     body: "You're all set. Eviacares will continue your onboarding." },
   photo_upload:      { title: 'Photo uploaded!',        body: 'Your profile photo is saved. Almost done!' },
-  background_check:  { title: 'Background check started!', body: "Results usually arrive in 1–3 days. Evia will text you." },
-  stripe_connect:    { title: 'Payout account ready!', body: "You're all set to get paid. Evia will text you next steps." },
+  background_check:  { title: 'Background check started!', body: "Results usually arrive in 1–3 days. Eviacares will text you." },
+  stripe_connect:    { title: 'Payout account ready!', body: "You're all set to get paid. Eviacares will text you next steps." },
   quick_confirm:     { title: 'Confirmed!',             body: 'Your request has been confirmed.' },
-  interview_confirm: { title: 'Interview confirmed!',   body: "Evia will send you the video link 30 minutes before." },
-  booking_confirm:   { title: 'Booked!',                body: "Your visits are confirmed. Evia will send details." },
+  interview_confirm: { title: 'Interview confirmed!',   body: "Eviacares will send you the video link 30 minutes before." },
+  booking_confirm:   { title: 'Booked!',                body: "Your visits are confirmed. Eviacares will send details." },
 };
 
 // stripe_connect is verified server-side before we celebrate: Stripe fires the
@@ -24,8 +24,8 @@ type StripeVerifyState = 'checking' | 'ok' | 'incomplete' | 'unverified' | 'expi
 const STRIPE_STATE_COPY: Record<Exclude<StripeVerifyState, 'ok'>, { title: string; body: string }> = {
   checking:   { title: 'Confirming with Stripe…', body: 'One moment — checking that your payout account is fully set up.' },
   incomplete: { title: 'One more step for payouts', body: "Your Stripe payout setup isn't finished yet — tap below to pick up right where you left off." },
-  unverified: { title: "We're confirming your setup", body: "We couldn't confirm your payout setup just yet. Evia will text you as soon as Stripe confirms — no action needed." },
-  expired:    { title: 'This link has expired', body: "Reply to Evia's text and ask for your payout link — she'll send you a fresh one right away." },
+  unverified: { title: "We're confirming your setup", body: "We couldn't confirm your payout setup just yet. Eviacares will text you as soon as Stripe confirms — no action needed." },
+  expired:    { title: 'This link has expired', body: "Reply to Eviacares' text and ask for your payout link — she'll send you a fresh one right away." },
 };
 
 export default function GenericSuccessPage() {
@@ -145,13 +145,13 @@ export default function GenericSuccessPage() {
       )}
       {stripeState === 'incomplete' && !finishUrl && (
         <p className="text-ink-600 text-sm max-w-xs mx-auto">
-          Reply to Evia's text and she'll send you a fresh setup link.
+          Reply to Eviacares' text and she'll send you a fresh setup link.
         </p>
       )}
 
       {showSuccess && (
         <p className="text-ink-400 text-sm">
-          Returning to Evia in {count}…
+          Returning to Eviacares in {count}…
         </p>
       )}
 

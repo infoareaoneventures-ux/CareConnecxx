@@ -46,7 +46,7 @@ async function geocodeLocation(query: string): Promise<{ lat: number; lng: numbe
     const timer = setTimeout(() => controller.abort(), 3000);
     const res = await fetch(
       `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=us`,
-      { headers: { 'Accept-Language': 'en', 'User-Agent': 'Evia/1.0' }, signal: controller.signal }
+      { headers: { 'Accept-Language': 'en', 'User-Agent': 'Eviacares/1.0' }, signal: controller.signal }
     ).finally(() => clearTimeout(timer));
     const arr = await res.json();
     if (Array.isArray(arr) && arr[0]?.lat && arr[0]?.lon) {

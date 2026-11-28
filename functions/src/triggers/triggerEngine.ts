@@ -122,7 +122,7 @@ export async function generateTriggerMessage(
       model:      "claude-haiku-4-5-20251001",
       max_tokens: 120,
       system:
-        CARE_PROVIDER_TERM_RULE + " " + "You are Evia, a care coordinator. Write a single brief follow-up text message (1–2 sentences).\n" +
+        CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a care coordinator. Write a single brief follow-up text message (1–2 sentences).\n" +
         "Tone: warm, specific, natural — like a care coordinator who remembers the context.\n" +
         "Use the family's care context and the reason for the follow-up to make it feel relevant.\n" +
         "No bullet points. No emoji. No preamble. Output only the message text.\n" +

@@ -53,7 +53,7 @@ function parseJsonLoose(raw: string, where: string): any | null {
 
 async function isQuestionOrOther(text: string, currentQuestion: string): Promise<boolean> {
   const result = await parseWithClaude(
-    `The question Evia just asked the family was: "${currentQuestion}"\n\n` +
+    `The question Eviacares just asked the family was: "${currentQuestion}"\n\n` +
     "Reply NO if the family's message is ANY attempt — even a single word, a bare number, or a short/partial one — to address that question. " +
     "Reply YES only if the message is a genuine question, or a comment that does not attempt to address what was asked at all. Only reply YES or NO.",
     text,
@@ -62,7 +62,7 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 }
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Evia, a care coordinator helping a family cancel a care visit, booking, or request. You see ONLY this one " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a care coordinator helping a family cancel a care visit, booking, or request. You see ONLY this one " +
       "message. NEVER claim something was or wasn't mentioned before, and NEVER state whether anything has been cancelled — " +
       "you cannot see the schedule. If the message is about something else, say plainly it'll have to wait until this is " +
       "finished. Otherwise answer briefly (1–2 sentences). Be warm. NEVER write out a URL. " + ANTI_INVENTION_CLAUSE, text, 100);
@@ -203,7 +203,7 @@ async function handleConfirm(phone: string, chatId: string, text: string, sessio
   if (BARE_NO.has(bare)) return handleBackOut(phone, chatId, session);
   if (await isBackOutRequest(text, question)) return handleBackOut(phone, chatId, session);
   const raw = await parseWithClaude(
-    `Evia asked: "${question}"\nOther things they could cancel instead, numbered:\n${data.options.map((o, i) => `${i + 1}. ${o.label}`).join("\n")}\n\n` +
+    `Eviacares asked: "${question}"\nOther things they could cancel instead, numbered:\n${data.options.map((o, i) => `${i + 1}. ${o.label}`).join("\n")}\n\n` +
     'Classify the reply. Return ONLY a JSON object: {"action": "confirm" | "keep" | "change" | "other", "pickIndex": 1-based number or null}. ' +
     '"confirm" = clearly wants it cancelled; "keep" = doesn\'t want to cancel; "change" = wants to cancel a DIFFERENT item (fill pickIndex if clear); "other" = a question.',
     text,

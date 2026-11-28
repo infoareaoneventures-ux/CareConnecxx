@@ -4,8 +4,9 @@
 // "yes" to adding both, on both sides: a bell the Payments page shows + a text).
 //
 //   • Unsubmitted hours — a visit ended (or was logged) a day ago and still has
-//     no shiftHours record: "Reply SUBMIT". Once per visit, only while the visit
-//     ended within the last week, so a deploy never texts about ancient visits.
+//     no shiftHours record: "Say submit". Up to three times, two days apart
+//     (about day 1, 3 and 5 — founders, 2026-11-28; it was once), only while the
+//     visit ended within the last week, so a deploy never texts about ancient visits.
 //   • Correction waiting — the family proposed a correction and the caregiver
 //     hasn't answered; 3 hours before the 24-hour auto-accept: "Reply REVIEW".
 //     Once per correction.
@@ -27,6 +28,9 @@ const DAY_MS = 24 * HOUR_MS;
 export const UNSUBMITTED_AFTER_MS = DAY_MS;
 /** … but never for a visit that ended more than a week ago. */
 export const UNSUBMITTED_MAX_AGE_MS = 7 * DAY_MS;
+/** … repeated this far apart, at most this many times. */
+export const UNSUBMITTED_REPEAT_MS = 2 * DAY_MS;
+export const UNSUBMITTED_MAX_REMINDERS = 3;
 /** Remind about a correction this long before it auto-accepts. */
 export const CORRECTION_WARN_MS = 3 * HOUR_MS;
 
@@ -44,9 +48,10 @@ export function tsMs(v: unknown): number | null {
 }
 const shortDate = (ms: number) => new Date(ms).toLocaleDateString("en-US", { timeZone: DEFAULT_TZ, month: "short", day: "numeric" });
 
-/** Pure decision: a day after the visit ended, within a week, once. */
-export function shouldRemindUnsubmitted(completedMs: number | null, nowMs: number, alreadySent: boolean): boolean {
-  if (completedMs === null || alreadySent) return false;
+/** Pure decision: a day after the visit ended, within a week; again two days after the last one, three at most. */
+export function shouldRemindUnsubmitted(completedMs: number | null, nowMs: number, lastSentMs: number | null, sentCount: number): boolean {
+  if (completedMs === null || sentCount >= UNSUBMITTED_MAX_REMINDERS) return false;
+  if (lastSentMs !== null && nowMs - lastSentMs < UNSUBMITTED_REPEAT_MS) return false;
   return nowMs >= completedMs + UNSUBMITTED_AFTER_MS && nowMs <= completedMs + UNSUBMITTED_MAX_AGE_MS;
 }
 /** Pure decision: inside the last 3 hours before the auto-accept, once. */
@@ -92,7 +97,10 @@ export async function runCaregiverTimesheetReminders(nowMs = Date.now()): Promis
   for (const doc of completed) {
     const v = doc.data();
     const completedMs = tsMs(v.completedAt);
-    if (!shouldRemindUnsubmitted(completedMs, nowMs, !!v.caraSubmitReminderSentAt)) { out.skipped++; continue; }
+    const lastSentMs = tsMs(v.caraSubmitReminderSentAt);
+    // Visits reminded before the count existed have had one.
+    const sentCount = Number(v.caraSubmitReminderCount ?? (v.caraSubmitReminderSentAt ? 1 : 0));
+    if (!shouldRemindUnsubmitted(completedMs, nowMs, lastSentMs, sentCount)) { out.skipped++; continue; }
     const caregiverId = String(v.caregiverId ?? "");
     if (!caregiverId) { out.skipped++; continue; }
     const hoursDoc = await db.collection("shiftHours").doc(String(v.appointmentId || doc.id)).get().catch(() => null);
@@ -101,10 +109,10 @@ export async function runCaregiverTimesheetReminders(nowMs = Date.now()): Promis
       const text = unsubmittedText(v, completedMs as number);
       await notify({
         caregiverId, text, bellBody: text.replace(/ Want to do that now\? Just say submit\.$/, " Submit them on your Timesheets page."),
-        sourcePath: `shifts/${doc.id}`, eventId: "submit-reminder", type: "shift_hours_unsubmitted", title: "Hours not submitted",
+        sourcePath: `shifts/${doc.id}`, eventId: sentCount ? `submit-reminder-${sentCount + 1}` : "submit-reminder", type: "shift_hours_unsubmitted", title: "Hours not submitted",
         data: { shiftId: doc.id }, sourceAgent: "timesheet_submit_reminder",
       });
-      await doc.ref.update({ caraSubmitReminderSentAt: new Date(nowMs).toISOString() }).catch(() => {});
+      await doc.ref.update({ caraSubmitReminderSentAt: new Date(nowMs).toISOString(), caraSubmitReminderCount: sentCount + 1 }).catch(() => {});
       out.unsubmitted++;
     } catch (err) { console.error("[caregiverTimesheetReminders] unsubmitted:", doc.id, err); }
   }

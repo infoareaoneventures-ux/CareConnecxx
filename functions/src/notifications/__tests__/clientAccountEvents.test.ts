@@ -56,7 +56,7 @@ describe("copy — bell links to the page, text finishes by text", () => {
 });
 
 describe("clientLifecycleTextOwnedByGate — one message per event", () => {
-  it("identity verified stands down while Evia's own step says it (verified ✅ + the price)", () => {
+  it("identity verified stands down while Eviacares' own step says it (verified ✅ + the price)", () => {
     expect(clientLifecycleTextOwnedByGate("identity_verified", "client_awaiting_identity")).toBe(true);
     expect(clientLifecycleTextOwnedByGate("identity_verified", "client_ask_plan")).toBe(true);
     expect(clientLifecycleTextOwnedByGate("identity_verified", "complete")).toBe(false);

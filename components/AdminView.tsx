@@ -225,7 +225,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
     {
       label: 'AI Review',
       items: [
-        { id: 'cara_control' as TabId, label: 'Evia Control', icon: Sparkles, badge: caraOpsCount },
+        { id: 'cara_control' as TabId, label: 'Eviacares Control', icon: Sparkles, badge: caraOpsCount },
       ],
     },
     {
@@ -255,7 +255,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
               <BloomMark className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="font-bold text-slate-900 text-sm leading-tight">Evia</p>
+              <p className="font-bold text-slate-900 text-sm leading-tight">Eviacares</p>
               <p className="text-xs text-slate-400">Admin</p>
             </div>
           </div>

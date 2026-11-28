@@ -41,22 +41,22 @@ interface ActivityPolicy {
 // review/like/comment is not something "Evia did").
 export const ACTIVITY_FEED_EVENTS: Record<AuditEventType, ActivityPolicy> = {
   // ── included: family-facing agent actions ───────────────────────────────
-  message_sent:               { included: true,  description: "Evia sent a message to your care team." },
-  booking_created:            { included: true,  description: "Evia booked a visit." },
-  booking_cancelled:          { included: true,  description: "Evia cancelled a visit." },
-  caregiver_matched:          { included: true,  description: "Evia matched you with a care provider." },
-  interview_scheduled:        { included: true,  description: "Evia scheduled an interview." },
+  message_sent:               { included: true,  description: "Eviacares sent a message to your care team." },
+  booking_created:            { included: true,  description: "Eviacares booked a visit." },
+  booking_cancelled:          { included: true,  description: "Eviacares cancelled a visit." },
+  caregiver_matched:          { included: true,  description: "Eviacares matched you with a care provider." },
+  interview_scheduled:        { included: true,  description: "Eviacares scheduled an interview." },
   // interview_responded is logged keyed to the CAREGIVER (mcp/server.ts), not the
   // family — it can never resolve to the family owner, so it is excluded (like the
   // already-excluded caregiver-side interview_feedback_submitted). The projector's
   // family-only gate would skip it anyway; excluding here is clearer.
   interview_responded:        { included: false },
-  appointment_rescheduled:    { included: true,  description: "Evia rescheduled a visit." },
-  recurring_schedule_updated: { included: true,  description: "Evia updated your recurring schedule." },
-  care_update_shared:         { included: true,  description: "Evia shared a care update with your family." },
-  care_plan_restored:         { included: true,  description: "Evia restored a previous care plan version." },
-  subscription_cancelled:     { included: true,  description: "Evia cancelled your subscription." },
-  subscription_reactivated:   { included: true,  description: "Evia reactivated your subscription." },
+  appointment_rescheduled:    { included: true,  description: "Eviacares rescheduled a visit." },
+  recurring_schedule_updated: { included: true,  description: "Eviacares updated your recurring schedule." },
+  care_update_shared:         { included: true,  description: "Eviacares shared a care update with your family." },
+  care_plan_restored:         { included: true,  description: "Eviacares restored a previous care plan version." },
+  subscription_cancelled:     { included: true,  description: "Eviacares cancelled your subscription." },
+  subscription_reactivated:   { included: true,  description: "Eviacares reactivated your subscription." },
 
   // ── excluded: sensitive / clinical ───────────────────────────────────────
   health_data_accessed:       { included: false },
@@ -177,17 +177,17 @@ export const ACTIVITY_FEED_EVENTS: Record<AuditEventType, ActivityPolicy> = {
   // Evia booking-pipeline parity (2026-08-30): family-initiated actions on
   // booking_requests/shifts/booking_amendments, mirroring the website's own
   // My Bookings / Calendar actions.
-  booking_request_cancelled:          { included: true,  description: "Evia cancelled your booking request." },
-  shift_cancelled:                    { included: true,  description: "Evia cancelled a visit." },
-  booking_resent:                     { included: true,  description: "Evia resent your booking request." },
-  amendment_requested:                { included: true,  description: "Evia requested a schedule change." },
-  amendment_cancelled:                { included: true,  description: "Evia cancelled your schedule change request." },
+  booking_request_cancelled:          { included: true,  description: "Eviacares cancelled your booking request." },
+  shift_cancelled:                    { included: true,  description: "Eviacares cancelled a visit." },
+  booking_resent:                     { included: true,  description: "Eviacares resent your booking request." },
+  amendment_requested:                { included: true,  description: "Eviacares requested a schedule change." },
+  amendment_cancelled:                { included: true,  description: "Eviacares cancelled your schedule change request." },
   // amendment_declined/accepted are logged keyed to the CAREGIVER (their
   // response to the family's request), so — like booking_request_responded —
   // they can never resolve to the family owner and are excluded.
   amendment_declined:                 { included: false },
   amendment_accepted:                 { included: false },
-  interview_completed:                { included: true,  description: "Evia marked an interview as completed." },
+  interview_completed:                { included: true,  description: "Eviacares marked an interview as completed." },
   // Admin assist (2026-10-22): the team's consent trail + sent links are for the admin audit tab, not the family feed;
   // user_notified is the notification itself, already shown to the person.
   admin_assist_requested:             { included: false },

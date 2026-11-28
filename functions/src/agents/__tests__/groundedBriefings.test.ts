@@ -48,7 +48,7 @@ describe("match-pitch briefing — no ungrounded 'state the price' ask (R12)", (
 
   it("'state the price' exists only as the priceLabel-guarded truthy branch", () => {
     // The instruction is the ternary's truthy arm (real label available) …
-    expect(pitch).toContain("? `Now state the price in one warm, simple message: Evia is ${priceLabel}");
+    expect(pitch).toContain("? `Now state the price in one warm, simple message: Eviacares is ${priceLabel}");
     // … and appears nowhere else in the module (so the falsy branch can never
     // silently regain an ungrounded "state the price" ask).
     expect(onboardingSrc.split("state the price").length - 1).toBe(1);

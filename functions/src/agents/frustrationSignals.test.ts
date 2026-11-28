@@ -3,11 +3,11 @@ import { detectFrustrationSignals, normalize, detectAgentSelfRepeat } from "./fr
 
 describe("frustrationSignals", () => {
   it("normalizes punctuation and casing without keeping formatting noise", () => {
-    expect(normalize("Hey, Evia!!")).toBe("hey evia");
+    expect(normalize("Hey, Eviacares!!")).toBe("hey eviacares");
   });
 
   it("flags explicit frustration and missing-link complaints", () => {
-    expect(detectFrustrationSignals({ text: "Evia still didn't send the link" })).toMatchObject({
+    expect(detectFrustrationSignals({ text: "Eviacares still didn't send the link" })).toMatchObject({
       frustrationDetected: true,
     });
     expect(detectFrustrationSignals({ text: "this is horrible, I need a real person" })).toMatchObject({
@@ -58,7 +58,7 @@ describe("frustrationSignals", () => {
 });
 
 describe("detectAgentSelfRepeat (ch10 broken-record)", () => {
-  it("flags a near-duplicate of Evia's own recent outbound (the loop bug's actual shape)", () => {
+  it("flags a near-duplicate of Eviacares' own recent outbound (the loop bug's actual shape)", () => {
     // The confirm-name loop re-sent near-identical text, not a paraphrase — the
     // guard is tuned (0.8) to catch that, and to leave legitimate rephrasings be.
     const prior = "Just to confirm, do you go by Anahi or do you prefer a different name?";

@@ -96,7 +96,7 @@ export async function runOpsAnomalyWatch(now: Date = new Date()): Promise<OpsAno
     const { sendToPhone } = await import("../linq/client");
     await sendToPhone(
       adminPhone,
-      `Evia ops anomaly (last hour): ${summary}. Check the admin alerts panel.`,
+      `Eviacares ops anomaly (last hour): ${summary}. Check the admin alerts panel.`,
     ).catch(() => {});
   }
 

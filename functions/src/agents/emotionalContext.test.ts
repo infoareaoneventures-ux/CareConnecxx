@@ -215,7 +215,7 @@ describe("buildEmotionalContextDirective with topic", () => {
     expect(d).toMatch(/journal|get_care_journal/i);
   });
 
-  it("frustrated + logistics tells Evia to fix logistics directly", () => {
+  it("frustrated + logistics tells Eviacares to fix logistics directly", () => {
     const d = buildEmotionalContextDirective("frustrated", "logistics");
     expect(d).toMatch(/Topic is logistics/i);
     expect(d).toMatch(/fix the logistics directly|cancel, reschedule/i);

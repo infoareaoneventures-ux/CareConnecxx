@@ -182,8 +182,8 @@ describe("isHighRisk", () => {
 
 describe("buildActionPreview", () => {
   it("produces human-readable previews for known tools", async () => {
-    expect(await buildActionPreview("set_subscription_status", { action: "cancel" })).toBe("Cancel Evia subscription");
-    expect(await buildActionPreview("set_subscription_status", { action: "reactivate" })).toBe("Reactivate Evia subscription");
+    expect(await buildActionPreview("set_subscription_status", { action: "cancel" })).toBe("Cancel Eviacares subscription");
+    expect(await buildActionPreview("set_subscription_status", { action: "reactivate" })).toBe("Reactivate Eviacares subscription");
   });
 
   it("falls back to a generic preview for unknown tools", async () => {

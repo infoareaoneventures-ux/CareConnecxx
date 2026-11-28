@@ -97,7 +97,7 @@ export async function classifyDecision(text: string, pd: PendingDecision): Promi
   if (BARE_YES_NO.has(text.trim().toUpperCase().replace(/[^A-Z ]/g, "").replace(/\s+/g, " ").trim()) && !pd.options.includes("YES")) return null;
   const who = pd.party ? ` This item is with ${pd.party}.` : "";
   const raw = await quickComplete(
-    `Evia texted a person about ${pd.label} and offered these choices, in plain words: ${pd.options.join(", ")}.${who} ` +
+    `Eviacares texted a person about ${pd.label} and offered these choices, in plain words: ${pd.options.join(", ")}.${who} ` +
     `Classify their reply as exactly one of those words when it clearly means that choice — including when it is phrased naturally or sits inside a sentence about this same item ` +
     `(e.g. "please decline the booking request" / "pass" / "not this one" → DECLINE, "yes confirm" → CONFIRM, "I can't make it" / "I can't accept this" → DECLINE, ` +
     `"sounds good" / "let's do it" / "I'll take it" / "accept" / "accept it" / "that works" / "okay with the new time" → the positive option (ACCEPT, or CONFIRM when the choices are CONFIRM / KEEP / PROPOSE for a proposed new time — accepting a proposed time IS confirming it, never KEEP; live 2026-11-20: "Accept" kept the current time),  "tell me more" / "show me" → DETAILS or VIEW when offered, "set up an interview" / "let's meet" → INTERVIEW when offered, ` +
@@ -255,7 +255,7 @@ export async function noticeScreenText(pd: PendingDecision, session: AgentSessio
       }
     }
   } catch { /* fail soft — the label below still grounds the answer */ }
-  return `Evia's notice was about ${pd.label}${pd.party ? ` (${pd.party})` : ""}.`;
+  return `Eviacares' notice was about ${pd.label}${pd.party ? ` (${pd.party})` : ""}.`;
 }
 
 /** Answer a question about the parked notice from its own record + what the replies do, then re-state the expected reply. Nothing is decided. */

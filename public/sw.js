@@ -157,7 +157,7 @@ self.addEventListener('push', (event) => {
     };
 
     event.waitUntil(
-        self.registration.showNotification('Evia', options)
+        self.registration.showNotification('Eviacares', options)
     );
 });
 

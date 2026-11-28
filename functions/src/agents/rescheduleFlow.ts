@@ -83,7 +83,7 @@ function parseJsonLoose(raw: string, where: string): any | null {
 
 async function isQuestionOrOther(text: string, currentQuestion: string): Promise<boolean> {
   const result = await parseWithClaude(
-    `The question Evia just asked the family was: "${currentQuestion}"\n\n` +
+    `The question Eviacares just asked the family was: "${currentQuestion}"\n\n` +
     "Reply NO if the family's message is ANY attempt — even a single word, a bare number, a date, a time, or a short/partial/vague one — " +
     "to address that specific question. A vague or incomplete attempt still counts as a direct answer. " +
     "Reply YES only if the message is a genuine question, or a comment that does not attempt to address what was asked at all. " +
@@ -96,8 +96,8 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 const RS_MIDFLOW_FALLBACK = "Good question — I don't want to guess on that one.";
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Evia, a care coordinator helping a family move one of their scheduled care visits to a different " +
-      "day or time. You see ONLY this one message, not the rest of the conversation — including anything Evia " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a care coordinator helping a family move one of their scheduled care visits to a different " +
+      "day or time. You see ONLY this one message, not the rest of the conversation — including anything Eviacares " +
       "herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. NEVER " +
       "state whether a visit exists on a given day — you cannot see the schedule. If the message is clearly about " +
       "something OTHER than finishing this reschedule — a different visit, billing, a job post — do not try to " +
@@ -413,7 +413,7 @@ async function handleRsConfirm(phone: string, chatId: string, text: string, sess
   if (await isBackOutRequest(text, recap)) return handleRescheduleBackOut(phone, chatId, session);
 
   const raw = await parseWithClaude(
-    `Today is ${businessTodayStr()}. Evia asked: "${recap}"\nVisits, numbered:\n${visitList(data)}\n\n` +
+    `Today is ${businessTodayStr()}. Eviacares asked: "${recap}"\nVisits, numbered:\n${visitList(data)}\n\n` +
     'Classify the family\'s reply. Return ONLY a JSON object: {"action": "confirm" | "cancel" | "change_visit" | "change_time" | "other", ' +
     '"pickIndex": 1-based number or null, "newDate": "YYYY-MM-DD" or null, "newStart": "HH:MM" or null, "newEnd": "HH:MM" or null}. ' +
     '"confirm" = clearly wants it sent; "cancel" = doesn\'t want to move anything; "change_visit" = wants to move a different visit ' +

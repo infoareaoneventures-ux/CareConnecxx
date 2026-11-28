@@ -257,7 +257,7 @@ export function shapeCaregiverProfilePage(
     .filter((d) => d.blocks.length > 0);
   const available = rec.clearedForFamilies;
   const actions = available ? deriveProfileActions(rel) : { primary: "request_interview" as const, message: false, review: null };
-  const ratesNote = `Billed includes Evia's ${pct} service fee. The care provider keeps 100% of their rate.`;
+  const ratesNote = `Billed includes Eviacares' ${pct} service fee. The care provider keeps 100% of their rate.`;
 
   const parts: string[] = [];
   parts.push(`${name} — ${ratingLabel}.`);

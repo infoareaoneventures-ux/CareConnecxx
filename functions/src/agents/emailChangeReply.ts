@@ -25,7 +25,7 @@ export async function classifyEmailChangeReply(
   complete: (system: string, user: string) => Promise<string> = (s, u) => quickComplete(s, u, { maxTokens: 20 }),
 ): Promise<EmailChangeReply> {
   const raw = (await complete(
-    "Evia just texted an account holder: a request was made to change their recovery email; reply APPROVE to approve it from this phone, or NO if it wasn't them. " +
+    "Eviacares just texted an account holder: a request was made to change their recovery email; reply APPROVE to approve it from this phone, or NO if it wasn't them. " +
     "Classify their reply. Reply with exactly one word: approve (they approve / confirm / yes / go ahead / it was me), " +
     "cancel (no / not me / stop / cancel / wasn't me), or other (a question, an unrelated message, or unclear).",
     text,

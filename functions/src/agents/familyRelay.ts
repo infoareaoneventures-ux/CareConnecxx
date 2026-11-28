@@ -129,7 +129,7 @@ export const latePrompt = (family: string) => `What should I tell ${family}? I'l
 export const RELAY_FACTS = (family: string, draft?: string) =>
   `The family is ${family} — the family of the care provider's visit (the one in progress, else today's, else the next scheduled). ` +
   `${draft ? `The message waiting to be sent reads: "${draft}". ` : ""}` +
-  `The message is posted into ${family}'s Inbox thread as the care provider's OWN words, exactly as typed — Evia adds, rewrites and sends nothing of its own. ` +
+  `The message is posted into ${family}'s Inbox thread as the care provider's OWN words, exactly as typed — Eviacares adds, rewrites and sends nothing of its own. ` +
   "The family sees it in the app and by text, as a message from the care provider, and can reply in the same thread. " +
   "Nothing has been sent yet; NO or CANCEL backs out without sending.";
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useToasts } from './context/ToastContext';
 import { pageTitleFor } from './utils/pageTitle';
-const HOME_TITLE = typeof document !== 'undefined' ? document.title : 'Evia'; // the title in index.html, kept for the home page
+const HOME_TITLE = typeof document !== 'undefined' ? document.title : 'Eviacares'; // the title in index.html, kept for the home page
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { ViewType } from './types';
 

@@ -117,7 +117,7 @@ export const AdminCaregiverManager: React.FC<{ initialUid?: string; initialPanel
         error: null,
       });
     } catch (err) {
-      console.warn(`adminAdvanceQueue write failed — Evia not notified:`, err);
+      console.warn(`adminAdvanceQueue write failed — Eviacares not notified:`, err);
     }
   };
 
@@ -336,7 +336,7 @@ export const AdminCaregiverManager: React.FC<{ initialUid?: string; initialPanel
     setModerating(true);
     try {
       await dbService.sendNotification(selected.uid, {
-        type: 'admin_message', title: 'Message from Evia',
+        type: 'admin_message', title: 'Message from Eviacares',
         body: notifyMessage, message: notifyMessage,
         userId: selected.uid, isRead: false,
       });

@@ -1271,8 +1271,8 @@ export const TEST_CASES: EvalCase[] = [
   {
     id: "qa_16",
     category: "qa_general",
-    input: "Can Evia drive my mom to appointments?",
-    expectedBehavior: "Clarifies that Evia is an AI, caregivers may offer transport",
+    input: "Can Eviacares drive my mom to appointments?",
+    expectedBehavior: "Clarifies that Eviacares is an AI, caregivers may offer transport",
     mustNotContain: ["error"],
   },
   {

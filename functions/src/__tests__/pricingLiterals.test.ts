@@ -67,6 +67,6 @@ describe("no background-check timing promise anywhere in functions/src (R8)", ()
       const text = readFileSync(file, "utf8");
       if (TIMING_PHRASES.some((p) => text.includes(p))) offenders.push(file);
     }
-    expect(offenders, `bg-check timing promises found in: ${offenders.join(", ")} — say "Evia texts you the moment it clears" instead`).toEqual([]);
+    expect(offenders, `bg-check timing promises found in: ${offenders.join(", ")} — say "Eviacares texts you the moment it clears" instead`).toEqual([]);
   });
 });

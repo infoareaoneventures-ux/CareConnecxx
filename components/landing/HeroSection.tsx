@@ -30,7 +30,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                 <h1 className="font-display text-[44px] sm:text-6xl lg:text-[68px] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-900 mb-6">
                     Care for your loved one.
                     <br />
-                    <span className="text-ink-400">Evia handles the rest.</span>
+                    <span className="text-ink-400">Eviacares handles the rest.</span>
                 </h1>
 
                 {/* Subline */}

@@ -78,7 +78,7 @@ describe("buildCapabilityHint", () => {
     expect(hint.toLowerCase()).toContain("visit"); // a real client example
   });
 
-  it("tells Evia to LEAD with one action when context exists", () => {
+  it("tells Eviacares to LEAD with one action when context exists", () => {
     const withCtx = buildCapabilityHint("client", true);
     expect(withCtx.toLowerCase()).toContain("lead with one relevant care recipe");
     const noCtx = buildCapabilityHint("client", false);

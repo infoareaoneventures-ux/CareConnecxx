@@ -1089,7 +1089,7 @@ export async function processShiftPayment(appointmentId: string, inputShift: any
         payment_method: typeof defaultPm === 'string' ? defaultPm : defaultPm.id,
         confirm: true,
         off_session: true,
-        description: `Evia shift ${appointmentId}`,
+        description: `Eviacares shift ${appointmentId}`,
         metadata: { appointmentId, shiftHoursId: appointmentId, paymentGeneration: String(generation), grossCents: String(grossCents), serviceFeeCents: String(feeCents) },
       }, {
         // Key on (appointment, attempt) ALWAYS. `attempt` is derived from the
@@ -1233,11 +1233,11 @@ export async function processShiftPayment(appointmentId: string, inputShift: any
       );
       const capCause = classifyPaymentFailure(errorMessage);
       await Promise.all([
-        pushNotification(shift.clientId, 'shift_hours_payment_failed', 'Payment needs review', 'We could not complete this visit payment. Evia support is reviewing it.', { appointmentId }),
+        pushNotification(shift.clientId, 'shift_hours_payment_failed', 'Payment needs review', 'We could not complete this visit payment. Eviacares support is reviewing it.', { appointmentId }),
         textClient(shift.clientId, capCause === 'payout'
           ? `We couldn't finish the payment for ${shift.caregiverName ?? 'your care provider'}'s visit, and it's on our side, not your card. Our team is on it and you don't need to do anything.`
           : `We couldn't complete the payment for ${shift.caregiverName ?? 'your care provider'}'s visit. Please check the card on file (say "update my card" and I'll send the link), then tell me to retry the payment.`),
-        tellCaregiver(shift.caregiverId, 'shift_hours_payment_failed', 'Payment needs review', 'This visit payment could not be completed automatically. Evia support is reviewing it.',
+        tellCaregiver(shift.caregiverId, 'shift_hours_payment_failed', 'Payment needs review', 'This visit payment could not be completed automatically. Eviacares support is reviewing it.',
           `The payment for your visit${fmtDay(shift.finalStartTime ?? shift.submittedStartTime, careZoneOf(shift)) ? ` on ${fmtDay(shift.finalStartTime ?? shift.submittedStartTime, careZoneOf(shift))}` : ''} with ${shift.clientName ?? 'the family'} couldn't be completed automatically. Our team is reviewing it; we'll text you when it's resolved.`,
           { appointmentId }),
       ]);

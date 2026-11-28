@@ -8,7 +8,7 @@ import { SMART_DEFAULTS_DIRECTIVE } from "../smartDefaults";
 // territory.
 
 describe("SMART_DEFAULTS_DIRECTIVE", () => {
-  it("tells Evia to default low-stakes details instead of interrogating", () => {
+  it("tells Eviacares to default low-stakes details instead of interrogating", () => {
     expect(SMART_DEFAULTS_DIRECTIVE).toContain("DON'T PLAY TWENTY QUESTIONS");
     expect(SMART_DEFAULTS_DIRECTIVE.toLowerCase()).toContain("low-stakes only");
   });

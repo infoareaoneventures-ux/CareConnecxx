@@ -98,7 +98,7 @@ export const CaregiverDashboard: React.FC<CaregiverDashboardProps> = ({ onNaviga
                   <div className="text-center space-y-2">
                      <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em]">One step left</h2>
                      <p className="text-ink-600 text-sm leading-relaxed">
-                        Text Evia to finish setting up your care provider profile. She'll walk you through the rest.
+                        Text Eviacares to finish setting up your care provider profile. She'll walk you through the rest.
                      </p>
                   </div>
 
@@ -107,21 +107,21 @@ export const CaregiverDashboard: React.FC<CaregiverDashboardProps> = ({ onNaviga
                         <MobileHandoff
                            linqPhone={linqPhone}
                            tone="dark"
-                           caption="Tap below to open Messages. We've filled in a quick 'Hey Evia' — just hit send."
+                           caption="Tap below to open Messages. We've filled in a quick 'Hey Eviacares' — just hit send."
                            ctaLabel="Open Messages"
-                           helper="Evia will reply and walk you through the rest of your setup."
+                           helper="Eviacares will reply and walk you through the rest of your setup."
                         />
                      ) : (
                         <QRHandoff
                            linqPhone={linqPhone}
                            tone="dark"
-                           caption="Scan with your phone's camera to open Messages with a quick 'Hey Evia' ready to send."
-                           helper="No camera? Text the number above with the words Hey Evia."
+                           caption="Scan with your phone's camera to open Messages with a quick 'Hey Eviacares' ready to send."
+                           helper="No camera? Text the number above with the words Hey Eviacares."
                         />
                      )
                   ) : (
                      <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 text-center text-sm text-slate-600 leading-relaxed">
-                        Check your phone for the text from Evia, or visit this page from your phone to open Messages directly.
+                        Check your phone for the text from Eviacares, or visit this page from your phone to open Messages directly.
                      </div>
                   )}
                </div>

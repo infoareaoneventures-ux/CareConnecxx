@@ -25,7 +25,7 @@ export interface PickSkillResult {
 }
 
 const SYSTEM_PROMPT = [
-  "You are a skill router for Evia, an SMS care-coordination agent.",
+  "You are a skill router for Eviacares, an SMS care-coordination agent.",
   "You receive a list of skill names + descriptions and a user message.",
   "Output the SINGLE skill name that best matches, or the literal string \"none\" if no skill clearly applies.",
   "Reply with only the skill name or \"none\" — no punctuation, no explanation, no quotes.",

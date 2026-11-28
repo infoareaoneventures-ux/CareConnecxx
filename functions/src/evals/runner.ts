@@ -192,7 +192,7 @@ export function evalGateVerdict(r: { evaluated: number; rate: number; failures: 
 
 if (require.main === module) {
   runEvals().then(({ passed, failed, skipped, evaluated, total, rate, failures }) => {
-    console.log(`\n── Evia Eval Results ──`);
+    console.log(`\n── Eviacares Eval Results ──`);
     console.log(`  Evaluated: ${evaluated}/${total} (${skipped} skipped)`);
     console.log(`  Passed: ${passed}/${evaluated} (${(rate * 100).toFixed(1)}%)`);
     console.log(`  Failed: ${failed}`);

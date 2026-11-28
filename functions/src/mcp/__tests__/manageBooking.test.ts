@@ -88,7 +88,7 @@ const CAREGIVER = "cg_1";
 describe("manage_booking", () => {
   beforeEach(() => hoisted.reset());
 
-  it("cancel_pending_request = the Requests tab's Cancel: the booking_requests doc alone goes to cancelled (no Evia-side queue to retire)", async () => {
+  it("cancel_pending_request = the Requests tab's Cancel: the booking_requests doc alone goes to cancelled (no Eviacares-side queue to retire)", async () => {
     hoisted.docState.set("booking_requests/br1", { clientId: CLIENT, status: "pending", agentTaskId: "task1" });
     hoisted.docState.set("agent_tasks/task1", { status: "awaiting_caregiver" });
 

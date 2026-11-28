@@ -76,7 +76,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) 
                         Care that fits your needs
                     </h2>
                     <p className="text-lg text-slate-600 leading-relaxed">
-                        Every care provider on Evia lists the services they offer. Tell Evia what your loved one needs.
+                        Every care provider on Eviacares lists the services they offer. Tell Eviacares what your loved one needs.
                     </p>
                 </div>
 

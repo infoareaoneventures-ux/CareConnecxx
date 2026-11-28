@@ -98,7 +98,7 @@ export function buildWebJobPostDoc(p: WebJobPostInput): Record<string, unknown> 
   return {
     // ── Web JobPost contract (what the caregiver Job Board renders) ──────────
     clientId:     p.clientId,
-    clientName:   p.clientName || "An Evia family",
+    clientName:   p.clientName || "An Eviacares family",
     title:        p.title,
     description,
     rate:         numericRate,

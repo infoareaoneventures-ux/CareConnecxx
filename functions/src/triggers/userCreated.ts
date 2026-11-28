@@ -48,7 +48,7 @@ export const onUserCreated = functions.auth.user().onCreate(async (user) => {
     // TCPA: first message must request consent — no care data sent until user replies YES.
     // Keep this a template (never LLM-generated): consent language must be exact and auditable.
     const optInText =
-      `Hi ${firstName} — I'm Evia, your care coordinator.\n\n` +
+      `Hi ${firstName} — I'm Eviacares, your care coordinator.\n\n` +
       `Reply YES and I'll text you real-time care updates and a summary after every visit — ` +
       `and I can help you find background-checked care providers, set up interviews, and ` +
       `schedule visits, all right here over text.\n\n` +

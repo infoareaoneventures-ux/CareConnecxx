@@ -30,7 +30,7 @@ describe("caregiverAccountEventCopy — membership notices", () => {
   it("payment failed (3 attempts): the bell links to the Membership tab, the text says MANAGE MEMBERSHIP", () => {
     const first = caregiverAccountEventCopy("membership_payment_failed", { attempt: 1, nextRetry: "Oct 5" });
     expect(first.body).toContain(TAB);
-    expect(first.text).toBe("Heads up — we couldn't process your Evia membership payment. No action needed if your card just needs a moment; to update your card, say manage membership and I'll send your Stripe billing link. We'll retry on Oct 5.");
+    expect(first.text).toBe("Heads up — we couldn't process your Eviacares membership payment. No action needed if your card just needs a moment; to update your card, say manage membership and I'll send your Stripe billing link. We'll retry on Oct 5.");
     const again = caregiverAccountEventCopy("membership_payment_failed", { attempt: 2, nextRetry: "Oct 9" });
     expect(again.text).toContain("say manage membership and I'll send your Stripe billing link. Next retry: Oct 9.");
     const final = caregiverAccountEventCopy("membership_payment_failed", { attempt: 4, finalAttempt: true });
@@ -41,8 +41,8 @@ describe("caregiverAccountEventCopy — membership notices", () => {
 
   it("ending / cancelled / revoked: the text offers the keyword, never the redirecting Membership URL", () => {
     expect(caregiverAccountEventCopy("membership_cancel_scheduled", { date: "Monday, March 3" }).text)
-      .toBe("Your Evia membership is set to end on Monday, March 3. You keep everything until then, and you can reactivate anytime. Say manage membership and I'll send your Stripe billing link.");
-    expect(caregiverAccountEventCopy("membership_cancelled").text).toBe("Your Evia membership has been cancelled. You can reactivate anytime. Say activate and I'll send your membership link.");
+      .toBe("Your Eviacares membership is set to end on Monday, March 3. You keep everything until then, and you can reactivate anytime. Say manage membership and I'll send your Stripe billing link.");
+    expect(caregiverAccountEventCopy("membership_cancelled").text).toBe("Your Eviacares membership has been cancelled. You can reactivate anytime. Say activate and I'll send your membership link.");
     expect(caregiverAccountEventCopy("membership_revoked").text).toBe("Your membership is no longer active. Activate it to apply to jobs and get booked. Say activate and I'll send your membership link.");
     for (const k of ["membership_cancel_scheduled", "membership_cancelled", "membership_revoked"] as const) {
       expect(caregiverAccountEventCopy(k).body).toContain(TAB);
@@ -53,16 +53,16 @@ describe("caregiverAccountEventCopy — membership notices", () => {
   it("renewed without this year's refresh (B8, 2026-10-11): the charge alone, the invoice amount, the next billing date — legacy monthly plans get the same text as annual", () => {
     const monthly = caregiverAccountEventCopy("membership_renewed", { amount: "24.95", date: "Wednesday, November 11", checkRefresh: false });
     expect(monthly.title).toBe("Membership renewed");
-    expect(monthly.text).toBe("Your Evia membership renewed — $24.95 was charged to your card on file. Next billing date: Wednesday, November 11.");
-    expect(monthly.body).toBe(`Your Evia membership renewed — $24.95 was charged to your card on file. Next billing date: Wednesday, November 11. ${TAB}`);
+    expect(monthly.text).toBe("Your Eviacares membership renewed — $24.95 was charged to your card on file. Next billing date: Wednesday, November 11.");
+    expect(monthly.body).toBe(`Your Eviacares membership renewed — $24.95 was charged to your card on file. Next billing date: Wednesday, November 11. ${TAB}`);
     expect(monthly.text).not.toMatch(/annual|background check|bgcheck/i);
     // No amount on the invoice → still a sentence, never "$undefined".
-    expect(caregiverAccountEventCopy("membership_renewed", { checkRefresh: false }).text).toBe("Your Evia membership renewed.");
+    expect(caregiverAccountEventCopy("membership_renewed", { checkRefresh: false }).text).toBe("Your Eviacares membership renewed.");
   });
 
   it("reactivated has one wording for bell and text", () => {
     const r = caregiverAccountEventCopy("membership_reactivated", { date: "Monday, March 3" });
-    expect(r.body).toBe("Your Evia membership is active again. Next billing date: Monday, March 3.");
+    expect(r.body).toBe("Your Eviacares membership is active again. Next billing date: Monday, March 3.");
     expect(r.text).toBeUndefined();
   });
 
@@ -124,7 +124,7 @@ describe("caregiverAccountEventCopy — account paused / reactivated (B7, 2026-1
 
 describe("lifecycleTextOwnedByGate — one text per gate (2026-10-04)", () => {
   const now = Date.parse("2026-10-04T12:00:00Z");
-  it("membership_paid stands down only after an Evia-checkout payment (fresh membershipRecordedAt)", () => {
+  it("membership_paid stands down only after an Eviacares-checkout payment (fresh membershipRecordedAt)", () => {
     expect(lifecycleTextOwnedByGate("membership_paid", { membershipRecordedAt: "2026-10-04T11:58:00Z" }, now)).toBe(true);
     expect(lifecycleTextOwnedByGate("membership_paid", { membershipRecordedAt: "2026-10-04T10:00:00Z" }, now)).toBe(false); // an old stamp = a later site payment
     expect(lifecycleTextOwnedByGate("membership_paid", { onboardingStep: "caregiver_awaiting_membership" }, now)).toBe(false); // paid on the site: the text is the notice

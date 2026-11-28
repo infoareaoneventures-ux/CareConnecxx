@@ -116,7 +116,7 @@ export const processAdminAssistQueue = functions.firestore
           } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
             // No text session yet = the person has never texted Evia / verified a phone with her.
-            await done(/no session|no chatId/i.test(msg) ? "This person hasn't texted Evia yet, so there's no thread to send the link to" : msg);
+            await done(/no session|no chatId/i.test(msg) ? "This person hasn't texted Eviacares yet, so there's no thread to send the link to" : msg);
             return;
           }
           await logAudit({ eventType: "admin_link_sent", userId: data.uid, phone: person.phone, data: { linkKind: kind, adminUid: data.adminUid, adminName: data.adminName ?? "" } });

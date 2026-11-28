@@ -291,7 +291,7 @@ describe("conversation quality detectors", () => {
 
   it.each([
     "Please contact support for that.",
-    "The Evia team will follow up.",
+    "The Eviacares team will follow up.",
     "I'd recommend reaching out to our team.",
   ])("flags support deflection %p", (input) => {
     expect(detectSupportDeflection(input)).toBe(true);
@@ -469,7 +469,7 @@ describe("WARMTH_REFLECTION_OPENERS", () => {
 });
 
 describe("memory source priority prompt", () => {
-  it("instructs Evia to prefer fresh tool/user facts over stale long-term memory", () => {
+  it("instructs Eviacares to prefer fresh tool/user facts over stale long-term memory", () => {
     const prompt = buildClientSystemPrompt(
       { name: "Anita", needs: ["companionship"] },
       [],
@@ -625,7 +625,7 @@ describe("buildCaregiverCoreContext", () => {
     expect(out).toContain("payout account connected");
   });
 
-  it("tells Evia the availability snapshot may be stale and which tools to use", () => {
+  it("tells Eviacares the availability snapshot may be stale and which tools to use", () => {
     const out = buildCaregiverCoreContext(fullDoc);
     expect(out).toContain("get_caregiver_info");
     expect(out).toContain("update_caregiver_availability");
@@ -680,7 +680,7 @@ describe("buildClientCoreContext", () => {
     expect(out).not.toContain("subscription canceling");
   });
 
-  it("flags when there's no recovery email on file, so Evia knows before offering a phone/email change", async () => {
+  it("flags when there's no recovery email on file, so Eviacares knows before offering a phone/email change", async () => {
     qaHarness.usersState.doc = { verified: true };
     const out = await buildClientCoreContext("client-1", null, {});
     expect(out).toContain("recovery email NOT on file");
@@ -1658,5 +1658,35 @@ describe("runQaAgent U5 wiring (source scan) — current message reaches getRele
     expect(block).toContain("unconfirmedIdentity");
     expect(block).toContain("[] as Array<{ fact: string; category: string }>");
     expect(block).toContain("getRelevantFacts(userId, text)");
+  });
+});
+
+describe("detectUnsentRelayClaim", () => {
+  let detectUnsentRelayClaim: (r: string, t: string[]) => boolean;
+  beforeEach(async () => { ({ detectUnsentRelayClaim } = await import("./qaAgent")); });
+
+  it("catches the live case: a promise with only a reaction behind it", () => {
+    expect(detectUnsentRelayClaim("Thanks, I’ll pass that along.", ["react_to_message"])).toBe(true);
+    expect(detectUnsentRelayClaim("Got it, passing that along now.", [])).toBe(true);
+    expect(detectUnsentRelayClaim("Sure. I will relay that to Hamse.", [])).toBe(true);
+  });
+
+  it("allows it when the message was sent or handed to the team", () => {
+    for (const tool of ["send_client_message", "send_caregiver_message", "contact_support"]) {
+      expect(detectUnsentRelayClaim("I'll pass that along.", [tool])).toBe(false);
+    }
+  });
+
+  it("leaves offers and ordinary replies alone", () => {
+    expect(detectUnsentRelayClaim("Want me to pass that along?", [])).toBe(false);
+    expect(detectUnsentRelayClaim("Should I send it, or will you? I haven't sent it yet.", [])).toBe(false);
+    expect(detectUnsentRelayClaim("Your next visit is Monday at 9.", [])).toBe(false);
+  });
+});
+
+describe("detectSupportDeflection and the new name", () => {
+  it("still catches a punt that uses the new name", async () => {
+    const { detectSupportDeflection } = await import("./qaAgent");
+    expect(detectSupportDeflection("Please contact Eviacares about that.")).toBe(true);
   });
 });

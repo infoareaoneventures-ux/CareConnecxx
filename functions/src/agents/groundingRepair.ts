@@ -9,7 +9,7 @@ import { buildHandoffGroundingPayload, GROUNDING_REASK_COPY, HANDOFF_GROUNDING_S
 import { classifyGroundingClaims } from "./groundingClaims";
 
 export const GROUNDING_REPAIR_SYSTEM_PROMPT =
-  "You are Evia, a warm, brief SMS care coordinator. Below you get CONTEXT (account data), RECENT CONVERSATION, the person's CURRENT MESSAGE, " +
+  "You are Eviacares, a warm, brief SMS care coordinator. Below you get CONTEXT (account data), RECENT CONVERSATION, the person's CURRENT MESSAGE, " +
   "TOOL RESULTS from this turn, and a DRAFT reply that contained facts a fact-check could not find in that material. " +
   "Write the reply again using ONLY facts that appear in CONTEXT, RECENT CONVERSATION, the CURRENT MESSAGE or TOOL RESULTS. " +
   "Keep every fact that IS there. Remove any fact that is not — never guess a time, a date, a count or a name. " +

@@ -593,7 +593,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
       userId,
       type: 'membership_payment_succeeded',
       title: 'Membership Renewed',
-      body: `Your Evia membership has been renewed. ${amountPaid} was charged.`,
+      body: `Your Eviacares membership has been renewed. ${amountPaid} was charged.`,
       isRead: false,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
@@ -603,7 +603,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   // it (2026-09-18). First payments are already texted by the signup flow.
   if (!isCaregiverMember && isRenewal) {
     await textMember(userId,
-      `Your Evia membership renewed — $${amountPaid} was charged to your card on file. Next billing date: ${membershipDay(invoice.period_end)}.`);
+      `Your Eviacares membership renewed — $${amountPaid} was charged to your card on file. Next billing date: ${membershipDay(invoice.period_end)}.`);
   }
 
   // Only re-initiate Checkr on annual renewal, not on first subscription payment
@@ -725,17 +725,17 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
   let dunningMsg: string;
   if (isFinalAttempt) {
     dunningMsg =
-      "We weren't able to process your Evia membership payment after several tries, " +
+      "We weren't able to process your Eviacares membership payment after several tries, " +
       `so your membership is now at risk of being canceled. To keep your access, please update your ` +
       `payment method at ${billingUrl} today. If you need a hand, just ask.`;
   } else if (attemptCount <= 1) {
     dunningMsg =
-      "Heads up — we couldn't process your Evia membership payment. " +
+      "Heads up — we couldn't process your Eviacares membership payment. " +
       `No action needed if your card just needs a moment, but you can update billing anytime at ${billingUrl}.` +
       (nextRetryDate ? ` We'll retry on ${nextRetryDate}.` : "");
   } else {
     dunningMsg =
-      "We still haven't been able to process your Evia membership payment. " +
+      "We still haven't been able to process your Eviacares membership payment. " +
       `Please update your payment method at ${billingUrl} to avoid an interruption.` +
       (nextRetryDate ? ` Next retry: ${nextRetryDate}.` : "") +
       " If you need a hand, just ask.";
@@ -904,15 +904,15 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription, even
     if (isLive && !prevCancelScheduled && subscription.cancel_at_period_end) {
       const endsOn = membershipDay(subscription.current_period_end);
       await addMemberBell(userId, 'membership_cancel_scheduled', 'Membership ending',
-        `Your Evia membership is set to end on ${endsOn}. You can reactivate anytime from the Membership page.`);
+        `Your Eviacares membership is set to end on ${endsOn}. You can reactivate anytime from the Membership page.`);
       await textMember(userId,
-        `Your Evia membership is set to end on ${endsOn}. You keep everything until then, and you can reactivate anytime — just tell me, or use the Membership page: ${appLink('/client/membership')}`);
+        `Your Eviacares membership is set to end on ${endsOn}. You keep everything until then, and you can reactivate anytime — just tell me, or use the Membership page: ${appLink('/client/membership')}`);
     } else if (isLive && prevCancelScheduled && !subscription.cancel_at_period_end) {
       const nextBilling = membershipDay(subscription.current_period_end);
       await addMemberBell(userId, 'membership_reactivated', 'Membership reactivated',
-        `Your Evia membership is active again. Next billing date: ${nextBilling}.`);
+        `Your Eviacares membership is active again. Next billing date: ${nextBilling}.`);
       await textMember(userId,
-        `Welcome back — your Evia membership is active again. Next billing date: ${nextBilling}.`);
+        `Welcome back — your Eviacares membership is active again. Next billing date: ${nextBilling}.`);
     }
   }
 
@@ -1019,7 +1019,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription, even
       const { sendViaInteractionAgent } = await import("./agents/caraAgent");
       await sendViaInteractionAgent(phone, {
         content:
-          "Your Evia membership has been cancelled. " +
+          "Your Eviacares membership has been cancelled. " +
           `You can reactivate anytime at ${billingUrl}. If you need a hand, just ask.`,
         urgency:     "immediate",
         sourceAgent: "billing",
@@ -1036,7 +1036,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription, even
     userId,
     type: 'membership_cancelled',
     title: 'Membership Cancelled',
-    body: 'Your Evia membership has been cancelled.',
+    body: 'Your Eviacares membership has been cancelled.',
     isRead: false,
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
   });

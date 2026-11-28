@@ -106,7 +106,7 @@ async function populateCaregivers() {
   }
   
   console.log(`\n✅ Successfully added ${dummyCaregivers.length} caregivers!`);
-  console.log('\nTest Evia now by messaging: "Find a caregiver"');
+  console.log('\nTest Eviacares now by messaging: "Find a caregiver"');
 }
 
 populateCaregivers().catch(console.error);

@@ -74,14 +74,14 @@ export function buildClientSteps(deps: ClientStepDeps): Record<string, Conversat
         if ((session.onboardingData?.relationship as string) === "self") {
           return generateCaraMessage({
             audience: "family",
-            context: `Evia just learned the name of someone looking for care for THEMSELVES: ${safeName}. You're mid-conversation — do NOT greet again. Speak to them directly ("you", never "your loved one"). Warmly acknowledge and ask what kind of help would make day-to-day easier for them.`,
+            context: `Eviacares just learned the name of someone looking for care for THEMSELVES: ${safeName}. You're mid-conversation — do NOT greet again. Speak to them directly ("you", never "your loved one"). Warmly acknowledge and ask what kind of help would make day-to-day easier for them.`,
             fallback: `Nice to meet you, ${safeName}. What would you like a hand with day to day?`,
             maxTokens: 80,
           });
         }
         return generateCaraMessage({
           audience: "family",
-          context: `Evia just learned the client's name is ${safeName}. You're mid-conversation — do NOT greet again (no "Hi"/"Hey ${safeName}"). Warmly acknowledge and ask who they're looking for care for (name and relationship to them, e.g. "my mom Dorothy").`,
+          context: `Eviacares just learned the client's name is ${safeName}. You're mid-conversation — do NOT greet again (no "Hi"/"Hey ${safeName}"). Warmly acknowledge and ask who they're looking for care for (name and relationship to them, e.g. "my mom Dorothy").`,
           fallback: `Nice to meet you, ${safeName}. Who are we caring for?`,
           maxTokens: 80,
         });
@@ -147,7 +147,7 @@ export function buildClientSteps(deps: ClientStepDeps): Record<string, Conversat
         if (relationship === "self") {
           return generateCaraMessage({
             audience: "family",
-            context: `Evia is onboarding someone looking for care for THEMSELVES (${seniorName}). Speak to them directly ("you", never third person). Ask what kind of help would make day-to-day easier for them.`,
+            context: `Eviacares is onboarding someone looking for care for THEMSELVES (${seniorName}). Speak to them directly ("you", never third person). Ask what kind of help would make day-to-day easier for them.`,
             fallback: `Got it — I'd love to help you directly. What would you like a hand with day to day?`,
             maxTokens: 80,
           });
@@ -160,14 +160,14 @@ export function buildClientSteps(deps: ClientStepDeps): Record<string, Conversat
           const everyone = [seniorName, ...extraRecipients].join(" and ");
           return generateCaraMessage({
             audience: "family",
-            context: `Evia is onboarding a family caring for MULTIPLE loved ones: ${everyone}. Acknowledge warmly that you'll set things up for both/all of them, then ask what kind of help each of them needs these days.`,
+            context: `Eviacares is onboarding a family caring for MULTIPLE loved ones: ${everyone}. Acknowledge warmly that you'll set things up for both/all of them, then ask what kind of help each of them needs these days.`,
             fallback: `Got it — care for ${everyone}. What does each of them need help with these days?`,
             maxTokens: 90,
           });
         }
         return generateCaraMessage({
           audience: "family",
-          context: `Evia is onboarding a family. They just said they're looking for care for ${seniorName} (their ${relationship}). Ask what kind of help ${seniorName} needs these days.`,
+          context: `Eviacares is onboarding a family. They just said they're looking for care for ${seniorName} (their ${relationship}). Ask what kind of help ${seniorName} needs these days.`,
           fallback: `Got it. What does ${seniorName} need help with these days?`,
           maxTokens: 80,
         });
@@ -217,7 +217,7 @@ export function buildClientSteps(deps: ClientStepDeps): Record<string, Conversat
         const msg = await generateCaraMessage({
           audience: "family",
           context:
-            `Evia is collecting onboarding info for a family caring for ${seniorName ?? "their loved one"}. ` +
+            `Eviacares is collecting onboarding info for a family caring for ${seniorName ?? "their loved one"}. ` +
             `They just shared the care situation${condLabel ? ` (${condLabel})` : ""}. ` +
             `If the situation is emotionally heavy (memory care, a serious diagnosis, or the family sounds worried), ` +
             `acknowledge that weight warmly in one short sentence first — no platitudes, no clinical hedging. ` +
@@ -268,7 +268,7 @@ export function buildClientSteps(deps: ClientStepDeps): Record<string, Conversat
         const seniorSched = (dSched.seniorName as string) ?? "your loved one";
         return generateCaraMessage({
           audience: "family",
-          context: `Evia is onboarding a family for ${seniorSched}. They just gave their schedule. Acknowledge it in one short line, then ask when they'd like care to start — right away, or a specific date.`,
+          context: `Eviacares is onboarding a family for ${seniorSched}. They just gave their schedule. Acknowledge it in one short line, then ask when they'd like care to start — right away, or a specific date.`,
           fallback: `Got it. And when would you like care to start for ${seniorSched} — right away, or a specific date?`,
           emotionalDirective: (session as any)._emotionalDirective,
           maxTokens: 90,

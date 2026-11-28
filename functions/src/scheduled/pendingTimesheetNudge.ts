@@ -2,7 +2,6 @@ import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
 import { sendViaInteractionAgent } from "../agents/caraAgent";
 import { writeUserNotification } from "../notifications/userNotification";
-import { generateCaraMessage } from "../utils/caraMessage";
 import { businessTodayStr, formatDateWithWeekday } from "../utils/scheduledTime";
 import { serviceFeeCentsFor } from "../billing/shiftBillingAmounts";
 
@@ -11,8 +10,10 @@ const db = admin.firestore();
 // A caregiver isn't paid until the family approves their hours, so don't let
 // these sit — but give the family a day before the first reminder.
 export const MIN_AGE_MS = 24 * 60 * 60 * 1000;
-// At most one reminder per family per this window.
-export const COOLDOWN_MS = 48 * 60 * 60 * 1000;
+// At most one reminder per family every second day. An hour short of 48 on purpose: the job runs once a day and the
+// stamp is written seconds AFTER the run starts, so a full 48h was always a few seconds away on day two and the
+// follow-up slipped to day three (founders, 2026-11-28).
+export const COOLDOWN_MS = 47 * 60 * 60 * 1000;
 
 /** Robustly read a Firestore timestamp field (ISO string, epoch ms, or Timestamp). */
 export function toMillis(v: unknown): number | null {
@@ -130,33 +131,29 @@ export const sendPendingTimesheetNudges = functions.pubsub
         // The dollar sign had been lost in an earlier edit; and the family's number is what goes on the card.
         const amount = cents !== null ? `$${(cents / 100).toFixed(2)} to ${cgName}, $${((cents + serviceFeeCentsFor(cents)) / 100).toFixed(2)} charged` : null;
         const startMs = toMillis(oldest.finalStartTime ?? oldest.submittedStartTime);
-        const dateLabel = (oldest.date as string | undefined)
-          ?? (startMs !== null ? formatDateWithWeekday(businessTodayStr(undefined, new Date(startMs))) : "a recent visit");
+        const storedDate = oldest.date as string | undefined;
+        const dateLabel = storedDate
+          ? (/^\d{4}-\d{2}-\d{2}$/.test(storedDate) ? formatDateWithWeekday(storedDate) : storedDate)
+          : (startMs !== null ? formatDateWithWeekday(businessTodayStr(undefined, new Date(startMs))) : "a recent visit");
         const count = docs.length;
+        const money = amount ? ` (${amount})` : "";
 
+        // Fixed sentences: a reminder about money states the page's facts, and no model decides whether it goes
+        // (a model-written one was held back by the SEND/WAIT check — founders, 2026-11-28).
         const message = isCounter && count === 1
-          ? await generateCaraMessage({
-            audience: "family",
-            context: `${cgName} sent a counter on their hours from ${dateLabel}${amount ? ` (${amount})` : ""} and it is waiting for the family's answer — ${cgName} isn't paid until they accept it or escalate it to Evia's team. Gently nudge them; they can say accept or escalate, or ask to see it. One or two warm sentences.`,
-            fallback: `${cgName}'s counter on their hours${amount ? ` (${amount})` : ""} is waiting for your answer. Want to accept it, or send it to our team? Say accept or escalate, or ask me to pull it up.`,
-            maxTokens: 100,
-          })
-          : await generateCaraMessage({
-          audience: "family",
-          context: count === 1
-            ? `${cgName}'s hours from ${dateLabel}${amount ? ` (${amount})` : ""} are waiting for the family's approval — and ${cgName} isn't paid until they approve. Gently nudge them to take a look; offer to pull it up. One or two warm sentences, no pressure or guilt.`
-            : `The family has ${count} care provider timesheets waiting for approval (oldest: ${cgName}, ${dateLabel}) — care providers aren't paid until approved. Gently nudge them to review; offer to pull them up. One or two warm sentences.`,
-          fallback: count === 1
-            ? `${cgName}'s hours${amount ? ` (${amount})` : ""} are waiting for your OK — approving pays them. Want me to pull it up?`
-            : `You've got ${count} timesheets waiting for your OK — approving pays your care providers. Want me to pull them up?`,
-          maxTokens: 100,
-        });
+          ? `${cgName}'s counter on their hours from ${dateLabel}${money} is waiting for your answer. Want to accept it, or send it to our team? Say accept or escalate, or ask me to pull it up.`
+          : count === 1
+            ? `${cgName}'s hours from ${dateLabel}${money} are waiting for your OK, and approving pays them. Want me to pull it up?`
+            : `You've got ${count} timesheets waiting for your OK (oldest: ${cgName}, ${dateLabel}), and approving pays your care providers. Want me to pull them up?`;
 
         const sent = await sendViaInteractionAgent(phone, {
           content:     message,
           urgency:     "standard",
           sourceAgent: "pending_timesheet_nudge",
-          canDrop:     true,
+          // Quiet hours and do-not-disturb still apply; the daily proactive cap does not (someone's pay is waiting).
+          canDrop:        true,
+          bypassDailyCap: true,
+          fixedString:    true,
         });
 
         // Bell ⇄ text in lockstep (C11, 2026-10-11): the site's copy, in the

@@ -89,7 +89,7 @@ describe("sendNewJobNotices", () => {
     expect(hoisted.bells[0]).toMatchObject({ recipientId: "a", type: "new_job", transitionType: "new_job_posted", sourcePath: "job_posts/job1", eventId: "evt1", data: { jobId: "job1", link: "/care-provider/jobs?job=job1" } });
   });
 
-  it("no Evia session → no text, but the bell still goes (2026-11-09)", async () => {
+  it("no Eviacares session → no text, but the bell still goes (2026-11-09)", async () => {
     cg("b");
     const res = await sendNewJobNotices("job1", JOB, "evt1");
     expect(res.dropped).toEqual(["b"]);

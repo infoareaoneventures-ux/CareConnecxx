@@ -257,7 +257,7 @@ describe("a question while a notice is parked", () => {
     const briefing = hoisted.quick.mock.calls.at(-1)![0] as string;
     expect(briefing).toContain("Audience: care provider");
     expect(briefing).toContain("Back to an interview request from The Nguyen Family: want to accept it, decline it, or propose a different time?");
-    expect(briefing).toContain("Evia's notice was about an interview request from The Nguyen Family (The Nguyen Family)."); // no record in this fixture → the label grounds it
+    expect(briefing).toContain("Eviacares' notice was about an interview request from The Nguyen Family (The Nguyen Family)."); // no record in this fixture → the label grounds it
     expect(briefing).toContain("ACCEPT accepts the interview (the Jobs page's Accept");
     expect(briefing).toContain("nothing has been accepted, declined, confirmed or sent");
     expect(briefing).toContain("NEVER say you changed, updated, saved, fixed, cancelled, sent or removed anything");

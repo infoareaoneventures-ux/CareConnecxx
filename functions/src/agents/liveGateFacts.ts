@@ -47,24 +47,24 @@ export async function buildLiveBgcheckFact(session: AgentSession): Promise<strin
       return "LIVE STATUS RIGHT NOW: their background check CLEARED — they're approved.";
     }
     if (status === "consider" || status === "suspended") {
-      return "LIVE STATUS RIGHT NOW: their check finished but needs a manual review — Evia's team is on it and " +
+      return "LIVE STATUS RIGHT NOW: their check finished but needs a manual review — Eviacares' team is on it and " +
         "will text them directly. Do NOT speculate about the outcome or say anything alarming.";
     }
     if (invitationStatus === "expired" || invitationStatus === "canceled") {
       return `LIVE STATUS RIGHT NOW: their Checkr invitation ${invitationStatus} before they finished the form — ` +
-        "they need a fresh link (Evia can re-send it if they ask).";
+        "they need a fresh link (Eviacares can re-send it if they ask).";
     }
     if (invitationStatus === "completed" || (submitted && bg.submittedAt)) {
       return "LIVE STATUS RIGHT NOW: Checkr HAS their finished form" +
         (submittedDay ? ` (submitted ${submittedDay})` : "") +
         " and the check is running — do NOT hedge with 'if you've finished the form', they already have. " +
-        "Tell them it's in progress and Evia texts them the moment results land.";
+        "Tell them it's in progress and Eviacares texts them the moment results land.";
     }
     if (submitted) {
       return "LIVE STATUS RIGHT NOW: their check is in progress with Checkr.";
     }
     return "LIVE STATUS RIGHT NOW: Checkr has NOT received their finished form yet — the secure link is in their " +
-      "email from Checkr (Evia can text it again if they ask).";
+      "email from Checkr (Eviacares can text it again if they ask).";
   } catch (e) {
     console.warn("[buildLiveBgcheckFact] failed (fail-soft to static facts):", e);
     return "";
@@ -91,10 +91,10 @@ export async function buildLiveMembershipFact(phone: string, session: AgentSessi
         " — do NOT ask them to pay again or tap the link; confirm it's done and reassure them.";
     }
     if (checkoutUrl) {
-      return "LIVE STATUS RIGHT NOW: their membership payment hasn't come through yet — the checkout link Evia " +
-        "already sent is the way (Evia can text it again if they ask).";
+      return "LIVE STATUS RIGHT NOW: their membership payment hasn't come through yet — the checkout link Eviacares " +
+        "already sent is the way (Eviacares can text it again if they ask).";
     }
-    return "LIVE STATUS RIGHT NOW: the membership payment link hasn't been sent yet — Evia is about to send it.";
+    return "LIVE STATUS RIGHT NOW: the membership payment link hasn't been sent yet — Eviacares is about to send it.";
   } catch (e) {
     console.warn("[buildLiveMembershipFact] failed (fail-soft to static facts):", e);
     return "";
@@ -109,10 +109,10 @@ export async function buildLivePhotoFact(phone: string, session: AgentSession): 
     const s = await readFreshSession(phone, session);
     const d = (s.onboardingData ?? {}) as Record<string, unknown>;
     if (d.profilePhoto) {
-      return "LIVE STATUS RIGHT NOW: their profile photo is IN — Evia already has it. Do NOT ask them to upload " +
+      return "LIVE STATUS RIGHT NOW: their profile photo is IN — Eviacares already has it. Do NOT ask them to upload " +
         "it again; confirm it's received (next up is job type and availability, like the site's wizard).";
     }
-    return "LIVE STATUS RIGHT NOW: no profile photo received yet — the upload link Evia sent is the way (Evia can " +
+    return "LIVE STATUS RIGHT NOW: no profile photo received yet — the upload link Eviacares sent is the way (Eviacares can " +
       "send it again if they ask).";
   } catch (e) {
     console.warn("[buildLivePhotoFact] failed (fail-soft to static facts):", e);
@@ -138,12 +138,12 @@ export async function buildLiveBgcheckConsentFact(phone: string, session: AgentS
         if (bg.consentGiven === true || bg.checkrCandidateId) {
           return "LIVE STATUS RIGHT NOW: they ALREADY reviewed and authorized their background check — Checkr has " +
             "emailed them a secure link to finish. Do NOT re-send the consent/authorization page; point them to the " +
-            "Checkr email (Evia can re-text that link if they ask).";
+            "Checkr email (Eviacares can re-text that link if they ask).";
         }
       }
     }
-    return "LIVE STATUS RIGHT NOW: they haven't authorized their background check yet — the link Evia sent opens " +
-      "Evia's secure page to review the disclosure and authorize it (about a minute).";
+    return "LIVE STATUS RIGHT NOW: they haven't authorized their background check yet — the link Eviacares sent opens " +
+      "Eviacares' secure page to review the disclosure and authorize it (about a minute).";
   } catch (e) {
     console.warn("[buildLiveBgcheckConsentFact] failed (fail-soft to static facts):", e);
     return "";
@@ -167,14 +167,14 @@ export async function buildLivePayoutSetupFact(phone: string, session: AgentSess
         "an optional instant cash-out arrives in ~30 minutes and carries Stripe's 1% fee (min $0.50). Congratulate them; do NOT nudge them to finish setup.";
     }
     if (!cg.stripeAccountId) {
-      return "LIVE STATUS RIGHT NOW: their payout setup hasn't been started yet — the link Evia sent opens Stripe " +
+      return "LIVE STATUS RIGHT NOW: their payout setup hasn't been started yet — the link Eviacares sent opens Stripe " +
         "to set up how they get paid after each visit.";
     }
     if (cg.detailsSubmitted === true) {
       return "LIVE STATUS RIGHT NOW: Stripe has their details and is finishing its review — they're nearly there. " +
         "Do NOT ask them to redo the form; reassure them it's almost done. No speculation about timing.";
     }
-    return "LIVE STATUS RIGHT NOW: they started payout setup but haven't finished Stripe's form — the link Evia " +
+    return "LIVE STATUS RIGHT NOW: they started payout setup but haven't finished Stripe's form — the link Eviacares " +
       "sent resumes right where they left off.";
   } catch (e) {
     console.warn("[buildLivePayoutSetupFact] failed (fail-soft to static facts):", e);
@@ -203,11 +203,11 @@ export async function buildLiveClientPaymentFact(phone: string, session: AgentSe
     }
     if (landed) {
       return "LIVE STATUS RIGHT NOW: their membership payment WENT THROUGH — do NOT ask them to pay again or tap " +
-        "the link; confirm it's active and that Evia is already finding care providers.";
+        "the link; confirm it's active and that Eviacares is already finding care providers.";
     }
     // Same as the site's dashboard (Care Plan → Identity → Membership → care providers): the job post goes live
     // and care providers appear the moment the membership starts — nothing is reviewed or verified in between.
-    return "LIVE STATUS RIGHT NOW: their membership payment hasn't come through yet — the checkout link Evia sent " +
+    return "LIVE STATUS RIGHT NOW: their membership payment hasn't come through yet — the checkout link Eviacares sent " +
       "is the way (it takes about 30 seconds). THE JOB POST AND CARE PROVIDERS: their care request becomes their job post and care providers appear the moment the membership starts — nothing about the job is reviewed or verified, no waiting period; if they ask to post a job or see care providers, the answer is to start the membership.";
   } catch (e) {
     console.warn("[buildLiveClientPaymentFact] failed (fail-soft to static facts):", e);
@@ -237,7 +237,7 @@ export async function buildLiveClientIdentityFact(phone: string, session: AgentS
       return "LIVE STATUS RIGHT NOW: their identity check is VERIFIED — do NOT ask them to redo it; confirm it's " +
         "done (next is the membership/payment step)." + jobFact;
     }
-    return "LIVE STATUS RIGHT NOW: their identity check hasn't cleared yet — the secure Stripe Identity link Evia " +
+    return "LIVE STATUS RIGHT NOW: their identity check hasn't cleared yet — the secure Stripe Identity link Eviacares " +
       "sent is the way (about 30 seconds)." + jobFact;
   } catch (e) {
     console.warn("[buildLiveClientIdentityFact] failed (fail-soft to static facts):", e);

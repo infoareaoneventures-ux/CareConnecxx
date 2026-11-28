@@ -368,7 +368,7 @@ export const onVideoInterviewWrite = functions.firestore
         await tell('client', after.clientId, {
           type: 'interview_accepted',
           title: 'Interview Accepted',
-          body: `${after.caregiverName} accepted your interview request${whenText}. Evia will text you the call link before it starts.`,
+          body: `${after.caregiverName} accepted your interview request${whenText}. Eviacares will text you the call link before it starts.`,
           data: { interviewId: context.params.interviewId },
         }, null, { ...iv, transitionType: 'interview_accepted' }, { textOwnedElsewhere: true });
       }

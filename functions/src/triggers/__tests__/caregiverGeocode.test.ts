@@ -52,7 +52,7 @@ describe("geocodeCaregiverDoc — one owner, street first", () => {
     }]);
   });
 
-  it("re-geocodes when the address changes, even though ZIP-level coords are already on the record (Evia's mirror once wrote those)", async () => {
+  it("re-geocodes when the address changes, even though ZIP-level coords are already on the record (Eviacares' mirror once wrote those)", async () => {
     geocodeAddress.mockResolvedValue({ lat: 37.3361, lng: -121.8905, geoPrecision: "street" });
     await run({ city: "San Jose", zipCode: "95110", lat: 37.33, lng: -121.89 }, { ...ADDRESS, lat: 37.33, lng: -121.89 });
     expect(geocodeAddress).toHaveBeenCalledTimes(1);

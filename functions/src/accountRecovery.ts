@@ -116,7 +116,7 @@ export async function requestPhoneChangeForAccount(account: AccountMatch, email:
   const verifyUrl = appLink(`/verify-phone-change?token=${token}`);
   await sendTransactionalEmail({
     to: email,
-    subject: "Verify it's you — change your Evia phone number",
+    subject: "Verify it's you — change your Eviacares phone number",
     html: phoneChangeRequestHtml(account.name, verifyUrl),
   });
 }
@@ -165,13 +165,13 @@ export async function startPhoneChangeVerification(token: string, newPhone: stri
 
   const smsResult = await sendSMS({
     to: newPhone,
-    message: `Your Evia verification code is ${otp.code}. It expires in 15 minutes.`,
+    message: `Your Eviacares verification code is ${otp.code}. It expires in 15 minutes.`,
   });
   if (!smsResult.success) {
     // An opted-out number (STOP / END texted to Evia earlier) can't receive the
     // code — say what to do instead of surfacing the raw send error (2026-09-29).
     if (/opted out/i.test(smsResult.error ?? "")) {
-      throw new Error("That number has texts from Evia turned off. Text START to Evia from that phone, then try again — or change your number from Account Settings on the site.");
+      throw new Error("That number has texts from Eviacares turned off. Text START to Eviacares from that phone, then try again — or change your number from Account Settings on the site.");
     }
     throw new Error(smsResult.error || "Could not send a verification code to that number.");
   }
@@ -224,11 +224,11 @@ export async function confirmPhoneChange(token: string, code: string): Promise<v
   const last4 = newPhone.slice(-4);
   await Promise.allSettled([
     oldPhone
-      ? sendSMS({ to: oldPhone, message: `Evia: your account's phone number was just changed to end in ${last4}. If this wasn't you, contact support immediately.` })
+      ? sendSMS({ to: oldPhone, message: `Eviacares: your account's phone number was just changed to end in ${last4}. If this wasn't you, contact support immediately.` })
       : Promise.resolve(),
-    sendSMS({ to: newPhone, message: "Evia: this number is now linked to your account." }),
+    sendSMS({ to: newPhone, message: "Eviacares: this number is now linked to your account." }),
     email
-      ? sendTransactionalEmail({ to: email, subject: "Your Evia phone number was changed", html: phoneChangeConfirmedHtml(last4) })
+      ? sendTransactionalEmail({ to: email, subject: "Your Eviacares phone number was changed", html: phoneChangeConfirmedHtml(last4) })
       : Promise.resolve(),
   ]);
 }
@@ -303,7 +303,7 @@ async function textAccount(uid: string, role: Role, message: string): Promise<vo
     if (!phone) return;
     const sess = await db().collection("agent_sessions").doc(phone).get();
     if (!sess.exists || sess.data()?.optedIn !== true) return;
-    await sendSMS({ to: phone, message: `Evia: ${message}` });
+    await sendSMS({ to: phone, message: `Eviacares: ${message}` });
   } catch (err) {
     console.warn("accountRecovery: account text failed", err instanceof Error ? err.message : err);
   }
@@ -371,7 +371,7 @@ export async function sendEmailConfirmation(
   const verifyUrl = appLink(`/verify-email-change?token=${token}`);
   await sendTransactionalEmail({
     to: email,
-    subject: kind === "initial" ? "Confirm your Evia recovery email" : "Confirm your new Evia email address",
+    subject: kind === "initial" ? "Confirm your Eviacares recovery email" : "Confirm your new Eviacares email address",
     html: emailChangeConfirmHtml(verifyUrl),
   });
   await textAccount(uid, role, kind === "initial"
@@ -418,7 +418,7 @@ export async function requestEmailChangeSelf(uid: string, rawNewEmail: string): 
     const approveUrl = appLink(`/approve-email-change?token=${token}`);
     await sendTransactionalEmail({
       to: current,
-      subject: "Approve a change to your Evia recovery email",
+      subject: "Approve a change to your Eviacares recovery email",
       html: emailChangeApprovalHtml(maskEmail(newEmail), approveUrl),
     });
     await textAccount(uid, role,
@@ -452,7 +452,7 @@ export async function startEmailChangeFallback(token: string): Promise<void> {
   if (!phone) throw new Error("No phone number on file");
   const otp = generateOtp();
   await ref.update({ fallbackOtp: otp });
-  const r = await sendSMS({ to: phone, message: `Evia: your code to approve the recovery email change is ${otp.code}. It expires in 15 minutes. If you didn't request this, reply NO.` });
+  const r = await sendSMS({ to: phone, message: `Eviacares: your code to approve the recovery email change is ${otp.code}. It expires in 15 minutes. If you didn't request this, reply NO.` });
   if (!r.success) throw new Error(r.error || "Could not text a code to the phone on file.");
 }
 
@@ -508,7 +508,7 @@ export async function confirmEmailChange(token: string): Promise<void> {
   if (changed && oldEmail) {
     await sendTransactionalEmail({
       to: oldEmail,
-      subject: "Your Evia recovery email was changed",
+      subject: "Your Eviacares recovery email was changed",
       html: emailChangedNoticeHtml(maskEmail(newEmail)),
     }).catch(() => {});
   }

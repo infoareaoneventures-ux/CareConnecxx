@@ -1156,7 +1156,7 @@ export const Payments: React.FC = () => {
 
                 <div className="border-t border-slate-100 px-6 py-4 bg-slate-50">
                   <p className="text-xs text-slate-400">
-                    <span className="font-medium text-slate-500">How payments work:</span> When you approve a care provider's hours, or 24 hours pass without you reviewing them, your card is automatically charged for the care provider's total plus Evia's {SERVICE_FEE_PERCENT_LABEL} service fee (minimum $1). Care providers keep 100% of their rate.
+                    <span className="font-medium text-slate-500">How payments work:</span> When you approve a care provider's hours, or 24 hours pass without you reviewing them, your card is automatically charged for the care provider's total plus Eviacares' {SERVICE_FEE_PERCENT_LABEL} service fee (minimum $1). Care providers keep 100% of their rate.
                   </p>
                 </div>
               </div>

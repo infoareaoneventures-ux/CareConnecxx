@@ -190,7 +190,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: "get_upcoming_appointments",
     promptActor: "any",
     status: "shipped",
-    notes: "Used by Evia recipe discovery for next-visit briefing and visit confirmation context.",
+    notes: "Used by Eviacares recipe discovery for next-visit briefing and visit confirmation context.",
   },
   {
     id: "client-view-care-team",
@@ -201,12 +201,12 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: "get_care_team",
     promptActor: "any",
     status: "shipped",
-    notes: "Used by Evia recipe discovery for next-visit and who-is-coming answers.",
+    notes: "Used by Eviacares recipe discovery for next-visit and who-is-coming answers.",
   },
   {
     id: "client-review-cara-memory",
     actor: "client",
-    action: "Review what Evia remembers",
+    action: "Review what Eviacares remembers",
     webSurface: "n/a",
     collection: "n/a",
     tool: "cara_knows",
@@ -217,7 +217,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
   {
     id: "client-update-cara-memory",
     actor: "client",
-    action: "Correct or update Evia memory",
+    action: "Correct or update Eviacares memory",
     webSurface: "n/a",
     collection: "n/a",
     tool: "update_memory_file",
@@ -274,7 +274,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
   {
     id: "client-delete-memory-file",
     actor: "client",
-    action: "Delete an Evia memory file (content + search index)",
+    action: "Delete an Eviacares memory file (content + search index)",
     webSurface: "n/a",
     collection: "n/a",
     tool: "delete_memory_file",
@@ -302,7 +302,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: "set_block_status",
     promptActor: "caregiver",
     status: "shipped",
-    notes: "Same tool as the family side (2026-09-30); like the page, not offered for a care-team contact or the Evia team thread.",
+    notes: "Same tool as the family side (2026-09-30); like the page, not offered for a care-team contact or the Eviacares team thread.",
   },
 
   // ── Caregiver (R2) ────────────────────────────────────────────────────────
@@ -790,7 +790,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: null,
     promptActor: null,
     status: "non-goal",
-    notes: "R7 — Evia avoids medical advice and routes emergencies to 911 guidance.",
+    notes: "R7 — Eviacares avoids medical advice and routes emergencies to 911 guidance.",
   },
   {
     id: "nongoal-raw-card-capture",

@@ -45,7 +45,7 @@ import { CaraChat } from './CaraChat';
 const pushMessages = (msgs: any[]) => act(() => { hoisted.messagesCallback?.(msgs); });
 
 const sendFromComposer = async (text: string) => {
-  fireEvent.change(screen.getByLabelText('Message Evia'), { target: { value: text } });
+  fireEvent.change(screen.getByLabelText('Message Eviacares'), { target: { value: text } });
   await act(async () => {
     fireEvent.click(screen.getByLabelText('Send message'));
   });
@@ -99,7 +99,7 @@ describe('CaraChat', () => {
 
     // No bubble in the conversation log — the text went back to the composer
     expect(screen.getByRole('log').textContent).not.toContain('spam');
-    expect((screen.getByLabelText('Message Evia') as HTMLTextAreaElement).value).toBe('spam');
+    expect((screen.getByLabelText('Message Eviacares') as HTMLTextAreaElement).value).toBe('spam');
     expect(screen.getByText(/wait a moment/i)).toBeTruthy();
   });
 
@@ -114,7 +114,7 @@ describe('CaraChat', () => {
 
     // Bubble cleared and the text went back to the composer for a later retry.
     expect(screen.getByRole('log').textContent).not.toContain('who is on friday?');
-    expect((screen.getByLabelText('Message Evia') as HTMLTextAreaElement).value).toBe('who is on friday?');
+    expect((screen.getByLabelText('Message Eviacares') as HTMLTextAreaElement).value).toBe('who is on friday?');
     expect(screen.getByText(/cancelling that shift over text/i)).toBeTruthy();
   });
 
@@ -131,7 +131,7 @@ describe('CaraChat', () => {
     expect(screen.getByRole('log').textContent).not.toContain('book maria');
     expect(screen.getByText(/already got that one/i)).toBeTruthy();
     // Draft stays empty: resending the same message is exactly what must not happen.
-    expect((screen.getByLabelText('Message Evia') as HTMLTextAreaElement).value).toBe('');
+    expect((screen.getByLabelText('Message Eviacares') as HTMLTextAreaElement).value).toBe('');
   });
 
   it('notSetUp switches to the get-started state with CTA and no composer', async () => {
@@ -139,9 +139,9 @@ describe('CaraChat', () => {
     render(<CaraChat userType="client" />);
     await sendFromComposer('hello');
 
-    expect(screen.getByText('Meet Evia')).toBeTruthy();
-    expect(screen.queryByLabelText('Message Evia')).toBeNull();
-    fireEvent.click(screen.getByText('Get set up with Evia'));
+    expect(screen.getByText('Meet Eviacares')).toBeTruthy();
+    expect(screen.queryByLabelText('Message Eviacares')).toBeNull();
+    fireEvent.click(screen.getByText('Get set up with Eviacares'));
     expect(hoisted.navigate).toHaveBeenCalledWith('/start');
   });
 
@@ -177,7 +177,7 @@ describe('CaraChat', () => {
     pushMessages([]);
     expect(screen.getByText(/Say hi/)).toBeTruthy();
     fireEvent.click(screen.getByText('Find me a care provider for weekday mornings'));
-    expect((screen.getByLabelText('Message Evia') as HTMLTextAreaElement).value)
+    expect((screen.getByLabelText('Message Eviacares') as HTMLTextAreaElement).value)
       .toBe('Find me a care provider for weekday mornings');
   });
 });

@@ -8,7 +8,7 @@
 import * as admin from "firebase-admin";
 
 export const SUPPORT_AGENT_ID = "careconnex-support";
-export const SUPPORT_AGENT_NAME = "Evia team";
+export const SUPPORT_AGENT_NAME = "Eviacares team";
 
 const db = admin.firestore();
 
@@ -157,7 +157,7 @@ export async function relayToTeam(input: { userId: string; text: string; userNam
  */
 export async function escalateToTeam(input: { userId: string; note: string; source: string; role?: SupportRole | null }): Promise<{ roomId: string }> {
   const roomId = await getOrCreateSupportRoom(input.userId);
-  await postSupportMessage(roomId, { senderId: SUPPORT_AGENT_ID, senderName: "Evia", text: input.note, type: "system" });
+  await postSupportMessage(roomId, { senderId: SUPPORT_AGENT_ID, senderName: "Eviacares", text: input.note, type: "system" });
   await alertTeamAboutSupportMessage({ userId: input.userId, roomId, preview: input.note, source: input.source, role: input.role });
   return { roomId };
 }

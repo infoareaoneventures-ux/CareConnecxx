@@ -70,7 +70,7 @@ describe("createCaregiverMembershipCheckout — the Activate Membership checkout
     });
   });
 
-  it("Evia origin (phone + uid): creates the customer ONCE onto customers/{uid}, carries phone AND firebaseUID so the webhook advances the text conversation and finds the record", async () => {
+  it("Eviacares origin (phone + uid): creates the customer ONCE onto customers/{uid}, carries phone AND firebaseUID so the webhook advances the text conversation and finds the record", async () => {
     hoisted.docs.set("auth/cg2", { email: "jane@x.com" });
     const s = stripe();
     await createCaregiverMembershipCheckout(s, { uid: "cg2", phone: "+1555", successUrl: "https://x/done", cancelUrl: "https://x/start", includeMVR: true });
@@ -83,7 +83,7 @@ describe("createCaregiverMembershipCheckout — the Activate Membership checkout
     expect(params.line_items[0].price).toBe(resolveCaregiverAnnualPriceId());
   });
 
-  it("Evia origin before the record exists (phone only): no customer, phone metadata only — the webhook's session path", async () => {
+  it("Eviacares origin before the record exists (phone only): no customer, phone metadata only — the webhook's session path", async () => {
     const s = stripe();
     await createCaregiverMembershipCheckout(s, { phone: "+1555", successUrl: "https://x/done", cancelUrl: "https://x/start" });
     expect(s.customers.create).not.toHaveBeenCalled();

@@ -223,8 +223,8 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "contact_support",
     description:
-      "Put the person in touch with Evia's human team — the website's 'Message our team' button. Use it the moment someone asks for a person, a human, " +
-      "support, a manager, or to complain about Evia; or when they raise something you must not handle yourself (a safety worry about a care provider, a billing " +
+      "Put the person in touch with Eviacares' human team — the website's 'Message our team' button. Use it the moment someone asks for a person, a human, " +
+      "support, a manager, or to complain about Eviacares; or when they raise something you must not handle yourself (a safety worry about a care provider, a billing " +
       "dispute you cannot settle, an accusation). Pass their words as `message`. It writes into their support room (the same room the website button opens); " +
       "the team is alerted and replies are texted back to them. Then tell them, in one line, that the team has it and will reply here by text — do NOT promise a time.",
     input_schema: {
@@ -291,7 +291,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_replacement_flow",
     description:
-      "THE way to handle a visit marked 'Needs Replacement' (the care provider cancelled it): starts Evia's own scripted " +
+      "THE way to handle a visit marked 'Needs Replacement' (the care provider cancelled it): starts Eviacares' own scripted " +
       "flow that walks the website's Find Replacement modal step for step — it texts the family each candidate's " +
       "profile card (Care Team first, then nearby matches, never the care provider who cancelled), asks which one and " +
       "whether to keep the visit's date/time or change it, shows a recap, and only on the family's YES sends the " +
@@ -327,7 +327,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "start_correction_flow",
     description:
       "Correct a care provider's submitted timesheet — clock-in/out AND the additional charges (adjust an amount or remove one, exactly what the modal allows) — the website's Timesheets 'Review submitted hours' modal, step for " +
-      "step. Starts Evia's scripted flow: which timesheet (only if more than one is waiting), the proposed clock-in (KEEP = as " +
+      "step. Starts Eviacares' scripted flow: which timesheet (only if more than one is waiting), the proposed clock-in (KEEP = as " +
       "submitted), the proposed clock-out, an optional reason, a recap with the proposed total and pay, then YES sends the " +
       "SAME propose_correction write the modal makes (the care provider has 24h to accept or counter; silence auto-accepts). If the " +
       "care provider already sent a COUNTER, the flow offers exactly the modal's two buttons: ACCEPT or ESCALATE. Use this the " +
@@ -347,7 +347,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "start_visit_request_flow",
     description:
       "Add an extra visit (a new day, or new days, and times) to a booking the care provider has already accepted — the " +
-      "website's 'Request Visit' button (My Calendar header, My Bookings header and each Active Bookings card), step for step. Starts Evia's scripted flow: which care provider (only " +
+      "website's 'Request Visit' button (My Calendar header, My Bookings header and each Active Bookings card), step for step. Starts Eviacares' scripted flow: which care provider (only " +
       "those with an active booking), which booking if they have more than one, the day(s), the time(s) per day " +
       "(refusing anything that overlaps an existing visit with that care provider or a time they're booked elsewhere, and " +
       "flagging times outside their usual availability), start date, ongoing or end date, an optional note, then a " +
@@ -390,7 +390,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "start_reschedule_flow",
     description:
       "THE way to move an existing scheduled VISIT (paid care at the home — never an interview; for an interview use list_interviews + reschedule_interview) to a different day/time (the website's own Reschedule button on " +
-      "My Bookings > Active Bookings > UPCOMING SHIFTS): starts Evia's scripted flow, which reads the family's REAL " +
+      "My Bookings > Active Bookings > UPCOMING SHIFTS): starts Eviacares' scripted flow, which reads the family's REAL " +
       "upcoming scheduled visits fresh from the database (never from memory), asks which one if more than one could " +
       "be meant, asks the new day + start/end time if not already given, checks it doesn't overlap another visit " +
       "with the same care provider that day (same check as the site), shows a recap, and only on the family's YES writes " +
@@ -413,7 +413,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "start_resend_booking_flow",
     description:
       "Resend a booking request the care provider declined or the family cancelled — the website's own 'Resend' row on " +
-      "Care Requests > Interviews ('Visit cancelled' / 'Care Provider declined' + Resend). Starts Evia's scripted booking " +
+      "Care Requests > Interviews ('Visit cancelled' / 'Care Provider declined' + Resend). Starts Eviacares' scripted booking " +
       "flow PRE-FILLED from that request (same as the site's 'Resend Booking Request' modal): the family sees the full " +
       "recap, can change rate/schedule/location/recipients/note, and on YES the SAME booking_requests doc goes back to " +
       "'pending' (isResend: true). Pass caregiverId when the family named one; omit it to consider every resendable " +
@@ -430,7 +430,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_booking_flow",
     description:
-      "Start Evia's own scripted, step-by-step booking flow — the PREFERRED way to send a booking request once " +
+      "Start Eviacares' own scripted, step-by-step booking flow — the PREFERRED way to send a booking request once " +
       "the family is ready to move forward (e.g. right after a 'strong' submit_interview_feedback result, or when " +
       "they ask to book/hire a care provider). Every booking must trace back to a completed interview, same as the " +
       "site (there is no 'Send Booking' button without one) — this tool finds and, if needed, asks which one. " +
@@ -447,7 +447,7 @@ export const MCP_TOOLS: McpTool[] = [
     input_schema: {
       type: "object",
       properties: {
-        caregiverId: { type: "string", description: "The care provider being booked, if the family named one. Omit when they haven't — Evia will show every eligible care provider+interview to pick from." },
+        caregiverId: { type: "string", description: "The care provider being booked, if the family named one. Omit when they haven't — Eviacares will show every eligible care provider+interview to pick from." },
         interviewId: { type: "string", description: "Pass this only when you already have the exact interview id (e.g. right after submit_interview_feedback). Omit otherwise — this tool resolves or asks for it itself from completed interviews." },
       },
     },
@@ -478,7 +478,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "update_preferences",
-    description: "Update Evia's notification preferences for the user (DND, active hours, etc.).",
+    description: "Update Eviacares' notification preferences for the user (DND, active hours, etc.).",
     input_schema: {
       type: "object",
       properties: {
@@ -492,7 +492,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "read_memory_file",
-    description: "Read one of Evia's long-term memory files for a user. Canonical files: profile, family, recent_episodes, procedural. May also be an ad-hoc slug returned by another tool (e.g. an offloaded large result like \"tool_get_pending_timesheets_...\").",
+    description: "Read one of Eviacares' long-term memory files for a user. Canonical files: profile, family, recent_episodes, procedural. May also be an ad-hoc slug returned by another tool (e.g. an offloaded large result like \"tool_get_pending_timesheets_...\").",
     input_schema: {
       type: "object",
       properties: {
@@ -504,7 +504,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "update_memory_file",
-    description: "Append new information to one of Evia's long-term memory files for a user.",
+    description: "Append new information to one of Eviacares' long-term memory files for a user.",
     input_schema: {
       type: "object",
       properties: {
@@ -518,7 +518,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "edit_memory_file",
     description:
-      "Surgically correct a stored fact in one of Evia's memory files by find/replace, instead of appending a duplicate. " +
+      "Surgically correct a stored fact in one of Eviacares' memory files by find/replace, instead of appending a duplicate. " +
       "Use when a previously stored detail changes (e.g. the family says 'Mom is 82, not 78'). Returns how many occurrences were replaced.",
     input_schema: {
       type: "object",
@@ -575,10 +575,10 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "cara_knows",
     description:
-      "Return a clean digest of everything Evia remembers about this family — senior profile, " +
+      "Return a clean digest of everything Eviacares remembers about this family — senior profile, " +
       "health, family relationships, recent episodes, procedural notes. " +
       "Call when the family asks 'what do you know about Mom?', 'what's on file?', 'remind me what we've told you', " +
-      "'do you remember [topic]?', or any variation that asks Evia to surface her stored memory. " +
+      "'do you remember [topic]?', or any variation that asks Eviacares to surface her stored memory. " +
       "Returns the raw memory context so you can summarize it warmly in 2–3 sentences (never as a bulleted list).",
     input_schema: {
       type: "object",
@@ -707,7 +707,7 @@ export const MCP_TOOLS: McpTool[] = [
       "The website Inbox's composer: posts the family's message into their shared thread with that care provider (the same " +
       "chatRooms write the page makes). The care provider is then notified exactly like a website message — in-app and by text " +
       "with the message itself — so do NOT also text them yourself. Same paywall as the page (identity, then membership). " +
-      "Tell the family what you're sending before you call this tool.",
+      "Call it in the same turn they give you the message (including a reply to that care provider's texted Inbox message), then say what you sent.",
     input_schema: {
       type: "object",
       properties: {
@@ -884,7 +884,7 @@ export const MCP_TOOLS: McpTool[] = [
       properties: {
         phone:       { type: "string",  description: "The family's phone number" },
         userId:      { type: "string",  description: "The family's user ID" },
-        message:     { type: "string",  description: "The exact text Evia will send as the follow-up" },
+        message:     { type: "string",  description: "The exact text Eviacares will send as the follow-up" },
         scheduledAt: { type: "string",  description: "ISO 8601 datetime for when to send (e.g. '2026-05-20T09:00:00.000Z')" },
         reason:      { type: "string",  description: "One-sentence reason why this follow-up makes sense (for context at fire time)" },
       },
@@ -1094,7 +1094,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_review_flow",
     description:
-      "Start Evia's scripted Leave a Review flow for a care provider — the website's review modal, step for step (overall stars 1–5, optional category " +
+      "Start Eviacares' scripted Leave a Review flow for a care provider — the website's review modal, step for step (overall stars 1–5, optional category " +
       "ratings, a 10–250 character review, would-you-recommend YES/NO, a recap, then YES to post). Use when the family wants to review or rate a care provider they " +
       "have had a completed visit with; the flow checks that itself (one review per care provider per family) and tells them if they can't yet. This tool ALREADY " +
       "TEXTS THE FAMILY the first question — send NOTHING else this turn. Do not collect the rating or comment yourself.",
@@ -1113,7 +1113,7 @@ export const MCP_TOOLS: McpTool[] = [
     // under OpenAI's 128-tool cap.
     name: "set_subscription_status",
     description:
-      "Cancel or reactivate the family's Evia membership. Cancel takes effect at end of billing period — " +
+      "Cancel or reactivate the family's Eviacares membership. Cancel takes effect at end of billing period — " +
       "scheduled visits are unaffected. MANDATORY for action:'cancel': tell the family when their subscription " +
       "ends. Cancelling is confirmed by the system itself (it reads the change back and asks the person to say yes), so call it as soon as you know they want to cancel — do NOT ask for a separate yes first. Reactivate needs no confirmation.",
     input_schema: {
@@ -1127,7 +1127,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "delete_account",
-    description: "Permanently delete the family or care provider's own Evia account — cancels any active subscription, removes their data, and deletes their login. MANDATORY: this is irreversible; confirm with them explicitly (read back that this is permanent) before calling.",
+    description: "Permanently delete the family or care provider's own Eviacares account — cancels any active subscription, removes their data, and deletes their login. MANDATORY: this is irreversible; confirm with them explicitly (read back that this is permanent) before calling.",
     input_schema: {
       type: "object",
       properties: {
@@ -1176,7 +1176,7 @@ export const MCP_TOOLS: McpTool[] = [
       "IMPORTANT: 'strong' only RECORDS the decision — it does NOT create an actual booking and does NOT notify the " +
       "care provider of anything (no schedule, no rate, nothing for them to accept yet, and nothing sent to them at this " +
       "stage — matching the website's own 'Mark as Completed' + fit-decision step exactly: the care provider hears " +
-      "nothing until the family's own 'Send Booking' button / its Evia equivalent, start_booking_flow, actually creates " +
+      "nothing until the family's own 'Send Booking' button / its Eviacares equivalent, start_booking_flow, actually creates " +
       "the real booking). On a 'strong' result, immediately call start_booking_flow with this same interviewId — it " +
       "asks every remaining question (rate, schedule, care location if ambiguous), shows the full recap matching the " +
       "website's 'Send Booking Request' modal, and on YES performs the exact write the website's 'Send Booking' " +
@@ -1291,7 +1291,7 @@ export const MCP_TOOLS: McpTool[] = [
     description:
       "Approve, correct, or resolve a dispute on a care provider's submitted shift hours — mirrors the website's Timesheets review modal exactly, action for action. " +
       "'approve' accepts the hours as submitted. 'propose_correction' proposes a different start/end time (give BOTH — a correction can fix either one independently, not just total hours). " +
-      "'accept_counter'/'escalate' resolve a care provider's counter-proposal after you've already proposed a correction and they pushed back — 'accept_counter' takes their counter-offer, 'escalate' sends it to Evia's team to mediate. " +
+      "'accept_counter'/'escalate' resolve a care provider's counter-proposal after you've already proposed a correction and they pushed back — 'accept_counter' takes their counter-offer, 'escalate' sends it to Eviacares' team to mediate. " +
       "Only one of these four actions is valid at a time depending on the shift's current status; the tool tells you which if you pick the wrong one.",
     input_schema: {
       type: "object",
@@ -1333,7 +1333,7 @@ export const MCP_TOOLS: McpTool[] = [
       type: "object",
       properties: {
         caregiverId:      { type: "string", description: "Your care provider document ID" },
-        number:           { type: "number", description: "The request's number in the list Evia texted. Preferred." },
+        number:           { type: "number", description: "The request's number in the list Eviacares texted. Preferred." },
         bookingRequestId: { type: "string", description: "The booking_requests document ID — only when you already have it." },
         decision:         { type: "string", enum: ["accept", "decline"], description: "accept or decline" },
       },
@@ -1410,7 +1410,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_interview_flow",
     description:
-      "Start Evia's own scripted, step-by-step interview-scheduling flow for a care provider — the PREFERRED way to " +
+      "Start Eviacares' own scripted, step-by-step interview-scheduling flow for a care provider — the PREFERRED way to " +
       "request an interview once the family is ready (e.g. after naming a care provider, or right after finding a " +
       "match). This tool itself asks the family every remaining question (related job post, if any are open — date " +
       "— time — an optional note) one at a time and shows a full recap matching the website's 'Request Interview' " +
@@ -1560,7 +1560,7 @@ export const MCP_TOOLS: McpTool[] = [
     description:
       "Send a message to a client on behalf of a care provider. Delivers by text AND posts into the same chat thread the " +
       "family sees in their website Inbox, so this shows up as a real reply there, not just in this SMS conversation. " +
-      "Tell the care provider what you're sending before calling.",
+      "Call it in the same turn they give you the message (including a reply to a family's texted Inbox message, even \"will do\"), then say it was sent.",
     input_schema: {
       type: "object",
       properties: {
@@ -1740,7 +1740,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_apply_flow",
     description:
-      "The Jobs page's Apply Now button, as Evia's scripted step-by-step flow — the ONLY way a care provider applies to a job. " +
+      "The Jobs page's Apply Now button, as Eviacares' scripted step-by-step flow — the ONLY way a care provider applies to a job. " +
       "It shows them the Apply modal's contents (Your Profile, Client's budget), asks for the optional cover letter, then asks them to " +
       "say yes or no to the send question, and submits the site's exact application. This tool TEXTS THE FIRST STEP ITSELF — say nothing else this turn. " +
       "They can back out at any step. Call it as soon as they want to apply: pass the number they said ('apply to 2'); with no number or id " +
@@ -1758,7 +1758,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_interview_reschedule_flow",
     description:
-      "The Interviews tab's Propose new time / Reschedule / Propose different time button, as Evia's scripted step-by-step flow — the ONLY way " +
+      "The Interviews tab's Propose new time / Reschedule / Propose different time button, as Eviacares' scripted step-by-step flow — the ONLY way " +
       "a care provider proposes a new interview time. Asks the date, then a time from the site's picker (9:00 AM–6:00 PM, on the hour or half hour), " +
       "then SEND or CANCEL, and writes the site's exact proposal (the family confirms; the interview's time doesn't change until they do). " +
       "This tool TEXTS THE FIRST STEP ITSELF — say nothing else this turn. They can back out at any step.",
@@ -1951,7 +1951,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "request_email_change",
-    description: "Recovery-email changes and confirmations — the same steps as the site's Account Settings. With newEmail: if the CURRENT recovery email is confirmed, an approval link goes to THAT address first (result.stage awaiting_old_approval; Evia also texts them that they can reply APPROVE from this phone instead, or NO); once approved, the new address gets its confirmation link (stage awaiting_new_confirm). Nothing changes until the new inbox's link is tapped. With resend:true (no newEmail): re-sends the confirmation link for the address already on file when it is not confirmed yet.",
+    description: "Recovery-email changes and confirmations — the same steps as the site's Account Settings. With newEmail: if the CURRENT recovery email is confirmed, an approval link goes to THAT address first (result.stage awaiting_old_approval; Eviacares also texts them that they can reply APPROVE from this phone instead, or NO); once approved, the new address gets its confirmation link (stage awaiting_new_confirm). Nothing changes until the new inbox's link is tapped. With resend:true (no newEmail): re-sends the confirmation link for the address already on file when it is not confirmed yet.",
     input_schema: {
       type: "object",
       properties: {
@@ -2134,7 +2134,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_log_hours_flow",
     description:
-      "The Past Bookings tab's Log Hours button on a MISSED visit (scheduled, its time passed, never started) — the ONLY way to log it over text. Starts Evia's scripted flow: " +
+      "The Past Bookings tab's Log Hours button on a MISSED visit (scheduled, its time passed, never started) — the ONLY way to log it over text. Starts Eviacares' scripted flow: " +
       "actual start, actual end, which tasks were done, a note, then LOG saves the page's exact write (completed + the times + loggedManually) and texts 'Hours logged successfully'. " +
       "Pass number = the visit's number from the last past-bookings list ('log 3'), or shiftId. Gated like the page (membership, then background check). Send nothing else this turn.",
     input_schema: {
@@ -2167,7 +2167,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_submit_hours_flow",
     description:
-      "The Timesheets tab's Submit hours button on an Unsubmitted completed visit — the ONLY way to submit hours over text. Starts Evia's scripted flow: it texts the modal (clock in / out from the visit itself, duration, base pay), asks for additional charges (or NONE), shows the total and the page's payment note, then SUBMIT runs the site's own server write and texts 'Hours submitted — awaiting client approval'. " +
+      "The Timesheets tab's Submit hours button on an Unsubmitted completed visit — the ONLY way to submit hours over text. Starts Eviacares' scripted flow: it texts the modal (clock in / out from the visit itself, duration, base pay), asks for additional charges (or NONE), shows the total and the page's payment note, then SUBMIT runs the site's own server write and texts 'Hours submitted — awaiting client approval'. " +
       "Pass number = the visit's number from the last texted Timesheets list ('submit 2'), or shiftId; with neither and exactly one unsubmitted visit it uses that one. Send nothing else this turn.",
     input_schema: {
       type: "object",
@@ -2184,7 +2184,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "start_review_correction_flow",
     description:
-      "The Timesheets tab's Review & Respond button on a timesheet the family corrected (Correction Received) — the ONLY way to answer a correction over text. Starts Evia's scripted flow: it texts what the family proposed (time, base, charges, total, their reason), then ACCEPT runs the site's accept write and texts 'Correction accepted', or COUNTER asks start, end, charge amounts, a note, then SEND runs the site's counter write and texts 'Counter-proposal sent to client'. " +
+      "The Timesheets tab's Review & Respond button on a timesheet the family corrected (Correction Received) — the ONLY way to answer a correction over text. Starts Eviacares' scripted flow: it texts what the family proposed (time, base, charges, total, their reason), then ACCEPT runs the site's accept write and texts 'Correction accepted', or COUNTER asks start, end, charge amounts, a note, then SEND runs the site's counter write and texts 'Counter-proposal sent to client'. " +
       "Pass number from the last texted Timesheets list ('review 1'), or appointmentId; with neither and exactly one correction waiting it uses that one. Send nothing else this turn.",
     input_schema: {
       type: "object",
@@ -2384,7 +2384,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: "delete_memory_file",
     description:
-      "Delete one of Evia's memory files for a user entirely — the file content AND its search index. Permanent. " +
+      "Delete one of Eviacares' memory files for a user entirely — the file content AND its search index. Permanent. " +
       "Use when the family asks you to forget a whole topic/file, or to clean up an ad-hoc offloaded file. " +
       "For correcting a single fact use edit_memory_file instead. " +
       "The platform asks for the confirmation before it deletes, so call as soon as you know which file — do NOT ask for a separate yes first.",
@@ -2583,7 +2583,7 @@ export const MCP_RESOURCE_TEMPLATES: McpResource[] = [
   {
     uri: "cara://user/{userId}/memory/{file}",
     name: "Memory File",
-    description: "Evia's long-term memory file: profile, family, recent_episodes, or procedural.",
+    description: "Eviacares' long-term memory file: profile, family, recent_episodes, or procedural.",
     mimeType: "application/json",
   },
 ];
@@ -2673,7 +2673,7 @@ async function checkClientAccessGate(
   const conv = await findClientSession(clientId, opts.phone).catch(() => null);
   if (conv) {
     await textClientGateBlock(conv.phone, conv.chatId, res.block, action, opts.caregiverName);
-    return toolError(code, `This family ${need} before ${doing}. Evia has ALREADY texted them the ${res.block === "identity" ? "identity check" : "plan selection"} link — send NOTHING else this turn.`);
+    return toolError(code, `This family ${need} before ${doing}. Eviacares has ALREADY texted them the ${res.block === "identity" ? "identity check" : "plan selection"} link — send NOTHING else this turn.`);
   }
   return toolError(code, res.block === "identity"
     ? `This family needs to complete identity verification before ${doing} — send them the identity verification link.`
@@ -2704,7 +2704,7 @@ async function checkCaregiverAccessGate(
   const conv = await findCaregiverSession(caregiverId, opts.phone).catch(() => null);
   if (conv) {
     await textCaregiverGateBlock(conv.phone, conv.chatId, res.block, res.caregiver);
-    return toolError(code, `This care provider ${need} before ${doing} — the website blocks it the same way. Evia has ALREADY texted them the step and its link — send NOTHING else this turn.`);
+    return toolError(code, `This care provider ${need} before ${doing} — the website blocks it the same way. Eviacares has ALREADY texted them the step and its link — send NOTHING else this turn.`);
   }
   return toolError(code, `This care provider ${need} before ${doing} — the website blocks it the same way. Tell them that in one line and offer the next step (${res.block === "membership" ? "send_onboarding_link caregiver_membership" : res.block === "background" ? "send_onboarding_link caregiver_background_check" : "show_membership — Settings › Membership & verification shows where the driving record stands"}).`);
 }
@@ -3918,7 +3918,7 @@ async function executeToolCall(
         if (tombstonedHit) {
           return toolError(
             "CONFLICT",
-            "This content restates a fact the family previously asked Evia to forget or correct, so it was NOT saved. " +
+            "This content restates a fact the family previously asked Eviacares to forget or correct, so it was NOT saved. " +
             "Do not re-add it. If the user is explicitly asking to remember it again, ask them to confirm and it will be restored through the re-remember confirmation flow.",
           );
         }
@@ -3998,7 +3998,7 @@ async function executeToolCall(
         return {
           success: true,
           files,
-          context: context || "(no memory files on file yet — Evia is still building her picture of this family)",
+          context: context || "(no memory files on file yet — Eviacares is still building her picture of this family)",
         };
       }
 
@@ -5333,7 +5333,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, sabPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const { sendCaregiverActiveBookings } = await import("../agents/caregiverActiveBookings");
       const r = await sendCaregiverActiveBookings(sess.phone, sess.chatId, caregiverId as string, { more: more === true, allVisits: allVisits === true });
       return { success: true, sent: true, count: r.count, total: r.total, remaining: r.remaining, bookings: r.items, note: "The bookings were texted in full — send nothing else this turn. They can say more for the rest." };
@@ -5345,7 +5345,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, sfPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const fam = await import("../agents/caregiverFamilies");
       if (familyNumber != null) {
         const sessionData = ((await db.collection("agent_sessions").doc(sess.phone).get()).data() ?? {}) as Record<string, unknown>;
@@ -5364,7 +5364,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, scPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const cal = await import("../agents/caregiverCalendar");
       if (visitNumber != null || interviewNumber != null) {
         const sessionData = ((await db.collection("agent_sessions").doc(sess.phone).get()).data() ?? {}) as Record<string, unknown>;
@@ -5389,7 +5389,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, spbPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const pb = await import("../agents/caregiverPastBookings");
       if (visitNumber !== undefined && visitNumber !== null) {
         const sessSnap = await db.collection("agent_sessions").doc(sess.phone).get();
@@ -5408,7 +5408,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, slPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const pb = await import("../agents/caregiverPastBookings");
       const sessSnap = await db.collection("agent_sessions").doc(sess.phone).get();
       const sessionData = (sessSnap.data() ?? {}) as Record<string, unknown>;
@@ -5428,7 +5428,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, mpPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const mp = await import("../agents/caregiverMyProfile");
       if (typeof edit === "string" && edit) {
         const sessSnap = await db.collection("agent_sessions").doc(sess.phone).get();
@@ -5444,7 +5444,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, asPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const st = await import("../agents/caregiverSettings");
       if (resendEmailLink === true) {
         const ok = await st.sendResendEmailLink(sess.chatId, caregiverId as string);
@@ -5460,7 +5460,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, mbPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const mb = await import("../agents/caregiverMembership");
       if (manageLink === true) {
         const ok = await mb.sendMembershipPortalLink(sess.chatId, caregiverId as string);
@@ -5484,7 +5484,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, poPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       if (name === "show_payouts") {
         const po = await import("../agents/caregiverPayouts");
         if (dashboardLink === true) {
@@ -5506,7 +5506,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, tsPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const ts = await import("../agents/caregiverTimesheets");
       const sessSnap = await db.collection("agent_sessions").doc(sess.phone).get();
       const sessionData = (sessSnap.data() ?? {}) as Record<string, unknown>;
@@ -5552,7 +5552,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession, checkCaregiverAccess } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, sbPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const br = await import("../agents/caregiverBookingRequests");
       // The card's Accept is replaced by the gate button while blocked (membership → background); Decline never is.
       const access = await checkCaregiverAccess(caregiverId as string);
@@ -6313,7 +6313,7 @@ async function executeToolCall(
         if (!membershipActive) {
           missing.push({
             item: "membership payment",
-            detail: `Their ${clientMonthlyAmount()}/mo membership isn't active — Evia can't start the care provider search without it.`,
+            detail: `Their ${clientMonthlyAmount()}/mo membership isn't active — Eviacares can't start the care provider search without it.`,
             fix: "send_onboarding_link (linkType client_payment)",
           });
         }
@@ -6392,7 +6392,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, flowPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const sessionDoc = (await db.collection("agent_sessions").doc(sess.phone).get()).data() ?? {};
       const session = { ...sessionDoc, caregiverId, chatId: sess.chatId } as unknown as import("../linq/client").AgentSession;
       const flows = await import("../agents/caregiverJobFlows");
@@ -6424,7 +6424,7 @@ async function executeToolCall(
       // found a few options, which one?" and the caregiver never saw a job.
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, bPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const { sendJobList } = await import("../agents/jobBoardText");
       const { normalizeJobBoardFilters } = await import("../agents/jobBoardPage");
       // The sidebar's own option sets only (B3): unknown values are dropped, never guessed.
@@ -6447,7 +6447,7 @@ async function executeToolCall(
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, dPhone);
-      if (!sess) return toolError("NOT_FOUND", "No Evia conversation found for this care provider");
+      if (!sess) return toolError("NOT_FOUND", "No Eviacares conversation found for this care provider");
       const sessionDoc = (await db.collection("agent_sessions").doc(sess.phone).get()).data() ?? {};
       const { resolveJobRef, sendJobDetails, sendJobList } = await import("../agents/jobBoardText");
       const resolved = resolveJobRef(sessionDoc as Record<string, unknown>, { jobId, number });
@@ -7137,7 +7137,7 @@ async function executeToolCall(
         if (sa === "out") {
           const { parkOutOfArea } = await import("../agents/serviceAreaGate");
           await parkOutOfArea({ phone: phone as string, role, city: (data.city as string) ?? "", zipCode: (data.zipCode as string) ?? "", name: (data.firstName as string) ?? (data.name as string) ?? "", onboardingData: data });
-          return { ok: true, outOfArea: true, complete: false, guidance: "This location is OUTSIDE Evia's service area (Santa Clara County, California only). Warmly tell the user we don't serve their area yet and that you've added them to our waitlist and will reach out when we expand. Do NOT collect any more fields and do NOT call complete_collection." };
+          return { ok: true, outOfArea: true, complete: false, guidance: "This location is OUTSIDE Eviacares' service area (Santa Clara County, California only). Warmly tell the user we don't serve their area yet and that you've added them to our waitlist and will reach out when we expand. Do NOT collect any more fields and do NOT call complete_collection." };
         }
         if (sa === "need_zip" && fieldName === "city") {
           return { ok: true, fieldName, saved: true, missing: missingRequiredFields(role, data), needZip: true, guidance: "Saved the city, but it isn't recognized — ask the user for their ZIP code to confirm we cover their area before continuing." };
@@ -7418,7 +7418,7 @@ async function executeToolCall(
             stage: start.stage,
             approvalSentTo: maskEmail(start.sentTo),
             newEmail,
-            note: `An approval link went to their CURRENT recovery email (${maskEmail(start.sentTo)}), and Evia already texted them that they can reply APPROVE from this phone instead, or NO if it wasn't them. Only after approval does ${maskEmail(newEmail as string)} get its confirmation link. Say exactly that — do not tell them to check the new inbox yet.`,
+            note: `An approval link went to their CURRENT recovery email (${maskEmail(start.sentTo)}), and Eviacares already texted them that they can reply APPROVE from this phone instead, or NO if it wasn't them. Only after approval does ${maskEmail(newEmail as string)} get its confirmation link. Say exactly that — do not tell them to check the new inbox yet.`,
           }
         : {
             success: true,
@@ -7471,7 +7471,7 @@ async function executeToolCall(
     // careTeamIds / isSupport). Same rule here (2026-09-30, caregiver Inbox page).
     const inboxMenuBlock = async (actingUserId: string, otherId: string): Promise<string | null> => {
       const { SUPPORT_AGENT_ID } = await import("../utils/supportRoom");
-      if (otherId === SUPPORT_AGENT_ID) return "That's the Evia team thread — the Inbox doesn't offer block, report or delete for it. To reach the team, just say what you need.";
+      if (otherId === SUPPORT_AGENT_ID) return "That's the Eviacares team thread — the Inbox doesn't offer block, report or delete for it. To reach the team, just say what you need.";
       const [asClient, asCaregiver] = await Promise.all([
         db.collection("booking_requests").where("clientId", "==", actingUserId).where("caregiverId", "==", otherId).where("status", "==", "accepted").limit(1).get().catch(() => null),
         db.collection("booking_requests").where("caregiverId", "==", actingUserId).where("clientId", "==", otherId).where("status", "==", "accepted").limit(1).get().catch(() => null),
@@ -8217,7 +8217,7 @@ async function executeToolCall(
             source: "mcp_dispatcher",
             toolName: name,
             targetDocId: targetDocIdFromToolInput(input),
-            message: `Evia tool failed: ${name}`,
+            message: `Eviacares tool failed: ${name}`,
             reason: errorReason,
           });
         }
@@ -8248,7 +8248,7 @@ async function executeToolCall(
         source: "mcp_dispatcher",
         toolName: name,
         targetDocId: targetDocIdFromToolInput(input),
-        message: `Evia tool threw: ${name}`,
+        message: `Eviacares tool threw: ${name}`,
         reason: errorReason,
       }).catch(() => {});
     }

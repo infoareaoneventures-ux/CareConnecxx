@@ -525,7 +525,7 @@ describe("mid-flow questions are briefed with the modal and the money facts", ()
     await handleSubmitHoursFlowStep("+1", "chat", "why does it need manual approval?", session() as never);
     expect(hoisted.sent.at(-1)).toMatch(/^Answer\. Submit hours worked — Basra Yousuf/);
     expect(lastFacts()).toContain("no automatic approval for submissions with extra charges");
-    expect(lastFacts()).toContain("The family's card is billed that total plus Evia's service fee");
+    expect(lastFacts()).toContain("The family's card is billed that total plus Eviacares' service fee");
     expect(hoisted.submit).not.toHaveBeenCalled();
   });
   it("Review correction: the ACCEPT/COUNTER choice and the counter's start/end/charges turns carry the family's proposal and what each reply does", async () => {

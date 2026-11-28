@@ -49,10 +49,6 @@ vi.mock("firebase-functions/v1", () => ({
   pubsub: { schedule: () => ({ onRun: (fn: any) => fn }) },
 }));
 
-vi.mock("../../utils/caraMessage", () => ({
-  generateCaraMessage: vi.fn(async (opts: any) => opts.fallback),
-}));
-
 const order: string[] = [];
 const sendSpy = vi.fn(async (..._a: unknown[]) => { order.push("text"); return true; });
 vi.mock("../../agents/caraAgent", () => ({ sendViaInteractionAgent: (...a: unknown[]) => sendSpy(...a) }));
@@ -163,6 +159,21 @@ describe("sendPendingTimesheetNudges — bell ⇄ text", () => {
       body: "Basra's hours from Monday, October 5 ($100.00 to Basra, $109.00 charged) are waiting for your approval — approving pays them.",
       data: { shiftHoursId: "sh-1" },
     })]);
+  });
+
+  it("is a fixed sentence that no model can hold back, and the daily cap does not eat it", async () => {
+    await (sendPendingTimesheetNudges as any)();
+
+    expect(sendSpy.mock.calls[0][1]).toMatchObject({
+      content: "Basra's hours from Monday, October 5 ($100.00 to Basra, $109.00 charged) are waiting for your OK, and approving pays them. Want me to pull it up?",
+      fixedString: true, canDrop: true, bypassDailyCap: true,
+    });
+  });
+
+  it("follows up two days later even though the daily run starts seconds before the stamp's 48h", () => {
+    const stamped = Date.parse("2026-11-25T01:00:18.527Z");
+    expect(shouldNudgePendingTimesheets({ count: 1, oldestSubmittedMs: stamped - 2 * MIN_AGE_MS, lastNudgedMs: stamped, nowMs: Date.parse("2026-11-26T01:00:30.000Z") })).toBe(false);
+    expect(shouldNudgePendingTimesheets({ count: 1, oldestSubmittedMs: stamped - 2 * MIN_AGE_MS, lastNudgedMs: stamped, nowMs: Date.parse("2026-11-27T01:00:09.000Z") })).toBe(true);
   });
 
   it("a family who texted STOP is skipped entirely — no text, no bell (the page itself is their reminder)", async () => {

@@ -49,8 +49,8 @@ const bannedRuntimePhrases = [
   "I'll get back to you",
 ];
 
-describe("Evia runtime voice contract", () => {
-  it("keeps known chatbot/support-punt phrases out of Evia-owned runtime replies", () => {
+describe("Eviacares runtime voice contract", () => {
+  it("keeps known chatbot/support-punt phrases out of Eviacares-owned runtime replies", () => {
     const offenders: string[] = [];
 
     for (const relative of runtimeFiles) {

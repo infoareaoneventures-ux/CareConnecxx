@@ -80,7 +80,7 @@ export function isAssistActive(state: Partial<AdminAssistState> | undefined, now
 }
 
 export function consentRequestText(firstName: string | undefined): string {
-  const hi = firstName ? `Hi ${firstName}, this is Evia.` : "Hi, this is Evia.";
+  const hi = firstName ? `Hi ${firstName}, this is Eviacares.` : "Hi, this is Eviacares.";
   return `${hi} Our team is about to help with your account by phone, at your request. Is that okay with you? Say yes to allow it for the next hour, or no.`;
 }
 

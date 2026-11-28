@@ -251,7 +251,7 @@ export async function executeInstantPayout(opts: {
                 amount: netCents,
                 currency: "usd",
                 method: "instant",
-                statement_descriptor: "Evia Payout",
+                statement_descriptor: "Eviacares Payout",
             },
             {
                 stripeAccount: stripeAccountId,

@@ -82,7 +82,7 @@ const renewalInvoice = (id: string, amountPaid: number) => ({
 });
 const lifecycleBells = (uid: string) => [...hoisted.docs.entries()].filter(([p]) => p.startsWith(`users/${uid}/notifications/`)).map(([, d]) => d);
 // The family's own renewal sentence (stripe.ts textMember) with membershipDay's "Saturday, November 14, 2026".
-const CHARGE_LINE = /^Your Evia membership renewed — \$24\.95 was charged to your card on file\. Next billing date: [A-Z][a-z]+, [A-Z][a-z]+ \d{1,2}, \d{4}\.$/;
+const CHARGE_LINE = /^Your Eviacares membership renewed — \$24\.95 was charged to your card on file\. Next billing date: [A-Z][a-z]+, [A-Z][a-z]+ \d{1,2}, \d{4}\.$/;
 
 beforeEach(() => { hoisted.reset(); vi.clearAllMocks(); });
 

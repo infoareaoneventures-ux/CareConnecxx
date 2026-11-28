@@ -121,9 +121,9 @@ export async function resolveRecipients(input: {
 export function contactText(kind: EmergencyKind, senderName: string, senderIsCaregiver: boolean, said: string): string {
   const who = senderIsCaregiver ? `${senderName} (care provider)` : senderName;
   if (kind === "medical") {
-    return `🚨 Evia emergency alert: ${who} just reported an emergency: "${said.trim().slice(0, 200)}". Please check on them now. If anyone is in danger, call 911.`;
+    return `🚨 Eviacares emergency alert: ${who} just reported an emergency: "${said.trim().slice(0, 200)}". Please check on them now. If anyone is in danger, call 911.`;
   }
-  return `Evia alert: ${who} sent a message suggesting someone may need urgent support. Please check on them now. If anyone is in immediate danger, call 911.`;
+  return `Eviacares alert: ${who} sent a message suggesting someone may need urgent support. Please check on them now. If anyone is in immediate danger, call 911.`;
 }
 
 /** An emergency contact is not a user: a session created only to deliver this alert is removed, so their reply is treated as a first hello. */
@@ -168,7 +168,7 @@ export async function escalateEmergency(input: {
       name: sender.name,
       said: text.slice(0, 500),
       channel: input.channel,
-      message: `${sender.name}${uid ? ` (${userType === "caregiver" ? "care provider" : "family"})` : " (not signed up)"} — ${assessment.kind === "medical" ? "medical emergency" : assessment.kind === "emotional" ? "possible self-harm risk" : "asked for help"}. Evia told them to call 911.`,
+      message: `${sender.name}${uid ? ` (${userType === "caregiver" ? "care provider" : "family"})` : " (not signed up)"} — ${assessment.kind === "medical" ? "medical emergency" : assessment.kind === "emotional" ? "possible self-harm risk" : "asked for help"}. Eviacares told them to call 911.`,
       resolved: false,
       createdAt: new Date().toISOString(),
     });

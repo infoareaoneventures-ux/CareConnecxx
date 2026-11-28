@@ -115,7 +115,7 @@ describe("onBookingRequestWrite — SMS parity", () => {
     expect(sendViaInteractionAgent).toHaveBeenCalledWith("+15550001111", expect.objectContaining({ content: expect.stringContaining("booking request") }));
   });
 
-  it("an Evia-negotiated booking (agentTaskId set) does NOT get a duplicate generic text", async () => {
+  it("an Eviacares-negotiated booking (agentTaskId set) does NOT get a duplicate generic text", async () => {
     const after = { status: "pending", clientId: CLIENT, caregiverId: CAREGIVER, clientName: "A Family", agentTaskId: "task1" };
     await (onBookingRequestWrite as any)(change(null, "br1", after), { params: { bookingId: "br1" } });
     expect(sendViaInteractionAgent).not.toHaveBeenCalled();
@@ -131,7 +131,7 @@ describe("onBookingRequestWrite — SMS parity", () => {
     expect(sendViaInteractionAgent).toHaveBeenCalledWith("+15550002222", expect.objectContaining({ content: expect.stringContaining("Alice accepted") }));
   });
 
-  it("an Evia-negotiated accept (agentTaskId set) does NOT double-text — shiftOffer.ts already did", async () => {
+  it("an Eviacares-negotiated accept (agentTaskId set) does NOT double-text — shiftOffer.ts already did", async () => {
     const before = { status: "pending", clientId: CLIENT, caregiverId: CAREGIVER, caregiverName: "Alice", agentTaskId: "task1" };
     const after  = { ...before, status: "accepted" };
     await (onBookingRequestWrite as any)(change(before, "br1", after), { params: { bookingId: "br1" } });
@@ -139,14 +139,14 @@ describe("onBookingRequestWrite — SMS parity", () => {
     expect(sendToPhone).not.toHaveBeenCalled();
   });
 
-  it("cancelled always texts the care provider, Evia-negotiated or not", async () => {
+  it("cancelled always texts the care provider, Eviacares-negotiated or not", async () => {
     const before = { status: "accepted", clientId: CLIENT, caregiverId: CAREGIVER, agentTaskId: "task1" };
     const after  = { ...before, status: "cancelled" };
     await (onBookingRequestWrite as any)(change(before, "br1", after), { params: { bookingId: "br1" } });
     expect(sendViaInteractionAgent).toHaveBeenCalledWith("+15550001111", expect.objectContaining({ content: expect.stringContaining("cancelled") }));
   });
 
-  it("a declined Evia-negotiated booking does NOT get a duplicate generic text", async () => {
+  it("a declined Eviacares-negotiated booking does NOT get a duplicate generic text", async () => {
     const before = { status: "pending", clientId: CLIENT, caregiverId: CAREGIVER, agentTaskId: "task1" };
     const after  = { ...before, status: "declined" };
     await (onBookingRequestWrite as any)(change(before, "br1", after), { params: { bookingId: "br1" } });
@@ -323,7 +323,7 @@ describe("onVideoInterviewWrite — SMS parity", () => {
     }));
   });
 
-  it("an Evia-cancelled interview (cancelledViaAgent set by cancel_interview) does NOT get a duplicate text", async () => {
+  it("an Eviacares-cancelled interview (cancelledViaAgent set by cancel_interview) does NOT get a duplicate text", async () => {
     const before = { status: "confirmed", caregiverId: CAREGIVER, clientId: CLIENT, clientName: "A Family" };
     const after  = { ...before, status: "cancelled", cancelledBy: "client", cancelledViaAgent: true };
     await (onVideoInterviewWrite as any)(change(before, "iv1", after), { params: { interviewId: "iv1" } });
@@ -347,7 +347,7 @@ describe("onVideoInterviewWrite — SMS parity", () => {
     expect(sendViaInteractionAgent).toHaveBeenCalledWith("+15550002222", expect.objectContaining({ content: expect.stringContaining("Alice") }));
   });
 
-  it("an Evia-declined interview (respondedViaAgent set by respond_to_interview_request) does NOT get a duplicate text", async () => {
+  it("an Eviacares-declined interview (respondedViaAgent set by respond_to_interview_request) does NOT get a duplicate text", async () => {
     const before = { status: "requested", caregiverId: CAREGIVER, clientId: CLIENT, caregiverName: "Alice" };
     const after  = { ...before, status: "declined", respondedViaAgent: true };
     await (onVideoInterviewWrite as any)(change(before, "iv1", after), { params: { interviewId: "iv1" } });
@@ -486,7 +486,7 @@ describe("onVideoInterviewWrite — SMS parity", () => {
         expect(hoisted.docState.get("agent_sessions/+15550002222").pendingDecision).toMatchObject({ kind: "interview_proposal", recordId: "iv1", role: "client", party: "Alice" });
       });
 
-      it("a proposal written by Evia's reschedule_interview tool (rescheduledViaAgent) sends no second text but STILL parks the reply + noticed record on the recipient's session (2026-10-11)", async () => {
+      it("a proposal written by Eviacares' reschedule_interview tool (rescheduledViaAgent) sends no second text but STILL parks the reply + noticed record on the recipient's session (2026-10-11)", async () => {
         const before = { status: "accepted", caregiverId: CAREGIVER, clientId: CLIENT, clientName: "A Family", caregiverName: "Alice", scheduledTime: "2026-09-10T17:00:00.000Z" };
         await (onVideoInterviewWrite as any)(change(before, "iv1", { ...before, rescheduledBy: "client", reschedulePendingTime: "2026-09-14T18:00:00.000Z", rescheduledViaAgent: true }), { params: { interviewId: "iv1" } });
         expect(sendViaInteractionAgent).not.toHaveBeenCalled(); // the tool already texted the same sentence
@@ -522,7 +522,7 @@ describe("sendTransactionalText — reliability fix (2026-09-06, second pass)", 
     expect(sendViaInteractionAgent).toHaveBeenCalledWith("+15550001111", expect.objectContaining({ canDrop: false, urgency: "immediate" }));
   });
 
-  it("falls back to a plain text when the care provider has no agent_sessions doc yet (never texted Evia)", async () => {
+  it("falls back to a plain text when the care provider has no agent_sessions doc yet (never texted Eviacares)", async () => {
     hoisted.docState.delete("agent_sessions/+15550001111");
     const after = { status: "requested", caregiverId: CAREGIVER, clientId: CLIENT, clientName: "A Family", scheduledTime: new Date().toISOString() };
     await (onVideoInterviewWrite as any)(change(null, "iv1", after), { params: { interviewId: "iv1" } });

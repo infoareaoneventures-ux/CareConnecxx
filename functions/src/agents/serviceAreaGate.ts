@@ -65,7 +65,7 @@ export async function gateOnboardingLocation(args: {
   const hi = args.name ? ` ${args.name}` : "";
   await sendMessage(
     args.chatId,
-    `Thanks so much${hi} — I want to be upfront: right now Evia only serves Santa Clara County, ` +
+    `Thanks so much${hi} — I want to be upfront: right now Eviacares only serves Santa Clara County, ` +
     `California, so I'm not able to set up care in ${where} just yet. I've added you to our ` +
     `waitlist and we'll reach out the moment we expand to your area. 💙`,
   );

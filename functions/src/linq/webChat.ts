@@ -17,7 +17,7 @@ import * as admin from "firebase-admin";
  *  to an HttpsError so the client sees a clean `internal` failure. */
 export class AgentUnavailableError extends Error {
   constructor(public readonly clientMessageId?: string) {
-    super("Evia agent turn failed");
+    super("Eviacares agent turn failed");
     this.name = "AgentUnavailableError";
   }
 }
@@ -90,7 +90,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "notSetUp",
-      reply:     "Please complete your account setup to chat with Evia.",
+      reply:     "Please complete your account setup to chat with Eviacares.",
     };
   }
 
@@ -100,7 +100,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "notSetUp",
-      reply:     "Your Evia account isn't set up yet. Finish onboarding first.",
+      reply:     "Your Eviacares account isn't set up yet. Finish onboarding first.",
     };
   }
   // Re-bound to a fresh re-read after the lock is held (see the TOCTOU note at
@@ -125,7 +125,7 @@ export async function handleWebChatTurn(args: {
       return {
         available: false,
         status: "notSetUp",
-        reply: "Please complete your account setup to chat with Evia.",
+        reply: "Please complete your account setup to chat with Eviacares.",
       };
     }
   }
@@ -141,7 +141,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "finishSetup",
-      reply:     "Finish setting up with Evia over text first — this chat unlocks right after.",
+      reply:     "Finish setting up with Eviacares over text first — this chat unlocks right after.",
     };
   }
 
@@ -209,7 +209,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: true,
       status:    "caraBusy",
-      reply:     "Evia is still replying to your last message — try again in a moment.",
+      reply:     "Eviacares is still replying to your last message — try again in a moment.",
       ...withId,
     };
   }

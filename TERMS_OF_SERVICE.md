@@ -2,14 +2,14 @@
 
 # TERMS OF SERVICE
 
-**Evia**  
+**Eviacares**  
 **Effective Date:** February 7, 2026
 
 ---
 
 ## 1. AGREEMENT TO TERMS
 
-By accessing or using the Evia platform, website, and services (collectively, the "Services"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use our Services.
+By accessing or using the Eviacares platform, website, and services (collectively, the "Services"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use our Services.
 
 **IMPORTANT:** These Terms include a mandatory arbitration agreement and class action waiver in Section 18. Please read carefully.
 
@@ -17,7 +17,7 @@ By accessing or using the Evia platform, website, and services (collectively, th
 
 ## 2. DEFINITIONS
 
-- **"Evia," "we," "us," or "our"** refers to Evia Inc. and its affiliates
+- **"Eviacares," "we," "us," or "our"** refers to Eviacares Inc. and its affiliates
 - **"Client"** or **"you"** refers to individuals or families seeking care services
 - **"Caregiver"** refers to independent contractors providing care services
 - **"Services"** refers to our care matching platform and related services
@@ -46,7 +46,7 @@ To use our Services, you must:
 ## 4. SERVICES DESCRIPTION
 
 ### 4.1 What We Do
-Evia operates a technology platform that:
+Eviacares operates a technology platform that:
 - Matches clients with qualified caregivers
 - Facilitates scheduling and communication
 - Processes payments for care services
@@ -54,7 +54,7 @@ Evia operates a technology platform that:
 - Maintains records of care provided
 
 ### 4.2 What We Do NOT Do
-**IMPORTANT:** Evia does NOT:
+**IMPORTANT:** Eviacares does NOT:
 - Employ caregivers (they are independent contractors)
 - Provide medical care or clinical services
 - Guarantee the quality of care provided
@@ -62,7 +62,7 @@ Evia operates a technology platform that:
 - Act as a healthcare provider or insurance company
 
 ### 4.3 Caregiver Status
-Caregivers using our Platform are independent contractors, not employees of Evia. We facilitate connections but do not control how caregivers perform their work.
+Caregivers using our Platform are independent contractors, not employees of Eviacares. We facilitate connections but do not control how caregivers perform their work.
 
 ---
 
@@ -136,7 +136,7 @@ Caregivers must:
 - All payments processed through Stripe
 - Client credit card charged after service completion
 - Caregivers receive payment after service is confirmed
-- Platform fee retained by Evia
+- Platform fee retained by Eviacares
 
 ### 7.3 Cancellation Policy
 - **More than 24 hours:** Full refund
@@ -145,14 +145,14 @@ Caregivers must:
 - **No-show:** Full charge
 
 ### 7.4 Disputes
-Payment disputes must be submitted within 48 hours of service completion. Evia will mediate disputes but is not liable for refunds.
+Payment disputes must be submitted within 48 hours of service completion. Eviacares will mediate disputes but is not liable for refunds.
 
 ---
 
 ## 8. HIPAA COMPLIANCE AND PRIVACY
 
 ### 8.1 Protected Health Information
-Evia complies with HIPAA and maintains appropriate safeguards for PHI. By using our Services, you acknowledge:
+Eviacares complies with HIPAA and maintains appropriate safeguards for PHI. By using our Services, you acknowledge:
 - We may collect, use, and disclose PHI as permitted by HIPAA
 - We will not use PHI for marketing without your authorization
 - We have implemented appropriate security measures
@@ -162,7 +162,7 @@ Evia complies with HIPAA and maintains appropriate safeguards for PHI. By using 
 We maintain Business Associate Agreements with all vendors who handle PHI. These agreements require vendors to protect your information in accordance with HIPAA.
 
 ### 8.3 Client Authorization
-By using our Services, you authorize Evia to:
+By using our Services, you authorize Eviacares to:
 - Share necessary information with matched caregivers
 - Coordinate care with healthcare providers (with your consent)
 - Process information for payment and operations
@@ -202,18 +202,18 @@ Caregivers are required to maintain:
 - Auto insurance (if driving is required)
 - Professional liability insurance (where applicable)
 
-### 10.2 Evia Insurance
-Evia maintains:
+### 10.2 Eviacares Insurance
+Eviacares maintains:
 - Technology errors and omissions insurance
 - Cyber liability insurance
 - General business liability insurance
 
 ### 10.3 Limitation of Liability
 **TO THE MAXIMUM EXTENT PERMITTED BY LAW:**
-- Evia is not liable for caregiver actions
-- Evia is not liable for injuries during care
-- Evia is not liable for property damage
-- Evia's total liability is limited to fees paid in the last 12 months
+- Eviacares is not liable for caregiver actions
+- Eviacares is not liable for injuries during care
+- Eviacares is not liable for property damage
+- Eviacares' total liability is limited to fees paid in the last 12 months
 
 ### 10.4 Assumption of Risk
 You acknowledge that:
@@ -256,7 +256,7 @@ Violations may result in:
 ## 12. INTELLECTUAL PROPERTY
 
 ### 12.1 Our Content
-All Platform content is owned by Evia or licensed to us. You may not:
+All Platform content is owned by Eviacares or licensed to us. You may not:
 - Copy, modify, or distribute our content
 - Create derivative works
 - Use our trademarks without permission
@@ -311,7 +311,7 @@ Information on the Platform is not medical advice. Always consult qualified heal
 
 ## 15. INDEMNIFICATION
 
-You agree to indemnify and hold harmless Evia, its officers, directors, employees, and agents from any claims, damages, or expenses arising from:
+You agree to indemnify and hold harmless Eviacares, its officers, directors, employees, and agents from any claims, damages, or expenses arising from:
 - Your use of the Platform
 - Your violation of these Terms
 - Your violation of any rights of another
@@ -350,7 +350,7 @@ Before filing a claim, you agree to try to resolve disputes informally by contac
 ## 18. MISCELLANEOUS
 
 ### 18.1 Entire Agreement
-These Terms constitute the entire agreement between you and Evia regarding our Services.
+These Terms constitute the entire agreement between you and Eviacares regarding our Services.
 
 ### 18.2 Severability
 If any provision is found invalid, the remaining provisions remain in effect.
@@ -362,9 +362,9 @@ Our failure to enforce any right does not waive that right.
 You may not assign these Terms without our consent. We may assign these Terms without restriction.
 
 ### 18.5 Notices
-All notices to Evia should be sent to:
+All notices to Eviacares should be sent to:
 - Email: support@eviacares.com
-- Mail: Evia Legal Department, [Address]
+- Mail: Eviacares Legal Department, [Address]
 
 ### 18.6 Changes to Terms
 We may modify these Terms at any time. We will:
@@ -378,7 +378,7 @@ Your continued use after changes indicates acceptance.
 
 ## 19. CONTACT INFORMATION
 
-**Evia**  
+**Eviacares**  
 Email: support@eviacares.com  
 Phone: 1-800-CARE-NOW  
 Website: www.eviacares.com

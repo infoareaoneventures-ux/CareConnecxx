@@ -70,11 +70,11 @@ describe("loadMembershipTab — the section's reads", () => {
 });
 
 describe("membershipTabText — the three cards word for word", () => {
-  it("active: badge · Evia Membership: Annual plan, Renews <long date>, What's included, Manage via Stripe, background cleared + next check, driver card", async () => {
+  it("active: badge · Eviacares Membership: Annual plan, Renews <long date>, What's included, Manage via Stripe, background cleared + next check, driver card", async () => {
     const t = membershipTabText(await loadMembershipTab("cg1"));
     expect(t).toBe([
       "Settings · Membership & verification", "",
-      "Active · Evia Membership: Annual plan",
+      "Active · Eviacares Membership: Annual plan",
       "Renews March 3, 2027",
       "What's included:", ...WHATS_INCLUDED.map((l) => `✓ ${l}`),
       "Manage membership: to update your card, cancel, or see invoices, say manage membership and I'll send your Stripe link.", "",
@@ -88,7 +88,7 @@ describe("membershipTabText — the three cards word for word", () => {
     hoisted.docs.set("caregivers/cg1", { membershipStatus: "trialing", isApprovedDriver: true, mvrClearedAt: "2026-09-28T18:00:00.000Z" });
     hoisted.badgeLive = true;
     const t = membershipTabText(await loadMembershipTab("cg1"));
-    expect(t).toContain("Trial · Evia Membership: Annual plan");
+    expect(t).toContain("Trial · Eviacares Membership: Annual plan");
     expect(t).toContain("Driving record check: Cleared 9/28/2026"); // title + date only (founder, 2026-10-06)
   });
   it("not active: No active membership + the page's sentence (canceled vs activate) + ACTIVATE; background not started", async () => {

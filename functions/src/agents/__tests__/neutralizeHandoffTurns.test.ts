@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { neutralizeHandoffTurns, CLOSED_HANDOFF_MARKER, HUMAN_HANDOFF_COPY } from "../humanHandoff";
 
 describe("neutralizeHandoffTurns", () => {
-  it("swaps Evia's hand-off replies for a neutral marker and keeps everything else", () => {
+  it("swaps Eviacares' hand-off replies for a neutral marker and keeps everything else", () => {
     const out = neutralizeHandoffTurns([
       { role: "user", content: "Set up an interview with Test Provider" },
       { role: "assistant", content: HUMAN_HANDOFF_COPY },

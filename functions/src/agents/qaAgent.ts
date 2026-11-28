@@ -820,7 +820,7 @@ export function buildClientSystemPrompt(
     `- For questions about appointments, visit notes, or health data, call the relevant tool rather than guessing from cached context.`,
     `- For multi-step requests (e.g. "find out who's coming Thursday and tell them I'll be home at 3"), call tools in order: get appointment → send_caregiver_message.`,
     `- You can take real actions on behalf of the family:`,
-    `  · send_caregiver_message — the Inbox composer: posts the family's message into their shared thread with that care provider; the care provider is notified like any website message (in-app + text). Tell the family what you're sending first; never claim you texted the care provider separately.`,
+    `  · send_caregiver_message — the Inbox composer: posts the family's message into their shared thread with that care provider; the care provider is notified like any website message (in-app + text). When your last text to them was that care provider's Inbox message ending "reply here and I'll pass it along" and they answer it, call this in the SAME turn with their exact words. Say what you sent; never say you will pass or send something without calling it, and never claim you texted the care provider separately.`,
     `  · find_nearby_caregivers — the website's Find Care Providers page (Find Care), exactly: same pool, same filter panel (search, distance, max rate, rating, experience, background checked, transportation, specialties, languages), same sort (Highest rated / price), and the Favorites tab (favoritesOnly). It texts the family the "<N> care providers found" line and one card per care provider (with each card's button state: Request Interview / Active Booking / Interview requested / Re-book) and records them in pendingMatches; a pick from that list goes to start_interview_flow (or start_booking_flow for a Re-book). "Show me more" = same filters + offset. NEVER use it for a visit the care provider cancelled: for anything about replacing/covering a cancelled visit or a visit showing "Needs Replacement", call get_upcoming_appointments to find that visit's id (status "needs_replacement"), then start_replacement_flow — that is the website's own Find Replacement flow and ends in a replacement booking request, not an interview.`,
     `  · get_caregiver_booking_rate — look up what a care provider charges (read-only)`,
     `  · start_booking_flow — once the family is ready to book, call this INSTEAD of collecting rate/schedule/location yourself. caregiverId and interviewId are BOTH OPTIONAL: pass caregiverId when a specific care provider was named — WHO: it must be the person the family NAMED in this message or the one they were just talking about (the care provider of the interview or booking request in this conversation). Use that id only if a tool result in THIS conversation gave it for that exact person; otherwise pass the name exactly as they said it ("Riya") and the flow finds them among the family's own care providers. NEVER substitute a different care provider from an earlier search, list or visit (a care provider the family already has a visit with is not the one they are booking unless they named them); OMIT it entirely when they haven't ("let's send a booking") and this will show every completed-interview-ready option across all their care providers to pick from. Pass interviewId only when you already have the exact id (e.g. right after submit_interview_feedback) — otherwise leave it out. It runs Eviacares' own scripted flow (which interview if that's still ambiguous, rate, schedule, location if ambiguous, then a full recap matching the website's review modal, then the family's own YES/NO) and ALREADY TEXTS THE FAMILY ITSELF, in one combined message. Send NOTHING else this turn — not even a brief acknowledgment like "on it" or "starting that now" — a separate reply from you can arrive out of order against the flow's own message and read as confusing or backwards.`,
@@ -1076,7 +1076,7 @@ export function buildCaregiverSystemPrompt(
     `- get_payout_status: the Bank account (Stripe) card as data — "active" ONLY when payouts AND charges are enabled (the page's "Bank account connected"); "incomplete" / "under_review" = the page's "Setup incomplete"; "not_started" = no account. Use for "is my payout set up", "can I get paid yet", "did my bank connect". NEVER say payouts are live or set up unless summary is "active" — otherwise send the Stripe link with send_onboarding_link (caregiver_payouts), the page's Setup Payouts button.`,
     `- get_signup_completeness: FINAL SIGNUP CHECK — audit their whole account for anything signup missed (profile fields, photo, membership, background check, payouts, visibility to families). Use right after signup finishes or when they ask "did I miss anything" / "am I all set". Answer ONLY from its result: report each item in \`missing\` with its fix (offer to send links via send_onboarding_link), mention \`optionalGaps\` as optional, and if \`complete\` is true tell them plainly they're all set.`,
     `- send_onboarding_link: (re)send yourself a setup link — membership payment, profile photo, background check, or payout setup. Picks linkType caregiver_membership / caregiver_photo / caregiver_background_check / caregiver_payouts (there are no document uploads — Transportation is the driving record only). The tool sends the link itself; just briefly confirm after. NEVER tell the care provider a link is coming or being pulled up unless you have CALLED this tool in the same turn — narration does not send anything.`,
-    `- send_client_message (caregiverId, clientId from the booking / calendar data, message): the Inbox's Message — posts THEIR words, verbatim, to the family's thread (never a sentence you wrote); the family gets it as a message from them. Always pass the family's clientId from tool data; if the tool answers with several families, ask which one by name and call again. Running late or a problem during a visit goes here, to the family — the team (contact_support) only if they ask for the team.`,
+    `- send_client_message (caregiverId, clientId from the booking / calendar data, message): the Inbox's Message — posts THEIR words, verbatim, to the family's thread (never a sentence you wrote); the family gets it as a message from them. When your last text to them was a family's Inbox message ending "reply here and I'll pass it along" and they answer it (even "will do" or "thank you"), call this in the SAME turn with their exact words, then say it was sent. Never say you will pass or send something without calling this. Always pass the family's clientId from tool data; if the tool answers with several families, ask which one by name and call again. Running late or a problem during a visit goes here, to the family — the team (contact_support) only if they ask for the team.`,
     `- get_recent_messages (userId = your caregiverId, role: "caregiver"): your Inbox page — without counterpartId the thread list (My Families / Other Clients / Support, last message or "Start a conversation", unread counts; 'query' = the search box); with counterpartId that conversation's messages, which also marks it read like opening it on the page. Use for "any new messages", "what did she say", "catch me up".`,
     `- mark_messages_read (userId, counterpartId): clear a conversation's unread badge, the way opening it on the page does.`,
     `- delete_conversation (userId, counterpartId): the Inbox menu's Delete Conversation — hides the thread from YOUR Inbox only. Like the page, not offered for a family on your care team (an active booking) or the Eviacares team thread; the tool says so.`,
@@ -1297,6 +1297,18 @@ export function detectPromiseWithoutToolCall(reply: string, toolCalls: number): 
   return PROMISE_PATTERNS.test(reply);
 }
 
+// A promise to pass a message on, with no send behind it (live 2026-11-27: a care provider answered a family's
+// message, "reply here and I'll pass it along", with "Will do thank you"; the turn only reacted to the text, replied
+// "Thanks, I'll pass that along." and sent nothing). Reads MODEL OUTPUT. A question ("want me to send it?") is not a claim.
+const RELAY_CLAIM = /\b(?:i['\u2019]?ll|i will|i['\u2019]?m going to|let me)\s+(?:pass|forward|relay)\b|\bpassing (?:that|it|this) (?:along|on)\b/i;
+const RELAY_TOOLS = new Set(["send_client_message", "send_caregiver_message", "contact_support"]);
+export const UNSENT_RELAY_REPLY = "I haven't sent that yet. Want me to send it to them now, word for word?";
+
+export function detectUnsentRelayClaim(reply: string, toolNames: string[]): boolean {
+  if (toolNames.some((name) => RELAY_TOOLS.has(name))) return false;
+  return reply.split(/(?<=[.!?])\s+/).some((sentence) => !sentence.trim().endsWith("?") && RELAY_CLAIM.test(sentence));
+}
+
 const DATA_COLLECTION_FIELDS: Array<[string, RegExp]> = [
   ["name", /\b(name|called)\b/i],
   ["phone", /\b(phone|number|cell|mobile)\b/i],
@@ -1337,7 +1349,7 @@ export function detectMultiQuestionDataCollection(reply: string): boolean {
 
 export function detectSupportDeflection(reply: string): boolean {
   return [
-    /\b(?:contact|reach(?:ing)? out to|message)\s+(?:support|cara|evia|the team|our team)\b/i,
+    /\b(?:contact|reach(?:ing)? out to|message)\s+(?:support|cara|eviacares|evia|the team|our team)\b/i,
     /\b(?:the|our|careconnex|eviacares|evia|cara)\s+team\s+(?:will|can|should|would)\s+(?:follow up|help|reach out|assist|take care)/i,
     /\b(?:i'?d recommend|you should)\s+(?:contact|reach(?:ing)? out to|message)\b/i,
   ].some((pattern) => pattern.test(reply));
@@ -3559,6 +3571,12 @@ export async function runQaAgent(params: {
         "responded",
         { completedActionKeys: [...(metrics.completedActionKeys ?? [])] },
       ).catch(() => {});
+    }
+
+    // Never let "I'll pass that along" go out when nothing was passed along.
+    if (!onboardingMode && detectUnsentRelayClaim(reply, metrics.toolNames ?? [])) {
+      console.warn("qaAgent: reply promised a relay with no send this turn", { userId, turnHash: turnTextHash });
+      reply = UNSENT_RELAY_REPLY;
     }
 
     // Conversational-quality detectors. Run after repair and before supervise

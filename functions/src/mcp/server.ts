@@ -707,7 +707,7 @@ export const MCP_TOOLS: McpTool[] = [
       "The website Inbox's composer: posts the family's message into their shared thread with that care provider (the same " +
       "chatRooms write the page makes). The care provider is then notified exactly like a website message — in-app and by text " +
       "with the message itself — so do NOT also text them yourself. Same paywall as the page (identity, then membership). " +
-      "Tell the family what you're sending before you call this tool.",
+      "Call it in the same turn they give you the message (including a reply to that care provider's texted Inbox message), then say what you sent.",
     input_schema: {
       type: "object",
       properties: {
@@ -1560,7 +1560,7 @@ export const MCP_TOOLS: McpTool[] = [
     description:
       "Send a message to a client on behalf of a care provider. Delivers by text AND posts into the same chat thread the " +
       "family sees in their website Inbox, so this shows up as a real reply there, not just in this SMS conversation. " +
-      "Tell the care provider what you're sending before calling.",
+      "Call it in the same turn they give you the message (including a reply to a family's texted Inbox message, even \"will do\"), then say it was sent.",
     input_schema: {
       type: "object",
       properties: {

@@ -118,7 +118,7 @@ export async function classifyEmergency(text: string): Promise<EmergencyAssessme
         "SELF_HARM_ME — the SENDER expresses suicidal thoughts, self-harm intent or real hopelessness right now.\n" +
         "SELF_HARM_OTHER — the sender reports that SOMEONE ELSE is suicidal or hurting themselves now.\n" +
         "HELP — an urgent plea for help that does not say what is wrong (\"I need help\", \"help me please\", \"please someone help\").\n" +
-        "NONE — everything else, including: asking why there was no reply or chasing an answer; help with scheduling, the app, forms, payments or finding care; past events; hypotheticals; jokes and exaggerations; ordinary care notes and questions; care needs such as \"mom needs help bathing\".",
+        "NONE — everything else, including: asking why there was no reply or chasing an answer; help with scheduling, the app, forms, payments or finding care; past events; hypotheticals; jokes and exaggerations; instructions to send, pass on or forward a message to someone, however short, urgent or misspelled (\"send it to him now\", \"yes it to Sam now\"); ordinary care notes and questions; care needs such as \"mom needs help bathing\".",
       text,
       { maxTokens: 8, signal: controller.signal },
     );

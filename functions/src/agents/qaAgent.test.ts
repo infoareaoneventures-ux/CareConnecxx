@@ -1660,3 +1660,33 @@ describe("runQaAgent U5 wiring (source scan) — current message reaches getRele
     expect(block).toContain("getRelevantFacts(userId, text)");
   });
 });
+
+describe("detectUnsentRelayClaim", () => {
+  let detectUnsentRelayClaim: (r: string, t: string[]) => boolean;
+  beforeEach(async () => { ({ detectUnsentRelayClaim } = await import("./qaAgent")); });
+
+  it("catches the live case: a promise with only a reaction behind it", () => {
+    expect(detectUnsentRelayClaim("Thanks, I’ll pass that along.", ["react_to_message"])).toBe(true);
+    expect(detectUnsentRelayClaim("Got it, passing that along now.", [])).toBe(true);
+    expect(detectUnsentRelayClaim("Sure. I will relay that to Hamse.", [])).toBe(true);
+  });
+
+  it("allows it when the message was sent or handed to the team", () => {
+    for (const tool of ["send_client_message", "send_caregiver_message", "contact_support"]) {
+      expect(detectUnsentRelayClaim("I'll pass that along.", [tool])).toBe(false);
+    }
+  });
+
+  it("leaves offers and ordinary replies alone", () => {
+    expect(detectUnsentRelayClaim("Want me to pass that along?", [])).toBe(false);
+    expect(detectUnsentRelayClaim("Should I send it, or will you? I haven't sent it yet.", [])).toBe(false);
+    expect(detectUnsentRelayClaim("Your next visit is Monday at 9.", [])).toBe(false);
+  });
+});
+
+describe("detectSupportDeflection and the new name", () => {
+  it("still catches a punt that uses the new name", async () => {
+    const { detectSupportDeflection } = await import("./qaAgent");
+    expect(detectSupportDeflection("Please contact Eviacares about that.")).toBe(true);
+  });
+});

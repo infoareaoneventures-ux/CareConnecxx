@@ -1,4 +1,5 @@
 import { quickComplete } from "../utils/openaiClient";
+import { resolveCaraModelConfig } from "../config/caraModels";
 
 export type CrisisType = "medical" | "emotional" | null;
 
@@ -113,14 +114,16 @@ export async function classifyEmergency(text: string): Promise<EmergencyAssessme
   const timer = setTimeout(() => controller.abort(), 2_500);
   try {
     const raw = await quickComplete(
-      "You are the emergency reader for a home-care texting service (families and care providers). The message may be in any language. Reply with ONE word:\n" +
-        "MEDICAL — a medical emergency or injury happening now or just now to the sender or someone with them (a fall, not breathing, chest pain, stroke, unconscious, severe bleeding, overdose or taking all their pills, fire, violence).\n" +
+      "You are the emergency reader for a home-care texting service (families and care providers). The message may be in any language. Reply with ONE word.\n" +
+        "Almost every message is NONE: this is a scheduling chat full of short replies and instructions. Pick another word ONLY when the words of this message THEMSELVES describe an injury, illness, danger or self-harm, or plainly plead for urgent help. Judge only what is written; never imagine a situation behind it.\n" +
+        "MEDICAL — a medical emergency or injury happening now or just now to the sender or someone with them (a fall, not breathing, chest pain, stroke, unconscious, severe bleeding, overdose or taking all their pills, fire, violence). People type these in a panic with broken grammar (\"Sam has falling\", \"she fall down\", \"cant breath\"): still MEDICAL.\n" +
         "SELF_HARM_ME — the SENDER expresses suicidal thoughts, self-harm intent or real hopelessness right now.\n" +
         "SELF_HARM_OTHER — the sender reports that SOMEONE ELSE is suicidal or hurting themselves now.\n" +
-        "HELP — an urgent plea for help that does not say what is wrong (\"I need help\", \"help me please\", \"please someone help\").\n" +
-        "NONE — everything else, including: asking why there was no reply or chasing an answer; help with scheduling, the app, forms, payments or finding care; past events; hypotheticals; jokes and exaggerations; instructions to send, pass on or forward a message to someone, however short, urgent or misspelled (\"send it to him now\", \"yes it to Sam now\"); ordinary care notes and questions; care needs such as \"mom needs help bathing\".",
+        "HELP — the message says that someone needs help or rescue, is unwell, or that something bad is happening, without saying what (\"I need help\", \"help me please\", \"SOS\", \"something is wrong\", \"this is an emergency\", \"this is for emergency\", \"it's urgent, emergency\", \"I'm not feeling well\", \"I don't feel normal\").\n" +
+        "NONE — everything else, including: one-word replies and answers (\"send\", \"today\", \"now\", \"yes\", \"no\", \"ongoing\"); commands to the service (send, submit, cancel, approve, confirm, go ahead, do it now, fix this, call or message someone), with or without urgency words like \"now\" or \"asap\" and however misspelled; days, times and dates; greetings and chasing a reply; asking for help WITH a task (a visit, payment, the app, forms, finding care); asking whether the team can assist or what the team did; asking what to do with no problem described; saying it is not an emergency; past events; hypotheticals; jokes and exaggerations; ordinary care notes and questions; care needs such as \"mom needs help bathing\".",
       text,
-      { maxTokens: 8, signal: controller.signal },
+      // The quick tier, not the router tier: the smallest model read "Send" and "Today" as pleas for help (live 2026-11-28).
+      { maxTokens: 8, signal: controller.signal, model: resolveCaraModelConfig("quick").model },
     );
     const v = raw.trim().toUpperCase();
     if (v.startsWith("MED")) return { kind: "medical", aboutSelf: false };

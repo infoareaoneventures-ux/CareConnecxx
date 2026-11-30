@@ -80,31 +80,40 @@ describe("visit mode — free text while a visit is in progress", () => {
     expect(parked.stateExpiresAt).toBe(parked.pendingShiftEnd.expiresAt);
   });
 
-  it("a task said in their own words → the page's task toggle, by number; an observation riding along is noted too", async () => {
+  it("a task said in their own words → the page's task toggle, by number; a note they asked for in the same text is saved too", async () => {
     open();
     reply({ kind: "task_done", tasks: [2], note: "he ate well" });
-    expect(await handleVisitModeMessage("+1", "chat", "cg1", "fed him, he ate well", session())).toBe("handled");
+    expect(await handleVisitModeMessage("+1", "chat", "cg1", "fed him, tell the family he ate well", session())).toBe("handled");
     const shift = hoisted.docs.get("shifts/v1");
     expect(shift.tasksCompleted).toEqual(["0_Meal Preparation"]);
     expect(shift.notesLog).toEqual({ __arrayUnion: expect.objectContaining({ text: "he ate well", by: "caregiver" }) });
     expect(hoisted.sent.at(-1)).toBe("Checked off: Meal Preparation (Hamse) (1/3 done). Noted for the family too.");
   });
 
-  it("an observation → the notes box on THIS visit; with two recipients the named one leads the line", async () => {
+  it("an asked-for note → the notes box on THIS visit; with two recipients the named one leads the line", async () => {
     open();
     reply({ kind: "note", note: "finished the shower", recipient: "Hamse" });
-    expect(await handleVisitModeMessage("+1", "chat", "cg1", "Hamse finished the shower", session())).toBe("handled");
+    expect(await handleVisitModeMessage("+1", "chat", "cg1", "note Hamse finished the shower", session())).toBe("handled");
     expect(hoisted.docs.get("shifts/v1").notesLog).toEqual({ __arrayUnion: expect.objectContaining({ text: "Hamse: finished the shower" }) });
     expect(hoisted.sent.at(-1)).toBe("Noted. The family can see it on the visit.");
   });
 
-  it("could be a task or a note → ONE question, nothing written", async () => {
+  it("unclear whether a task was done → ONE question, nothing written", async () => {
     open();
     reply({ kind: "ambiguous", tasks: [2] });
     expect(await handleVisitModeMessage("+1", "chat", "cg1", "dinner", session())).toBe("handled");
-    expect(hoisted.sent.at(-1)).toContain("Is that a note for the family, or a task you finished?");
+    expect(hoisted.sent.at(-1)).toContain("Did you finish a task?");
     expect(hoisted.sent.at(-1)).toContain("the task number (2)");
     expect(hoisted.updates.filter((u) => u.path === "shifts/v1")).toEqual([]);
+  });
+
+  it("an observation nobody asked to send saves nothing and texts the family nothing (live 2026-11-30)", async () => {
+    open();
+    reply({ kind: "observation" });
+    expect(await handleVisitModeMessage("+1", "chat", "cg1", "Henry is having fun", session())).toBe("passthrough");
+    expect(hoisted.updates.filter((u) => u.path === "shifts/v1")).toEqual([]);
+    expect(hoisted.sent).toEqual([]);
+    expect(hoisted.quick.mock.calls[0][0]).toContain("saved ONLY when the care provider explicitly asks");
   });
 
   it("a question about the visit is answered from the visit's own record — the emergency contact is in it", async () => {

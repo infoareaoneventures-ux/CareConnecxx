@@ -82,7 +82,7 @@ describe("startVisit — the Start Shift button", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(hoisted.updates[0]).toEqual({ path: "shifts/s1", data: { status: "in-progress", startedAt: "__ts__", updatedAt: "__ts__" } });
-    expect(r.text).toMatch(/^Started \d{1,2}:\d{2} [AP]M — .+ with Basra Yousuf\.\nBooking note: This is an additional shift\nVisit note: testing as additional shift\n\nMai \(Mother\)\nNote: Likes her tea at 3\.\nTasks:\n1\. Companionship\n2\. Mobility Assistance — Transfer Assist\n3\. Mobility Assistance — Walking\n\nAs you go, just tell me what you've finished \(like "done with 1 and 3"\), send any notes the family should see, and tell me when the visit is over\.\nPrefer the page\? Open this visit: https?:\/\/\S+\/care-provider\/bookings\?tab=active&visit=s1$/);
+    expect(r.text).toMatch(/^Started \d{1,2}:\d{2} [AP]M — .+ with Basra Yousuf\.\nBooking note: This is an additional shift\nVisit note: testing as additional shift\n\nMai \(Mother\)\nNote: Likes her tea at 3\.\nTasks:\n1\. Companionship\n2\. Mobility Assistance — Transfer Assist\n3\. Mobility Assistance — Walking\n\nAs you go, just tell me what you've finished \(like "done with 1 and 3"\), and tell me when the visit is over\. To send the family a note, say note and then your message\.\nPrefer the page\? Open this visit: https?:\/\/\S+\/care-provider\/bookings\?tab=active&visit=s1$/);
   });
   it("one visit at a time (2026-10-07): another visit in progress → refused by name, nothing written", async () => {
     shift("open", { status: "in-progress", clientName: "Basra Yousuf", date: "2099-09-28", startTime: "09:00", endTime: "10:00" });

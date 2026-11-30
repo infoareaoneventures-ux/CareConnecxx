@@ -11,7 +11,8 @@
 // handles what they don't match:
 //
 //   task done ("finished meal prep", "both done")      → checkTasks (the page's task toggle)
-//   an observation for the family ("he ate well")       → addVisitNote (the page's notes box)
+//   an explicit request for a note ("tell the family…") → addVisitNote (the page's notes box)
+//   an observation nobody asked to send ("he ate well") → nothing saved; the agent replies
 //   the visit is over ("I'm done with the visit")       → the FINISH question (the page's End)
 //   a question about the visit ("who's the emergency    → answered from the visit's own record
 //     contact", "what's left", "when does this end")
@@ -27,6 +28,7 @@
 import * as admin from "firebase-admin";
 import { sendMessage } from "../linq/client";
 import { quickComplete } from "../utils/openaiClient";
+import { resolveCaraModelConfig } from "../config/caraModels";
 import { fmtTime } from "./caregiverBookingRequests";
 import { END_PROMPT, endVisit, taskItems, checkTasks, addVisitNote, parkShiftEnd, visitLine, clock, type TaskItem } from "./inShift";
 // The one-visit read and the Start window are the shared server rule's (shifts/visitActions.ts, 2026-10-11) — the
@@ -39,10 +41,10 @@ type Doc = Record<string, unknown>;
 export { loadInProgressVisits };
 
 export interface VisitClassification {
-  kind: "task_done" | "task_undo" | "note" | "finish" | "question" | "ambiguous" | "other";
+  kind: "task_done" | "task_undo" | "note" | "observation" | "finish" | "question" | "ambiguous" | "other";
   /** Task numbers (from the numbered list) for task_done / task_undo / ambiguous. */
   tasks?: number[];
-  /** The note text, in the caregiver's words (for note, or alongside task_done). */
+  /** The text they ASKED to have saved for the family (for note, or alongside task_done / finish). */
   note?: string | null;
   /** The recipient named in the message, when the visit has more than one. */
   recipient?: string | null;
@@ -70,18 +72,22 @@ export async function classifyVisitMessage(text: string, shift: Doc, items: Task
     `A care provider is in the middle of a home-care visit with ${names.join(" and ") || "the client"}. Their text message is about this visit. ` +
     `Tasks for this visit, numbered:\n${taskList || "(none)"}\n\n` +
     `Classify the message and reply with ONLY a JSON object {"kind","tasks","note","recipient","scope"}:\n` +
-    `- "task_done": they say they completed one or more of the listed tasks (match by meaning, e.g. "fed him" → Meal Preparation). "tasks" = the numbers. If the message also contains an observation for the family, put it in "note".\n` +
+    // Live 2026-11-30: "This guy is pooping everywhere. What to do" was saved as a note and texted to the family.
+    `A note is texted straight to the family, so it is saved ONLY when the care provider explicitly asks for that ("note: …", "add a note that …", "tell the family …", "let her daughter know …", "write down that …"). Describing what is happening is NOT asking, however useful it would be to the family. "note" stays null unless they asked.\n` +
+    `- "task_done": they say they completed one or more of the listed tasks (match by meaning, e.g. "fed him" → Meal Preparation, or by position, e.g. "completed first one" → 1, "completed 2" → 2). "tasks" = the numbers. A message that says a listed task was done is "task_done" even when it also describes how it went ("fed him, he ate well" → task_done with note null). If they also explicitly ask to note or tell the family something, put that in "note".\n` +
     `- "task_undo": they say a task was NOT actually done / undo it. "tasks" = the numbers.\n` +
-    `- "note": an observation or update about the person or the visit that the family should see (what they ate, mood, bathroom, anything that happened). "note" = the text in their words, cleaned of filler but not softened or rewritten.\n` +
-    `- "finish": they say the visit is over / they are done with the visit / the shift / leaving / wrapping up, including a bare "done", "all done", "finished" or "done with shift", and a message that says they finished AND adds something for the family (then "note" = that something, in their words). (Being done with a named TASK is task_done, not finish.)\n` +
-    `- "question": they are asking something. "scope" = "visit" if the visit's own record can answer it (emergency contact, address, the person's notes/care needs, tasks left, start/end time), else "outside" (pay, other days, jobs, account).\n` +
-    `- "ambiguous": it could reasonably be either a completed task or a note and you cannot tell. "tasks" = the candidate numbers.\n` +
+    `- "note": they explicitly ask you to save a note or pass something on to the family. "note" = what they want passed on, in their words, without the request itself, cleaned of filler but not softened or rewritten.\n` +
+    `- "observation": they describe the person or the visit (what they ate, mood, bathroom, anything that happened) without asking for it to be noted or passed on.\n` +
+    `- "finish": they say the visit is over / they are done with the visit / the shift / leaving / wrapping up, including a bare "done", "all done", "finished" or "done with shift", and a message that says they finished AND explicitly asks to note or tell the family something (then "note" = that something, in their words). (Being done with a named TASK is task_done, not finish: "done with the housekeeping" is task_done.)\n` +
+    `- "question": they are asking something. "scope" = "visit" if the visit's own record can answer it (emergency contact, address, the person's notes/care needs, tasks left, start/end time), else "outside" (pay, other days, jobs, account, or asking what to do about something happening).\n` +
+    `- "ambiguous": it might mean a task was completed but they did not clearly say so (e.g. a bare "dinner"). "tasks" = the candidate numbers.\n` +
     `- "other": none of the above (greetings, chatter, a request for something not on this list).\n` +
     `"recipient": the person named in the message if the visit has more than one person (${many ? names.join(", ") : "only one — use null"}), else null.`;
-  const raw = await quickComplete(system, text, { maxTokens: 160 }).catch(() => "");
+  // Quick tier, not the router default: the smallest model missed plain requests ("add a note: …", live-model run 2026-11-30).
+  const raw = await quickComplete(system, text, { maxTokens: 160, model: resolveCaraModelConfig("quick").model }).catch(() => "");
   const j = safeJson(raw);
   const kind = String(j?.kind ?? "other");
-  const kinds = ["task_done", "task_undo", "note", "finish", "question", "ambiguous", "other"];
+  const kinds = ["task_done", "task_undo", "note", "observation", "finish", "question", "ambiguous", "other"];
   if (!j || !kinds.includes(kind)) return { kind: "other" };
   const nums = Array.isArray(j.tasks) ? (j.tasks as unknown[]).map((n) => Number(n)).filter((n) => Number.isInteger(n) && items.some((t) => t.number === n)) : [];
   const note = typeof j.note === "string" && j.note.trim() ? j.note.trim() : null;
@@ -113,7 +119,7 @@ export function visitRecordText(shift: Doc, items: TaskItem[], bookingNote: stri
   return lines.join("\n");
 }
 
-const DURING_VISIT_HELP = "During a visit I can check off a task (just tell me which one), save a note for the family, or end the visit when you say you're done.";
+const DURING_VISIT_HELP = "During a visit I can check off a task (just tell me which one), save a note for the family when you ask, or end the visit when you say you're done.";
 
 /**
  * Free text while a visit is in progress. "handled" when this module answered;
@@ -156,7 +162,7 @@ export async function handleVisitModeMessage(
       return "handled";
     }
     case "finish":
-      // "Finished, had to stay 15 minutes over": the message IS the closing note, so end the visit with it instead of asking for it again.
+      // "Finished, tell them I stayed 15 minutes over": they asked for a closing note, so end the visit with it instead of asking.
       if (c.note) {
         const r = await endVisit(caregiverId, shiftId, prefixed(c.note), nowMs);
         await say(r.ok ? r.text : r.message);
@@ -169,7 +175,7 @@ export async function handleVisitModeMessage(
       return "handled";
     case "ambiguous": {
       const which = c.tasks?.length ? ` (${c.tasks.join(" or ")})` : "";
-      await say(`Is that a note for the family, or a task you finished? Say note and the note to save it for the family, or done and the task number${which}.`);
+      await say(`Did you finish a task? Say done and the task number${which}. To send the family a note, say note and then your message.`);
       return "handled";
     }
     case "question": {

@@ -1393,7 +1393,8 @@ export const MCP_TOOLS: McpTool[] = [
     name: "add_visit_note",
     description:
       "The Bookings page's visit-notes box — adds one line to the visit's notes log while it is IN PROGRESS; the family sees it right away. " +
-      "Call it when the care provider tells you something about the visit for the family ('she ate well', 'we walked twice'). With no shiftId it takes " +
+      "Call it ONLY when the care provider explicitly asks for a note or to tell the family something ('note that she ate well', 'let them know we walked twice'). " +
+      "Never call it just because they described what is happening or asked what to do. With no shiftId it takes " +
       "the visit in progress. It TEXTS the confirmation itself. Send nothing else this turn.",
     input_schema: {
       type: "object",

@@ -227,7 +227,7 @@ export function shiftDetailText(shift: CalShift, booking: Doc | null, opts: { ga
     else lines.push(`Start available ${START_WINDOW_MINUTES} min before the shift.`);
     if (status !== "overdue") lines.push("If you need to cancel it, say cancel shift.");
   } else if (shift.status === "in-progress") {
-    lines.push("In progress. Tell me what you've finished as you go, send any notes the family should see, say tasks to see the list again, or finish when the visit is over.");
+    lines.push("In progress. Tell me what you've finished as you go, say tasks to see the list again, or finish when the visit is over. To send the family a note, say note and then your message.");
   } else if (shift.status === "completed") {
     lines.push("Shift Completed");
     const log = (Array.isArray(shift.notesLog) ? shift.notesLog : []) as Array<{ at?: string; text?: string }>;

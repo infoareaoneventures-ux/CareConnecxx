@@ -189,8 +189,8 @@ export async function startVisit(caregiverId: string, shiftId: unknown, nowMs = 
   // Evia's voice (2026-10-26): free text during the visit is read for meaning
   // (visitMode.ts); DONE n / NOTE … / FINISH stay the fast path.
   lines.push("", tasks.length > 0
-    ? "As you go, just tell me what you've finished (like \"done with 1 and 3\"), send any notes the family should see, and tell me when the visit is over."
-    : "Send any notes the family should see as you go, and tell me when the visit is over.");
+    ? "As you go, just tell me what you've finished (like \"done with 1 and 3\"), and tell me when the visit is over. To send the family a note, say note and then your message."
+    : "Tell me when the visit is over. To send the family a note, say note and then your message.");
   lines.push(`Prefer the page? Open this visit: ${visitPageLink(v.id)}`);
   return { ok: true, shiftId: v.id, alreadyStarted: false, startedAt: new Date(nowMs).toISOString(), tasks, text: lines.join("\n") };
 }

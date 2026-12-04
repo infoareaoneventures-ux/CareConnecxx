@@ -28,6 +28,7 @@ import { todayDatesAcrossZones, isTodayAtCareLocation, wallToInstantMs, careZone
 import * as admin from "firebase-admin";
 import { sendMessage } from "../linq/client";
 import { quickComplete } from "../utils/openaiClient";
+import { resolveCaraModelConfig } from "../config/caraModels";
 import { DEFAULT_TZ } from "../utils/scheduledTime";
 import { isShiftOverdue } from "./shiftReschedule";
 import { type CareRecipient } from "./caregiverBookingRequests";
@@ -243,25 +244,53 @@ export async function addVisitNote(caregiverId: string, shiftId: unknown, noteTe
 export type EndResult =
   | { ok: true; shiftId: string; alreadyCompleted: boolean; text: string; completedAt: string }
   | { ok: false; reason: string; message: string; candidates?: Array<{ shiftId: string; line: string }> };
-/** FINISH: resolve which visit, then the shared endVisit (shifts/visitActions.ts) checks and writes. */
-export async function endVisit(caregiverId: string, shiftId: unknown, closingNote: unknown, nowMs = Date.now()): Promise<EndResult> {
+/**
+ * The time the care provider says they really finished, read from their own words ("finished at 1pm", "I left at 3",
+ * "completed at 3pm"), as an instant on the visit's day in its zone; null when they stated none.
+ * Live 2026-12-01 / 12-03: "Finished at 1pm" and "Finish and I completed at 3pm" both ended the visit at the time
+ * of the text (1:49, 3:46) — the finish time was read nowhere, so it had to be corrected again at submit.
+ */
+export async function readStatedEndMs(said: Array<string | null | undefined>, shift: Doc): Promise<number | null> {
+  const text = said.map((s) => String(s ?? "").trim()).filter(Boolean).join("\n").slice(0, 600);
+  if (!text || !shift.date) return null;
+  const raw = await quickComplete(
+    `A care provider is ending a home-care visit scheduled ${String(shift.startTime ?? "")}–${String(shift.endTime ?? "")} (24-hour). ` +
+    `Did they state the clock time they actually finished, left or clocked out ("finished at 1pm", "I left at 3", "done at 2:45", "completed at 3pm")? ` +
+    `Reply ONLY that time as HH:MM in 24-hour time, or NONE. A start or arrival time is not a finish time. Never invent a time.`,
+    text, { maxTokens: 8, model: resolveCaraModelConfig("quick").model },
+  ).catch(() => "NONE");
+  const m = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(raw);
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  const ms = wallToInstantMs(shift.date, `${m[1].padStart(2, "0")}:${m[2]}`, careZoneOf(shift));
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * FINISH: resolve which visit, then the shared endVisit (shifts/visitActions.ts) checks and writes. `said` is what
+ * the care provider texted on the way here (the finish message, the closing-note reply); a finish time in it is the
+ * clock-out, whichever route ended the visit.
+ */
+export async function endVisit(caregiverId: string, shiftId: unknown, closingNote: unknown, nowMs = Date.now(), said: Array<string | null | undefined> = []): Promise<EndResult> {
   const v = await resolveVisit(caregiverId, shiftId, "in_progress");
   if (!v.ok) return { ok: false, reason: v.reason, message: v.message, candidates: v.candidates };
   const { shift } = v;
   const notes = String(closingNote ?? "").trim();
-  const r = await endVisitShared({ caregiverId, shiftId: v.id, closingNote: notes, nowMs });
+  const statedMs = shift.status === "in-progress" ? await readStatedEndMs(said, shift) : null;
+  const r = await endVisitShared({ caregiverId, shiftId: v.id, closingNote: notes, nowMs, endedAtMs: statedMs });
   if (!r.ok) return { ok: false, reason: r.reason, message: r.message };
   if (r.alreadyCompleted) return { ok: true, shiftId: v.id, alreadyCompleted: true, completedAt: String(shift.completedAt ?? ""), text: `That visit already ended, ${visitLine(shift)}.` };
   const items = taskItems(shift);
   const doneCount = items.filter((t) => t.done).length;
-  return { ok: true, shiftId: v.id, alreadyCompleted: false, completedAt: new Date(nowMs).toISOString(), text: `Ended ${clock(nowMs)} — ${visitLine(shift)}.${items.length ? ` Tasks ${doneCount}/${items.length}.` : ""}${notes ? " Your closing note is on the visit." : ""} Thank you! When you're ready, say submit and I'll send your hours in for payment.${lateEndHint(shift, nowMs)}` };
+  const endMs = Date.parse(r.completedAt);
+  const timeLine = r.endedAtStated ? ` Your clock-out is ${clock(endMs)}, as you said.` : statedMs !== null ? ` That time is before you started, so your clock-out is now. Tell me the right time when you submit.` : "";
+  return { ok: true, shiftId: v.id, alreadyCompleted: false, completedAt: r.completedAt, text: `Ended ${clock(endMs)} — ${visitLine(shift)}.${items.length ? ` Tasks ${doneCount}/${items.length}.` : ""}${notes ? " Your closing note is on the visit." : ""}${timeLine} Thank you! When you're ready, say submit and I'll send your hours in for payment.${r.endedAtStated ? "" : lateEndHint(shift, nowMs)}` };
 }
 
-/** The visit was ended long after it was due (forgot to tap Finish): the end time is "now", so say where the real times are fixed. */
+/** The visit was ended well after it was due with no finish time given: the clock-out is "now", so say how to fix it. */
 function lateEndHint(shift: Record<string, any>, nowMs: number): string {
   const due = shift.date && shift.endTime ? wallToInstantMs(shift.date, shift.endTime, careZoneOf(shift)) : NaN;
-  return Number.isFinite(due) && nowMs - due > 60 * 60 * 1000
-    ? " I ended it just now, so when you submit, tell me the times you really worked and I'll use those."
+  return Number.isFinite(due) && nowMs - due > 15 * 60 * 1000
+    ? " I used now as your clock-out. If you left earlier, tell me the time and I'll use it."
     : "";
 }
 
@@ -273,12 +302,13 @@ const END_NO_NOTE = new Set(["SKIP", "NO", "NONE", "NOPE", "NOTHING", "NO THANKS
 // The parked END question expires like every other parked step (30 minutes, the shared idiom) — before 2026-10-11 it
 // never did, so a text sent hours later could end the visit as its closing note.
 export const PENDING_END_TTL_MS = 30 * 60 * 1000;
-export interface PendingShiftEnd { shiftId: string; at: string; expiresAt?: string }
+export interface PendingShiftEnd { shiftId: string; at: string; expiresAt?: string; said?: string }
 /** Parks the END question for THIS visit (FINISH keyword, the "which visit?" pick, and visit mode's "I'm done" all use it). */
-export async function parkShiftEnd(phone: string, shiftId: string, nowMs = Date.now()): Promise<void> {
+export async function parkShiftEnd(phone: string, shiftId: string, nowMs = Date.now(), said?: string): Promise<void> {
   const expiresAt = new Date(nowMs + PENDING_END_TTL_MS).toISOString();
+  const words = String(said ?? "").trim().slice(0, 300);
   await db.collection("agent_sessions").doc(phone).set(
-    { pendingShiftEnd: { shiftId, at: new Date(nowMs).toISOString(), expiresAt } satisfies PendingShiftEnd, stateExpiresAt: expiresAt },
+    { pendingShiftEnd: { shiftId, at: new Date(nowMs).toISOString(), expiresAt, ...(words ? { said: words } : {}) } satisfies PendingShiftEnd, stateExpiresAt: expiresAt },
     { merge: true },
   ).catch(() => {});
 }
@@ -331,21 +361,26 @@ export async function handleInShiftKeyword(phone: string, chatId: string, caregi
       await say("Okay, the visit stays in progress.");
       return "handled";
     }
+    let declined = noNote;
     if (!noNote) {
       // A question mid-step is answered FROM the step (the visit, what SKIP / a note / CANCEL do) and the END question is
       // re-asked — never saved as the closing note. (Before 2026-10-11 it went to the agent with the step silently still
       // open, so the caregiver's next unrelated text ended the visit as its closing note.)
-      const kind = await quickComplete(
-        "A care provider was asked: \"Any closing note for the family? If not, just say no.\" Classify their reply: " +
-        "NOTE if it is the note itself (an observation about the visit or the person they cared for), QUESTION if it is a question or a request for something else. Reply with ONE word.",
-        raw, { maxTokens: 3 },
-      ).catch(() => "NOTE");
-      if (kind.trim().toUpperCase().startsWith("Q")) {
+      // NONE is read for meaning, not matched to a word list (live 2026-12-01: "No ending note" was taken as a
+      // question, answered "I'll end it without a note", and the question asked again).
+      const kind = (await quickComplete(
+        "A care provider was asked: \"Any closing note for the family? If not, just say no.\" Classify their reply with ONE word: " +
+        "NONE if they decline or say there is no note, in any wording (\"no ending note\", \"nothing to add\", \"nah\", \"all good\", " +
+        "\"no, I finished at 1pm\"); QUESTION if they ask something or ask for something else; NOTE if the reply is the note itself.",
+        raw, { maxTokens: 3, model: resolveCaraModelConfig("quick").model },
+      ).catch(() => "NOTE")).trim().toUpperCase();
+      if (kind.startsWith("Q")) {
         await say(await answerMidFlow(raw, END_PROMPT, { audience: "caregiver", facts: await endStepFacts(caregiverId, pendingEnd.shiftId) }));
         return "handled";
       }
+      declined = kind.startsWith("NONE");
     }
-    const r = await endVisit(caregiverId, pendingEnd.shiftId, noNote ? "" : raw);
+    const r = await endVisit(caregiverId, pendingEnd.shiftId, declined ? "" : raw, Date.now(), [pendingEnd.said, raw]);
     await db.collection("agent_sessions").doc(phone).update({ pendingShiftEnd: admin.firestore.FieldValue.delete() }).catch(() => {});
     await say(r.ok ? r.text : r.message);
     return "handled";

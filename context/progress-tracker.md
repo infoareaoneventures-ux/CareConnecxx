@@ -2,6 +2,18 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-04 — Stated finish times, "no note" replies and submit wording; quick checks off the smallest model
+
+Founders (live 2026-12-01 / 12-03): "Finished at 1pm" ended the visit at 1:49 and "Finish and I completed at 3pm" at 3:46; "No ending note" got "Got it" plus the same question again; "No the shift ended at 1pm" opened submit with 1:49; "Submit dec 3 but … should be 3:30pm" texted the list and handed off to the team.
+
+Root cause, shared by these and the recent emergency / visit-note misses: `quickComplete` defaulted to the router model (gpt-5.4-nano), so every `parseWithClaude` / flow parser / classifier ran on it, contrary to CLAUDE.md. Each miss was patched where it surfaced. Measured: "No the shift ended at 1pm" → 1:00 PM clock-out 0/8 on nano, 8/8 on the quick model (~0.25 s slower). Second cause: the finish time had no place to go — `endVisit` always used "now", and the submit tool depended on the agent copying times / the visit into arguments.
+
+- `utils/openaiClient.ts`: default model = quick tier; tiny allowances on reasoning models get 32 tokens up front (no empty-then-retry).
+- `shifts/visitActions.ts endVisit` takes `endedAtMs` (used only between clock-in and now). `agents/inShift.ts readStatedEndMs` reads the finish time from what they said; `endVisit` uses it on every route (keyword, visit mode, the END question — the finish words are parked with it — and `complete_shift`).
+- END question reply read as NOTE / NONE / QUESTION by the model ("No ending note" = NONE); late-end hint now after 15 minutes.
+- `linq/webhooks.ts` stores `lastInboundText`; `complete_shift` and `start_submit_hours_flow` read the care provider's own message (last 3 min) when the agent leaves out the time or the visit; `pickSubmittableFromText` picks the visit by date / family.
+- Live-model checks: finish times 15/15, no-note replies 20/20, submit times and visit picks 50/50 (founders' wording included). Tests: 417 files / 5286 passed; eval 33/33. Deploy: functions.
+
 ## 2026-11-30 — Visit notes are sent only when the care provider asks
 
 Live: "Henry is having fun" and "This guy is pooping everywhere. What to do" during a visit were saved as notes and texted to the family. Visit mode (`agents/visitMode.ts`) now saves a note (alone, or with a task / finish) only on an explicit request; plain descriptions are a new `observation` kind that passes to the agent. Visit classification moved to the quick-tier model. The agent prompt and `add_visit_note` tool description require an explicit request; the start / visit-detail texts say how to ask. `NOTE …` keyword and the closing-note question are unchanged. Live-model run of the classifier: 0/100 unasked saved; asked-for notes all caught except a leading "Note …", which the keyword handles first. The agent's own reply to an observation was not tested live. Deploy: functions.

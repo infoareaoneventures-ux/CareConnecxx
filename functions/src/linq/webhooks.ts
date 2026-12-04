@@ -770,6 +770,9 @@ const handleInboundInner = traceable(
     const stored = sessionSnap.data() as AgentSession & { chatId?: string };
     const update: Record<string, unknown> = {
       lastInboundAt: new Date().toISOString(),
+      // What they just said, for tools that must read their words even when the agent leaves an argument out
+      // (a finish or clock-out time — live 2026-12-01: "No the shift ended at 1pm" reached submit without its time).
+      lastInboundText: text.slice(0, 500),
     };
     // Remember the Linq message id so react_to_message can tapback this message.
     // Tolerant field chain — same shapes the other event handlers accept.

@@ -27,7 +27,7 @@ vi.mock("firebase-admin", () => {
         }),
       }) }),
     }),
-  }), { FieldValue: { serverTimestamp: () => "__ts__", arrayUnion: (v: any) => ({ __arrayUnion: v }), delete: () => "__delete__" } });
+  }), { FieldValue: { serverTimestamp: () => "__ts__", arrayUnion: (v: any) => ({ __arrayUnion: v }), delete: () => "__delete__" }, Timestamp: { fromMillis: (ms: number) => ({ __ms: ms }) } });
   return { __esModule: true, default: { firestore }, firestore };
 });
 vi.mock("../../linq/client", () => ({ sendMessage: vi.fn(async (_c: string, m: string) => { hoisted.sent.push(m); return { message_id: "m" }; }) }));
@@ -37,6 +37,7 @@ vi.mock("../onboardingConversation", () => ({ sendOnboardingLink: vi.fn(async ()
 
 import { taskItems, startVisit, checkTasks, addVisitNote, endVisit, resolveVisit, handleInShiftKeyword, END_PROMPT, PENDING_END_TTL_MS } from "../inShift";
 import { businessTodayStr } from "../../utils/scheduledTime";
+import { wallToInstantMs, careZoneOf } from "../../utils/careTime";
 
 const la = (d: Date) => { const p: Record<string, string> = {}; for (const x of new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d)) p[x.type] = x.value; return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour === "24" ? "00" : p.hour}:${p.minute}` }; };
 const RECIPIENTS = [{ name: "Mai", relationship: "Mother", notes: "Likes her tea at 3.", careNeeds: ["Companionship", "Mobility Assistance"], careNeedDetails: { "Mobility Assistance": ["Transfer Assist", "Walking"] } }];
@@ -225,6 +226,28 @@ describe("handleInShiftKeyword — START · DONE n · NOTE … · END · SKIP", 
     shift("s1", { status: "in-progress", date: businessTodayStr(), tasksCompleted: ["0_Companionship"] });
     expect(await handleInShiftKeyword("+1", "chat", "cg1", "tasks", {})).toBe("handled");
     expect(hoisted.sent[0]).toBe("Tasks (1/3 done):\n\nMai (Mother)\nTasks:\n1. Companionship — done\n2. Mobility Assistance — Transfer Assist\n3. Mobility Assistance — Walking\n\nTell me a number when you've finished one and I'll check it off.");
+  });
+  it("live 2026-12-01: 'Finished at 1pm' then 'No ending note' ends the visit once, with no note, at the time they said", async () => {
+    const { date, time } = la(new Date(Date.now() - 30 * 60_000));
+    shift("s1", { status: "in-progress", date, startTime: "00:00", endTime: "23:59", startedAt: { toMillis: () => Date.now() - 2 * 3_600_000 } });
+    hoisted.quick.mockResolvedValueOnce("NONE").mockResolvedValueOnce(time); // the note reply, then the finish time
+    const parked = { shiftId: "s1", at: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString(), said: `Finished at ${time}` };
+    expect(await handleInShiftKeyword("+1", "chat", "cg1", "No ending note", { pendingShiftEnd: parked })).toBe("handled");
+    expect(hoisted.sent).toHaveLength(1); // no "Got it" + the question again
+    const s = hoisted.docs.get("shifts/s1");
+    expect(s.status).toBe("completed");
+    expect(s.completionNotes).toBeUndefined();
+    expect(s.completedAt).toEqual({ __ms: wallToInstantMs(date, time, careZoneOf(s)) });
+    expect(hoisted.sent[0]).toMatch(/^Ended .*Your clock-out is .*, as you said\./);
+    expect(String((hoisted.quick as any).mock.calls[1][1])).toContain(`Finished at ${time}`); // the words from the finish message count
+  });
+  it("a finish time before the clock-in is not used: the clock-out is now and they're told", async () => {
+    const { date, time } = la(new Date(Date.now() - 30 * 60_000));
+    shift("s1", { status: "in-progress", date, startTime: "00:00", endTime: "23:59", startedAt: { toMillis: () => Date.now() - 10 * 60_000 } });
+    hoisted.quick.mockResolvedValueOnce(time);
+    const e = await endVisit("cg1", "s1", "", Date.now(), [`I left at ${time}`]);
+    expect(hoisted.docs.get("shifts/s1").completedAt).toBe("__ts__");
+    if (e.ok) expect(e.text).toContain("That time is before you started");
   });
   it("SKIP ends without a note; anything else falls through", async () => {
     shift("s1", { status: "in-progress", date: businessTodayStr() });

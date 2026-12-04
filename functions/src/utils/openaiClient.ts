@@ -118,7 +118,13 @@ export async function quickComplete(
 ): Promise<string> {
   const maxTokens = opts?.maxTokens ?? 200;
   try {
-    const model = opts?.model ?? resolveCaraModelConfig("router").model;
+    // The quick tier by default (2026-12-04), as CLAUDE.md always said: every single-shot "what did they mean" call —
+    // parseWithClaude, the flows' parsers, the classifiers — ran on the router model (gpt-5.4-nano) because this
+    // default said router. Measured on the live models: "No the shift ended at 1pm" was read as a 1:00 PM clock-out
+    // 0/8 times on nano and 8/8 on the quick model (~0.25 s slower). The same small-model misses kept coming back in
+    // different places (the emergency check, visit notes, the closing-note reply, timesheet times), each patched
+    // where it surfaced. Pass a model explicitly to use the router tier.
+    const model = opts?.model ?? resolveCaraModelConfig("quick").model;
     const ask = (budget: number) => getOpenAIClient().chat.completions.create(
       {
         model,
@@ -130,7 +136,9 @@ export async function quickComplete(
       },
       { signal: opts?.signal }
     );
-    let res = await ask(maxTokens);
+    // Reasoning models count hidden reasoning against the allowance: a one-word check given 3 tokens comes back
+    // empty and pays for a retry. Give tiny allowances room up front; the prompts still ask for one word.
+    let res = await ask(/^gpt-5(?:[.-]|$)/i.test(model) ? Math.max(maxTokens, 32) : maxTokens);
     let text = (res.choices[0]?.message?.content ?? "").trim();
     if (!text) {
       reportEmptyQuickReply(model, res.choices[0]?.finish_reason, maxTokens);

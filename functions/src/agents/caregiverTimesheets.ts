@@ -127,6 +127,23 @@ export async function loadTimesheetsTab(caregiverId: string): Promise<Timesheets
   return { submittable, pending, history, corrections: pending.filter((r) => r.status === "correction_proposed") };
 }
 
+/**
+ * Which unsubmitted visit their own words name ("submit dec 3", "the one with the Lees", "yesterday's"), or null.
+ * The model only picks among the listed numbers; anything else, or a tie, is null and the list is texted.
+ */
+export async function pickSubmittableFromText(submittable: SubmittableShift[], text: string): Promise<string | null> {
+  if (submittable.length < 2 || !text.trim()) return null;
+  const lines = submittable.map((s, i) => `${i + 1}. ${String(s.date ?? "")} ${String(s.startTime ?? "")}–${String(s.endTime ?? "")} with ${String(s.clientName ?? "the family")}`);
+  const raw = await parse(
+    `Today is ${businessTodayStr()} (Pacific). A care provider wants to submit hours for one of these completed visits (dates are YYYY-MM-DD):\n${lines.join("\n")}\n` +
+    "Reply ONLY the number of the visit their message clearly names (by date, day or family), or NONE if it names none or could be more than one.",
+    text,
+  );
+  const n = /^\s*(\d+)\s*$/.exec(raw)?.[1];
+  const pick = n ? submittable[Number(n) - 1] : undefined;
+  return pick ? pick.id : null;
+}
+
 /** The modal's actual / scheduled times for an Unsubmitted shift. */
 export function shiftTimes(s: Doc): { startMs: number | null; endMs: number | null; scheduledStartMs: number; scheduledEndMs: number; actual: boolean } {
   const date = String(s.date ?? "");

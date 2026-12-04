@@ -1367,6 +1367,7 @@ export const MCP_TOOLS: McpTool[] = [
         caregiverId: { type: "string", description: "Your care provider document ID" },
         shiftId:     { type: "string", description: "The shifts document ID — optional; the visit in progress when omitted" },
         notes:       { type: "string", description: "The closing note for the family, if they gave one" },
+        endTime:     { type: "string", description: "Their words when they say when they really finished (\"I left at 1pm\") — the clock-out uses it" },
       },
       required: ["caregiverId"],
     },
@@ -2646,6 +2647,17 @@ export function handlePromptGet(name: string, _args: Record<string, string>): st
 }
 
 // Structured error response so Claude can reason about failures rather than hallucinating
+/** The care provider's message this turn (agent_sessions.lastInboundText), when it arrived in the last 3 minutes. */
+function fresh(session: Record<string, unknown>): string {
+  const at = Date.parse(String(session.lastInboundAt ?? ""));
+  const text = typeof session.lastInboundText === "string" ? session.lastInboundText.trim() : "";
+  return text && Number.isFinite(at) && Date.now() - at < 3 * 60_000 ? text : "";
+}
+async function freshInboundText(phone: string): Promise<string> {
+  const snap = await db.collection("agent_sessions").doc(phone).get().catch(() => null);
+  return fresh((snap?.data() ?? {}) as Record<string, unknown>);
+}
+
 function toolError(code: ToolErrorCode, message: string) {
   return { _toolError: true, success: false, code, message };
 }
@@ -5523,16 +5535,22 @@ async function executeToolCall(
         return { success: true, ...r, note: "The tab was texted — send nothing else this turn." };
       }
       if (name === "start_submit_hours_flow") {
+        // Live 2026-12-01 / 12-03: "No the shift ended at 1pm" and "Submit dec 3 but … it should be 3:30pm" lost the
+        // time and the visit, because the agent left times / number out. Their own message fills in what was left out.
+        const said = fresh(sessionData);
         let target = typeof shiftId === "string" && shiftId ? shiftId : ts.resolveTimesheetRef(sessionData, { number })?.id;
         if (!target || (number != null && ts.resolveTimesheetRef(sessionData, { number })?.kind !== "shift")) {
           const tab = await ts.loadTimesheetsTab(caregiverId as string);
+          const named = number == null && said && tab.submittable.length > 1 ? await ts.pickSubmittableFromText(tab.submittable, said) : null;
           if (number == null && tab.submittable.length === 1) target = tab.submittable[0].id;
+          else if (named) target = named;
           else {
             await ts.sendCaregiverTimesheets(sess.phone, sess.chatId, caregiverId as string, "unsubmitted");
             return { success: false, reason: tab.submittable.length === 0 ? "nothing_to_submit" : "no_visit_ref", note: "The Unsubmitted list was texted so they can answer with a number — send nothing else." };
           }
         }
-        const r = await ts.startSubmitHoursFlow(sess.phone, sess.chatId, sessionData as never, { caregiverId: caregiverId as string, shiftId: target, ...(typeof times === "string" && times.trim() ? { times: times.trim().slice(0, 300) } : {}), ...(Array.isArray(charges) ? { charges: (charges as unknown[]).filter((c): c is string => typeof c === "string" && !!c.trim()).slice(0, 5) } : {}) });
+        const timesWords = typeof times === "string" && times.trim() ? times.trim() : said;
+        const r = await ts.startSubmitHoursFlow(sess.phone, sess.chatId, sessionData as never, { caregiverId: caregiverId as string, shiftId: target, ...(timesWords ? { times: timesWords.slice(0, 300) } : {}), ...(Array.isArray(charges) ? { charges: (charges as unknown[]).filter((c): c is string => typeof c === "string" && !!c.trim()).slice(0, 5) } : {}) });
         return { success: r.started, reason: r.reason, note: "The flow (or its refusal) was texted — send nothing else this turn." };
       }
       let target = typeof appointmentId === "string" && appointmentId ? appointmentId : ts.resolveTimesheetRef(sessionData, { number })?.id;
@@ -5594,14 +5612,16 @@ async function executeToolCall(
       // Deliberately NOT gated: the website shows End on any in-progress visit
       // with no membership/background check.
       return runActionNativeMcpWrite(name, input, async () => {
-      const { caregiverId, shiftId, notes: closingNote, phone: cPhone } = input as Record<string, unknown>;
+      const { caregiverId, shiftId, notes: closingNote, endTime, phone: cPhone } = input as Record<string, unknown>;
       if (!caregiverId) return toolError("INVALID_INPUT", "caregiverId is required");
       const { endVisit } = await import("../agents/inShift");
-      const r = await endVisit(caregiverId as string, shiftId, closingNote);
-      if (!r.ok && r.reason === "not_yours") return toolError("PERMISSION_DENIED", r.message);
-      if (!r.ok && r.reason === "not_found") return toolError("NOT_FOUND", r.message);
       const { findCaregiverSession } = await import("../agents/caregiverAccessGate");
       const sess = await findCaregiverSession(caregiverId as string, cPhone);
+      // A finish time in their own message counts even when the agent didn't pass endTime.
+      const said = [typeof endTime === "string" ? endTime : "", sess ? await freshInboundText(sess.phone) : ""];
+      const r = await endVisit(caregiverId as string, shiftId, closingNote, Date.now(), said);
+      if (!r.ok && r.reason === "not_yours") return toolError("PERMISSION_DENIED", r.message);
+      if (!r.ok && r.reason === "not_found") return toolError("NOT_FOUND", r.message);
       const text = r.ok ? r.text : r.message;
       if (sess) await (await import("../linq/client")).sendMessage(sess.chatId, text);
       if (!r.ok) return { success: false, reason: r.reason, message: r.message, note: sess ? "They were told — send nothing else this turn." : undefined };

@@ -173,7 +173,7 @@ describe("the placeholder public pages stay removed", () => {
     }
   });
 
-  it("nothing on the site or in Eviacares' functions links to a removed path", () => {
+  it("nothing on the site or in Rosaly's functions links to a removed path", () => {
     const REMOVED_LINK = /["'`]\/(family-faq|trust|how-it-works|blog|pricing|help(\/(families|caregivers|general))?|care\/[a-z-]+)(\?[^"'`]*)?["'`]/;
     const offenders: string[] = [];
     const walk = (dir: string) => {

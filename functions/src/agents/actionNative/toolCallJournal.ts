@@ -115,7 +115,7 @@ export function buildResumeJournalNote(journal: ToolCallJournal): string | null 
   if (isJournalEmpty(journal)) return null;
 
   const lines: string[] = [
-    "Tool-call journal from the interrupted Eviacares turn:",
+    "Tool-call journal from the interrupted Rosaly turn:",
   ];
 
   if (journal.completed.length > 0) {

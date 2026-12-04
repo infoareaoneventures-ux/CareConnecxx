@@ -77,7 +77,7 @@ test.describe('1. Public Pages', () => {
 
   test('1.1 Landing page loads with key sections', async ({ page }) => {
     await page.goto(BASE);
-    await expect(page).toHaveTitle(/Eviacares|Senior Care|Home Care/i, { timeout: 15000 });
+    await expect(page).toHaveTitle(/Rosaly|Senior Care|Home Care/i, { timeout: 15000 });
     // Hero section
     await expect(page.locator('text=/find|care|caregiver/i').first()).toBeVisible();
     console.log('✅ Landing page loads');

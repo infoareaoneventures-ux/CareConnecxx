@@ -78,7 +78,7 @@ describe("ensureConnectAccount — the record is the only source of the account 
     expect(hoisted.docs.get("stripe_accounts/acct_new")?.caregiverId).toBe("cg4");
   });
 
-  it("omits email when none is known, and lets the caller wrap the write (Eviacares' dry-run guard)", async () => {
+  it("omits email when none is known, and lets the caller wrap the write (Rosaly's dry-run guard)", async () => {
     const s = stripe();
     const persist = vi.fn(async () => {});
     const r = await ensureConnectAccount(s, "cg5", { persist });
@@ -88,14 +88,14 @@ describe("ensureConnectAccount — the record is the only source of the account 
     expect(hoisted.docs.get("caregivers/cg5")).toBeUndefined();
   });
 
-  it("persistNewConnectAccount carries extra parent fields (Eviacares' phone for webhook matching) onto the parent only", async () => {
+  it("persistNewConnectAccount carries extra parent fields (Rosaly's phone for webhook matching) onto the parent only", async () => {
     await persistNewConnectAccount("cg6", "acct_x", true, { phone: "+15550001111" });
     expect(hoisted.docs.get("caregivers/cg6")?.phone).toBe("+15550001111");
     expect(hoisted.docs.get("caregivers/cg6/private/payout")).not.toHaveProperty("phone");
   });
 });
 
-describe("live status sync + onboarding link — shared by the site callables, the Manage fallback and Eviacares", () => {
+describe("live status sync + onboarding link — shared by the site callables, the Manage fallback and Rosaly", () => {
   it("syncConnectAccountStatus writes Stripe's own flags onto the record (parent + private) — an admin-approved 'connected' record becomes honest", async () => {
     hoisted.docs.set("caregivers/cg7", { payoutsEnabled: true, chargesEnabled: true, stripeOnboardingComplete: true });
     const s = { accounts: { retrieve: vi.fn(async () => ({ charges_enabled: false, payouts_enabled: false, details_submitted: false })) } };

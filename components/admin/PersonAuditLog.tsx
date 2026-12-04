@@ -16,7 +16,7 @@ const ADMIN_LABELS: Record<string, string> = {
   admin_assist_declined: 'Consent declined: replied NO',
   admin_assist_ended: 'Acting stopped by the team',
   admin_assist_expired: 'Consent request lapsed',
-  admin_link_sent: 'Link sent by Eviacares',
+  admin_link_sent: 'Link sent by Rosaly',
   admin_viewed: 'Viewed their pages (nothing changed)',
   name_decided: 'Decided the name on file',
 };
@@ -51,12 +51,12 @@ function describe(e: Entry): { who: string; what: string; detail?: string; icon:
     return { who: adminName, what: typeof d.summary === 'string' ? d.summary : humanize(e.eventType.replace('admin_acted_', '')), detail: "at the person's request by phone", icon: 'admin' };
   }
   if (e.eventType === 'name_mismatch_held') {
-    return { who: 'Eviacares', what: 'Approval held: the verified name does not match the account name', detail: `check: ${String(d.verifiedName ?? '')} · account: ${String(d.accountName ?? '')}`, icon: 'evia' };
+    return { who: 'Rosaly', what: 'Approval held: the verified name does not match the account name', detail: `check: ${String(d.verifiedName ?? '')} · account: ${String(d.accountName ?? '')}`, icon: 'evia' };
   }
   if (e.eventType === 'user_notified') {
-    return { who: 'Eviacares', what: typeof d.title === 'string' ? d.title : humanize(String(d.transitionType ?? 'notified')), detail: typeof d.transitionType === 'string' ? d.transitionType.replace(/_/g, ' ') : undefined, icon: 'notice' };
+    return { who: 'Rosaly', what: typeof d.title === 'string' ? d.title : humanize(String(d.transitionType ?? 'notified')), detail: typeof d.transitionType === 'string' ? d.transitionType.replace(/_/g, ' ') : undefined, icon: 'notice' };
   }
-  if (e.eventType === 'message_sent') return { who: 'Eviacares', what: 'Text sent', detail: typeof d.preview === 'string' ? d.preview : undefined, icon: 'evia' };
+  if (e.eventType === 'message_sent') return { who: 'Rosaly', what: 'Text sent', detail: typeof d.preview === 'string' ? d.preview : undefined, icon: 'evia' };
   if (e.eventType === 'message_received') return { who: 'The person', what: 'Text received', icon: 'self' };
   const source = typeof d.source === 'string' ? d.source : undefined;
   return { who: source === 'site' ? 'The person (site)' : 'The person (by text)', what: humanize(e.eventType), icon: 'self' };

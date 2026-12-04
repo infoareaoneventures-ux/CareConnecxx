@@ -145,7 +145,7 @@ export async function handleApplyFlowStep(phone: string, chatId: string, text: s
     else if (norm === "CANCEL" || norm === "NO") action = "cancel";
     else if (await isBackOutRequest(text, APPLY_CONFIRM(data))) action = "cancel";
     else {
-      const v = await parse("Eviacares showed the care provider their job application and asked \"Want me to send it over?\". Classify: SUBMIT (they want it sent — \"yes\", \"send it\", \"go ahead\", \"sure\", \"submit\"), CANCEL (they don't — \"no\", \"hold off\", \"not yet\", \"cancel\", \"never mind\"), or OTHER (a question / something else).", text);
+      const v = await parse("Rosaly showed the care provider their job application and asked \"Want me to send it over?\". Classify: SUBMIT (they want it sent — \"yes\", \"send it\", \"go ahead\", \"sure\", \"submit\"), CANCEL (they don't — \"no\", \"hold off\", \"not yet\", \"cancel\", \"never mind\"), or OTHER (a question / something else).", text);
       action = v.toUpperCase().startsWith("SUBMIT") ? "submit" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
     }
     if (action === "cancel") return cancelled();
@@ -291,7 +291,7 @@ export async function handleInterviewRescheduleFlowStep(phone: string, chatId: s
     else if (norm === "CANCEL" || norm === "NO") action = "cancel";
     else if (await isBackOutRequest(text, question)) action = "cancel";
     else {
-      const v = await parse("Eviacares showed the care provider the new interview time and asked \"Want me to send that to the family?\". Classify: SEND (yes / send it / go ahead / sure), CANCEL (no / hold off / never mind / cancel), or OTHER (a question / a different time / something else).", text);
+      const v = await parse("Rosaly showed the care provider the new interview time and asked \"Want me to send that to the family?\". Classify: SEND (yes / send it / go ahead / sure), CANCEL (no / hold off / never mind / cancel), or OTHER (a question / a different time / something else).", text);
       action = v.toUpperCase().startsWith("SEND") ? "send" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
     }
     if (action === "cancel") return cancelled();

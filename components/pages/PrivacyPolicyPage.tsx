@@ -13,19 +13,19 @@ export const PrivacyPolicyPage: React.FC = () => (
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">1. Introduction</h2>
-          <p>Eviacares ("we," "us," or "our") is committed to protecting your privacy. This Policy explains how we collect, use, and safeguard your information. We follow applicable privacy laws, including the California Consumer Privacy Act (CCPA) and the California Privacy Rights Act (CPRA).</p>
+          <p>Rosaly ("we," "us," or "our") is committed to protecting your privacy. This Policy explains how we collect, use, and safeguard your information. We follow applicable privacy laws, including the California Consumer Privacy Act (CCPA) and the California Privacy Rights Act (CPRA).</p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">2. Information We Collect</h2>
           <p><strong>From Clients/Families:</strong> Name, address, phone, email, date of birth, emergency contacts, health information, care needs, and payment information.</p>
-          <p className="mt-2"><strong>From Care Providers:</strong> Name, address, phone, email, date of birth, services offered, rates, availability, a profile photo and bio, and the result of the background check (and driving record check, when Transportation is offered). Your Social Security Number and date of birth for the background check are entered on our background-check provider's own secure site and are not stored by Eviacares. Bank account details for payouts are held by Stripe, not by Eviacares.</p>
+          <p className="mt-2"><strong>From Care Providers:</strong> Name, address, phone, email, date of birth, services offered, rates, availability, a profile photo and bio, and the result of the background check (and driving record check, when Transportation is offered). Your Social Security Number and date of birth for the background check are entered on our background-check provider's own secure site and are not stored by Rosaly. Bank account details for payouts are held by Stripe, not by Rosaly.</p>
           <p className="mt-2"><strong>Automatically:</strong> IP address, device information, browser type, usage data, and cookies.</p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">3. Health-Related Information</h2>
-          <p>Care plans you create may include health-related details: the type of care needed, daily routines, and notes you choose to add. We do not ask for medical records, medication lists, dosages or diagnoses, and our forms decline them. This information is encrypted in transit and at rest on Google Cloud, access to it is limited by role, and each view of it is logged. We do not use it for marketing. Eviacares is a non-medical care marketplace and does not claim certification under HIPAA.</p>
+          <p>Care plans you create may include health-related details: the type of care needed, daily routines, and notes you choose to add. We do not ask for medical records, medication lists, dosages or diagnoses, and our forms decline them. This information is encrypted in transit and at rest on Google Cloud, access to it is limited by role, and each view of it is logged. We do not use it for marketing. Rosaly is a non-medical care marketplace and does not claim certification under HIPAA.</p>
         </section>
 
         <section>
@@ -43,7 +43,7 @@ export const PrivacyPolicyPage: React.FC = () => (
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">5. SMS &amp; Text Messaging</h2>
-          <p>When you provide consent during registration, Eviacares may send you SMS messages including appointment confirmations, care updates from our AI assistant Eviacares, health alerts, and service notifications. You may opt out at any time by texting STOP. We do not share your phone number with third parties for marketing purposes. Message frequency varies. Message and data rates may apply.</p>
+          <p>When you provide consent during registration, Rosaly may send you SMS messages including appointment confirmations, care updates from our AI assistant Rosaly, health alerts, and service notifications. You may opt out at any time by texting STOP. We do not share your phone number with third parties for marketing purposes. Message frequency varies. Message and data rates may apply.</p>
         </section>
 
         <section>
@@ -52,7 +52,7 @@ export const PrivacyPolicyPage: React.FC = () => (
             <li><strong>Stripe</strong> — Payment processing and identity verification</li>
             <li><strong>Checkr</strong> — Care provider background checks</li>
             <li><strong>Google Cloud / Firebase</strong> — Data storage and infrastructure</li>
-            <li><strong>OpenAI, Google (Gemini) and Anthropic</strong> — the AI models behind Eviacares process the content of your conversations and the care details you share with her</li>
+            <li><strong>OpenAI, Google (Gemini) and Anthropic</strong> — the AI models behind Rosaly process the content of your conversations and the care details you share with her</li>
             <li><strong>Zep AI</strong> — Conversational memory for our AI care assistant</li>
             <li><strong>Linq / Apple Messages for Business</strong> — text and iMessage delivery</li>
             <li><strong>Resend</strong> — transactional email</li>
@@ -85,7 +85,7 @@ export const PrivacyPolicyPage: React.FC = () => (
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">11. Contact Us</h2>
           <p>General Support: message our team from your account (Message our team in the menu).</p>
-          <p>Eviacares Inc. &nbsp;·&nbsp; www.eviacares.com</p>
+          <p>Rosaly Inc. &nbsp;·&nbsp; www.eviacares.com</p>
         </section>
 
         <p className="text-xs text-ink-400 pt-4 border-t hairline">This Privacy Policy was last updated February 7, 2026. We will notify you of material changes by posting the updated Policy on our platform and updating the effective date.</p>

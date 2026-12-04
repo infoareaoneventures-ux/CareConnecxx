@@ -197,7 +197,7 @@ vi.mock("../../utils/openaiClient", () => ({
     if (prompt.includes("Is their message asking to see")) return wantsMore; // wantsMoreCaregivers
     if (prompt.includes("Classify their message")) return wantsLink; // wantsGateLinkResend
     if (prompt.includes("Classify the reply")) return awaitingKind;
-    if (prompt.includes("You are Eviacares, an AI care assistant")) return "Here's a helpful answer.";
+    if (prompt.includes("You are Rosaly, an AI care assistant")) return "Here's a helpful answer.";
     if (prompt.includes("warm human-feeling care coordinator")) return "Here's a helpful answer."; // answerQuestionMidFlow
     if (prompt.includes("confirm or edit")) return intakeConfirmIntent;
     // 2026-09-20: handleClientConfirmIntake classifies confirm / edit / note / question in one call.
@@ -1062,7 +1062,7 @@ describe("gate-step link resend — the link actually goes out, as a link part",
 // — every re-link of the record (ensureCaregiverDocForOnboarding) rewrote
 // onboardingStatus 'in_progress', and every later mirror re-stamped wizardStep
 // from the text draft. Both writers must leave a finished record finished.
-describe("finished-profile guard — Eviacares' record writers never re-open the site wizard", () => {
+describe("finished-profile guard — Rosaly's record writers never re-open the site wizard", () => {
   const FINISHED = {
     status: "onboarding", onboardingStatus: "profile_complete", wizardStep: "done",
     name: "Old Name", hourlyRate: 20,

@@ -56,7 +56,7 @@ export const sendPushNotification = functions.firestore
       }
 
       // Prepare notification
-      const senderName = message.senderName || "Eviacares";
+      const senderName = message.senderName || "Rosaly";
       const notification = {
         title: `New message from ${senderName}`,
         body:

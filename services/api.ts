@@ -1207,7 +1207,7 @@ export const dbService = {
             return db.collection('threads').doc(`cara_${effectiveUid()}`).onSnapshot(
                 (snap) => onUpdate(snap.exists ? { id: snap.id, ...snap.data() } : null),
                 (error) => {
-                    if (error.code !== 'permission-denied') console.error('Eviacares thread subscription error:', error);
+                    if (error.code !== 'permission-denied') console.error('Rosaly thread subscription error:', error);
                     onUpdate(null);
                 }
             );
@@ -2905,7 +2905,7 @@ export async function createJobPosting(uid: string, data: WizardJobPostingData):
         try {
             const geoRes = await fetch(
                 `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addrQuery)}&format=json&limit=1&countrycodes=us`,
-                { headers: { 'Accept-Language': 'en', 'User-Agent': 'Eviacares/1.0' } }
+                { headers: { 'Accept-Language': 'en', 'User-Agent': 'Rosaly/1.0' } }
             );
             const geoData = await geoRes.json();
             if (geoData?.length) {

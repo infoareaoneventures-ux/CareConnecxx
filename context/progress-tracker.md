@@ -2,6 +2,10 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-04 — Renamed Eviacares → Rosaly
+
+Founders: the user-facing name is now **Rosaly** everywhere Eviacares appeared (site, texts, emails, page titles, Terms / Privacy, the AI's own name, the iMessage contact card — refreshed by `dailyContactCardShare` and on new users). Grammar fixed ("a Rosaly account", "Rosaly's"). Unchanged: the `eviacares.com` domain and links, `support@eviacares.com`, the `@Eviacares` twitter meta, code identifiers and stored values. Greetings and team references also recognise "Rosaly" (`frustrationSignals.ts`, `qaAgent.ts`). Deploy: hosting + functions.
+
 ## 2026-12-04 — Stated finish times, "no note" replies and submit wording; quick checks off the smallest model
 
 Founders (live 2026-12-01 / 12-03): "Finished at 1pm" ended the visit at 1:49 and "Finish and I completed at 3pm" at 3:46; "No ending note" got "Got it" plus the same question again; "No the shift ended at 1pm" opened submit with 1:49; "Submit dec 3 but … should be 3:30pm" texted the list and handed off to the team.

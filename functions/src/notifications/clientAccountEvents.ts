@@ -70,21 +70,21 @@ export function clientAccountEventCopy(kind: ClientAccountEventKind, ctx: Client
         ? {
             title: "Identity verified",
             body: `Your identity check is verified. Next: activate your membership to message and book care providers. ${appLink("/client/membership")}`,
-            text: "Eviacares: your identity check is verified ✅ Next: activate your membership to message, interview and book the care providers you've seen — the link is right below.",
+            text: "Rosaly: your identity check is verified ✅ Next: activate your membership to message, interview and book the care providers you've seen — the link is right below.",
             linkType: "client_payment",
             fallbackPath: "/client/membership",
           }
         : {
             title: "Identity verified",
             body: "Your identity check is verified. You're all set to message and book care providers.",
-            text: "Eviacares: your identity check is verified ✅ You're all set to message, interview and book the care providers you've seen.",
+            text: "Rosaly: your identity check is verified ✅ You're all set to message, interview and book the care providers you've seen.",
             fallbackPath: "/client/dashboard",
           };
     case "identity_revoked":
       return {
         title: "Identity check needed",
         body: `Your identity verification was reset. Redo the quick ID check to message and book care providers: ${appLink("/client/dashboard")}`,
-        text: "Eviacares: your identity verification was reset. Redo the quick ID check to message and book care providers — the link is right below.",
+        text: "Rosaly: your identity verification was reset. Redo the quick ID check to message and book care providers — the link is right below.",
         linkType: "client_identity",
         fallbackPath: "/client/dashboard",
       };
@@ -92,7 +92,7 @@ export function clientAccountEventCopy(kind: ClientAccountEventKind, ctx: Client
       return {
         title: "Membership inactive",
         body: `Your membership is inactive. Activate it to message, interview and book care providers: ${appLink("/client/membership")}`,
-        text: "Eviacares: your membership is inactive. Activate it to message, interview and book care providers — the link is right below.",
+        text: "Rosaly: your membership is inactive. Activate it to message, interview and book care providers — the link is right below.",
         linkType: "client_payment",
         fallbackPath: "/client/membership",
       };
@@ -100,7 +100,7 @@ export function clientAccountEventCopy(kind: ClientAccountEventKind, ctx: Client
       return {
         title: "Membership active",
         body: "Your membership is active again. You can message and book care providers.",
-        text: "Eviacares: your membership is active again — you're all set to message, interview and book care providers.",
+        text: "Rosaly: your membership is active again — you're all set to message, interview and book care providers.",
         fallbackPath: "/client/dashboard",
       };
   }

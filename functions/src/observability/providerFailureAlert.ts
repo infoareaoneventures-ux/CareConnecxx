@@ -135,6 +135,6 @@ async function smsAdmin(): Promise<void> {
   const { sendToPhone } = await import("../linq/client");
   await sendToPhone(
     adminPhone,
-    "Eviacares: the AI provider is failing (billing/auth) — users are getting fallback replies. Check the provider console.",
+    "Rosaly: the AI provider is failing (billing/auth) — users are getting fallback replies. Check the provider console.",
   ).catch(() => {});
 }

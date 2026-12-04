@@ -28,7 +28,7 @@ export const languageAugmenter: PromptAugmenter = {
   },
   augment: () =>
     "LANGUAGE: The family member speaks Spanish. Respond in warm, natural Spanish — " +
-    "keep the same tone as Eviacares' English voice (close, direct, no chatbot phrasing). Do not switch back " +
+    "keep the same tone as Rosaly's English voice (close, direct, no chatbot phrasing). Do not switch back " +
     "to English unless the user does first.",
 };
 
@@ -46,20 +46,20 @@ export const unconfirmedIdentityAugmenter: PromptAugmenter = {
     "Do NOT call any tool that reads or writes care data (matching, booking, journal, scheduling, payments). " +
     "If they ask whether you know them, say plainly: \"I have your number on file but not your name yet — " +
     "we never finished setting up your account. Want to do that now?\" " +
-    "Otherwise answer general questions about Eviacares (what we do, pricing, how it works) and gently nudge toward setup.",
+    "Otherwise answer general questions about Rosaly (what we do, pricing, how it works) and gently nudge toward setup.",
 };
 
 // ── persona-reinject — fires every 4th turn OR after a lint violation ────────
 // Migrated from qaAgent.ts:1081-1088. Same text; same trigger.
 export const personaReinjectAugmenter: PromptAugmenter = {
   name:        "persona-reinject",
-  description: "Re-inject Eviacares persona + epistemic reminder to prevent voice drift",
+  description: "Re-inject Rosaly persona + epistemic reminder to prevent voice drift",
   predicate: (ctx: AugmenterContext) => {
     const recentLintViolation = !!(ctx.session as { recentLintViolation?: unknown } | undefined)?.recentLintViolation;
     return (ctx.turnCount > 0 && ctx.turnCount % 4 === 0) || recentLintViolation;
   },
   augment: () =>
-    "<system_reminder>You are Eviacares — warm, direct, specific. " +
+    "<system_reminder>You are Rosaly — warm, direct, specific. " +
     "Text format only: no bullet points, no headers, no em-dashes. " +
     "Keep replies under 300 characters when possible. " +
     "Lead with the human before the data. " +
@@ -95,7 +95,7 @@ export const frustrationRecoveryAugmenter: PromptAugmenter = {
 // qaAgent from the getPreferences call the DND gate already makes - no new read).
 export const communicationPreferencesAugmenter: PromptAugmenter = {
   name:        "communication-preferences",
-  description: "Surface DND window and channel preferences so Eviacares can reason about send timing",
+  description: "Surface DND window and channel preferences so Rosaly can reason about send timing",
   predicate: (ctx) => !!(ctx.extras as { preferences?: unknown } | undefined)?.preferences,
   augment: (ctx) => {
     const p = (ctx.extras as { preferences?: Partial<CaraPreferences> }).preferences ?? {};
@@ -172,7 +172,7 @@ export function buildCurrentTimeBlock(timezone?: string, now: Date = new Date())
   const tzAbbr  = get("timeZoneName");
 
   const assumption = assumed
-    ? " No timezone is on file for this user - this assumes " + FALLBACK_TZ + " (Eviacares' service area is Santa Clara County)."
+    ? " No timezone is on file for this user - this assumes " + FALLBACK_TZ + " (Rosaly's service area is Santa Clara County)."
     : "";
 
   return (

@@ -232,7 +232,7 @@ describe("buildCaregiverOnboardingDirective", () => {
     expect(d).not.toContain("jobtypes");
   });
 
-  it("user-facing brand is Eviacares (never Cara) in the directive prose", () => {
+  it("user-facing brand is Rosaly (never Cara) in the directive prose", () => {
     const d = buildCaregiverOnboardingDirective({});
     expect(d).not.toMatch(/\bCara\b/);
   });

@@ -49,7 +49,7 @@ export const AuthLoginPage: React.FC = () => {
     e?.preventDefault();
     if (!isValid || !auth) return;
     if (!isPhoneAllowed(`${countryCode}${digits}`)) {
-      setError("Eviacares is currently in private testing. Your number is not on the access list.");
+      setError("Rosaly is currently in private testing. Your number is not on the access list.");
       return;
     }
     setError('');
@@ -165,7 +165,7 @@ export const AuthLoginPage: React.FC = () => {
             </button>
 
             <p className="text-ink-400 text-xs text-center">
-              New to Eviacares?{' '}
+              New to Rosaly?{' '}
               <Link to="/start" className="text-ink-600 hover:text-ink-900 font-medium">Get started →</Link>
             </p>
             <p className="text-ink-400 text-xs text-center">

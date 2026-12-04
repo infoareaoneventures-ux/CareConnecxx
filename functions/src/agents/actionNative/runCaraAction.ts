@@ -23,7 +23,7 @@ export class CaraActionApprovalRequiredError extends Error {
   readonly approvalKey: string;
 
   constructor(approvalKey: string) {
-    super("Eviacares action requires approval before execution");
+    super("Rosaly action requires approval before execution");
     this.name = "CaraActionApprovalRequiredError";
     this.approvalKey = approvalKey;
   }

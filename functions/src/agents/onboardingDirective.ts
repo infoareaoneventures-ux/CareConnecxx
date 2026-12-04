@@ -233,7 +233,7 @@ export function buildOnboardingDirective(
 
   return [
     `ONBOARDING IN PROGRESS — you are setting up this ${audience} over text, following the`,
-    `same steps as the Eviacares web setup wizard. Your job is to collect the items below`,
+    `same steps as the Rosaly web setup wizard. Your job is to collect the items below`,
     `naturally, like a real care coordinator — never a form, one question at a time.`,
     ``,
     `ALREADY KNOWN:`,

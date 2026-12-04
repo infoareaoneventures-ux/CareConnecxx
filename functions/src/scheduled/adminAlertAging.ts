@@ -102,7 +102,7 @@ export async function runAdminAlertAging(now: Date = new Date()): Promise<AdminA
     try {
       await db.collection("admin_email_queue").add({
         to:      adminEmail,
-        subject: `[Eviacares Alert Digest] ${batch.length} unresolved alert${batch.length === 1 ? "" : "s"} aging`,
+        subject: `[Rosaly Alert Digest] ${batch.length} unresolved alert${batch.length === 1 ? "" : "s"} aging`,
         body:
           `${batch.length} unresolved admin alert${batch.length === 1 ? " is" : "s are"} past the aging threshold.\n\n` +
           `Counts by type:\n${typeLines}\n\n` +

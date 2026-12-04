@@ -631,7 +631,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
               ) : activeRoom?.closedReason === 'account_deleted' ? (
                 <div className="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-slate-600" role="status">
                   <Lock className="w-4 h-4 flex-shrink-0" />
-                  <span className="text-sm font-medium">{contact?.name || 'This person'} is no longer on Eviacares. You can read this conversation, but you can't send new messages.</span>
+                  <span className="text-sm font-medium">{contact?.name || 'This person'} is no longer on Rosaly. You can read this conversation, but you can't send new messages.</span>
                 </div>
               ) : (
                 <div className="flex gap-2 items-center">

@@ -209,7 +209,7 @@ const DesktopNav: React.FC<{
     <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
       <Link to="/care-provider/dashboard" className="flex items-center gap-2">
         <div className="w-9 h-9 rounded-xl bg-ink-900 flex items-center justify-center shadow-sm"><BloomMark className="w-5 h-5 text-white" /></div>
-        <span className="font-display font-semibold text-ink-900 tracking-tight text-lg">Eviacares</span>
+        <span className="font-display font-semibold text-ink-900 tracking-tight text-lg">Rosaly</span>
       </Link>
 
       {/* Desktop nav — flat centered tabs (tomo-style) */}

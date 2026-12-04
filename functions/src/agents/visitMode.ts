@@ -186,7 +186,7 @@ export async function handleVisitModeMessage(
       const record = visitRecordText(shift, items, bookingNote, nowMs);
       const answer = await quickComplete(
         CARE_PROVIDER_TERM_RULE + " " +
-        `You are Eviacares, texting a care provider who is in the middle of a visit. Answer their question in one or two short sentences using ONLY this record of the visit. ` +
+        `You are Rosaly, texting a care provider who is in the middle of a visit. Answer their question in one or two short sentences using ONLY this record of the visit. ` +
         `If the record does not contain the answer, say so plainly and suggest asking the family. Never invent a name, phone number or instruction.\n\n${record}`,
         raw, { maxTokens: 160 },
       ).catch(() => "");

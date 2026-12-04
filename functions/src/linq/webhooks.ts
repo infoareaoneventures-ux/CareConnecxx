@@ -444,8 +444,8 @@ async function handlePendingConsentReply(
     const fresh = (await db.collection("agent_sessions").doc(phone).get()).data() as AgentSession | undefined;
     const firstQ = (fresh && await familyFirstQuestion(fresh)) ?? "How often do you need care — occasional, part-time, or full-time?";
     const hello = lang === "es"
-      ? `¡Perfecto${firstName ? `, ${firstName}` : ""}! Soy Eviacares, tu coordinadora de cuidados. `
-      : `Perfect — thanks${firstName ? `, ${firstName}` : ""}! I'm Eviacares, your care coordinator. `;
+      ? `¡Perfecto${firstName ? `, ${firstName}` : ""}! Soy Rosaly, tu coordinadora de cuidados. `
+      : `Perfect — thanks${firstName ? `, ${firstName}` : ""}! I'm Rosaly, your care coordinator. `;
     await sendMessage(chatId, hello + firstQ);
     return;
   }
@@ -458,18 +458,18 @@ async function handlePendingConsentReply(
       ? `${firstName || "The client"} just replied YES to receiving care updates by text. Thank them warmly in one sentence and let them know you'll keep them posted after visits — and that they can text you anytime to book care or ask anything.`
       : firstName
         ? `${firstName} just replied YES to receiving care updates, and you're meeting them over text for the first time. Thank them briefly, call them ${firstName}, then ask who they're looking for care for (that person's name and how they're related) — woven in naturally. Sound like a real person, not a form.`
-        : "A new client just replied YES to receiving care updates, and you're meeting them over text for the first time. Thank them briefly, introduce yourself as Eviacares, their care coordinator, and ask their first and last name. Sound like a real person, not a form.",
+        : "A new client just replied YES to receiving care updates, and you're meeting them over text for the first time. Thank them briefly, introduce yourself as Rosaly, their care coordinator, and ask their first and last name. Sound like a real person, not a form.",
     fallback: isReturning
       ? (lang === "es"
           ? "¡Perfecto! Te mantendré al tanto después de cada visita. Y escríbeme cuando necesites algo — aquí estoy."
           : "Perfect — you're all set. I'll keep you posted after every visit, and you can text me anytime to book care or ask anything.")
       : firstName
         ? (lang === "es"
-            ? `¡Perfecto, ${firstName}! Soy Eviacares, tu coordinadora de cuidados. ¿Con qué frecuencia necesitas cuidado — ocasional, medio tiempo o tiempo completo?`
-            : `Perfect — thanks, ${firstName}! I'm Eviacares, your care coordinator. Who are you looking for care for? (Their name and your relationship)`)
+            ? `¡Perfecto, ${firstName}! Soy Rosaly, tu coordinadora de cuidados. ¿Con qué frecuencia necesitas cuidado — ocasional, medio tiempo o tiempo completo?`
+            : `Perfect — thanks, ${firstName}! I'm Rosaly, your care coordinator. Who are you looking for care for? (Their name and your relationship)`)
         : (lang === "es"
-            ? "¡Perfecto! Soy Eviacares, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
-            : "Perfect — thanks! I'm Eviacares, your care coordinator. What's your first and last name?"),
+            ? "¡Perfecto! Soy Rosaly, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
+            : "Perfect — thanks! I'm Rosaly, your care coordinator. What's your first and last name?"),
     maxTokens: 120,
   });
   await sendMessage(chatId, welcome);
@@ -508,8 +508,8 @@ async function handleColdConsentReply(
     await db.collection("agent_sessions").doc(phone)
       .update({ consentReaskCount: reasks + 1 }).catch(() => {});
     await sendMessage(chatId, lang === "es"
-      ? "Antes de continuar, responde SÍ para aceptar los Términos y la Política de Privacidad de Eviacares en eviacares.com — o STOP para cancelar."
-      : "Before we continue, reply YES to agree to Eviacares' Terms and Privacy Policy at eviacares.com — or STOP to opt out.");
+      ? "Antes de continuar, responde SÍ para aceptar los Términos y la Política de Privacidad de Rosaly en eviacares.com — o STOP para cancelar."
+      : "Before we continue, reply YES to agree to Rosaly's Terms and Privacy Policy at eviacares.com — or STOP to opt out.");
     return;
   }
 
@@ -654,7 +654,7 @@ const handleInboundInner = traceable(
   if (phone.includes("@")) {
     const seen = await db.collection("agent_sessions").doc(phone).get().catch(() => null);
     if (!seen?.exists || !(seen.data() as { emailHandleNoticeSent?: boolean } | undefined)?.emailHandleNoticeSent) {
-      await sendMessage(chatId, "Hi, I'm Eviacares. I can only set up accounts for a phone number, and your message came from an email address. Could you text me from your phone number instead? You can also start at eviacares.com.");
+      await sendMessage(chatId, "Hi, I'm Rosaly. I can only set up accounts for a phone number, and your message came from an email address. Could you text me from your phone number instead? You can also start at eviacares.com.");
       await db.collection("agent_sessions").doc(phone).set({ emailHandleNoticeSent: true }, { merge: true }).catch(() => {});
     }
     return;
@@ -993,10 +993,10 @@ const handleInboundInner = traceable(
         const freshSess = (await db.collection("agent_sessions").doc(phone).get()).data() as AgentSession | undefined;
         const firstQ = (freshSess && await familyFirstQuestion(freshSess)) ?? null;
         if (firstQ) {
-          await sendMessage(chatId, `Hi ${webGreetName}, I'm Eviacares — I'll be your care coordinator. ${firstQ}`);
+          await sendMessage(chatId, `Hi ${webGreetName}, I'm Rosaly — I'll be your care coordinator. ${firstQ}`);
         } else {
           // Everything already answered on the site: straight to the recap.
-          await sendMessage(chatId, `Hi ${webGreetName}, I'm Eviacares — I'll be your care coordinator. I've got everything you entered on the site, so let's finish up.`);
+          await sendMessage(chatId, `Hi ${webGreetName}, I'm Rosaly — I'll be your care coordinator. I've got everything you entered on the site, so let's finish up.`);
           await drivePostCollectionHandoff(phone, chatId, "client");
         }
         if (service === "iMessage") shareContactCard(chatId).catch(() => {/* non-critical */});
@@ -1011,8 +1011,8 @@ const handleInboundInner = traceable(
             "Someone you've helped before just reconnected by text (they only said a quick hello). " +
             "Warmly welcome them back, and ask what they'd like to handle first. One or two sentences, no lists.",
           fallback: preferredLanguage === "es"
-            ? "¡Hola otra vez! Soy Eviacares. Me alegra verte de nuevo — ¿en qué te puedo ayudar hoy?"
-            : "Welcome back. It's Eviacares - good to hear from you again. What should we handle first?",
+            ? "¡Hola otra vez! Soy Rosaly. Me alegra verte de nuevo — ¿en qué te puedo ayudar hoy?"
+            : "Welcome back. It's Rosaly - good to hear from you again. What should we handle first?",
           maxTokens: 90,
         });
       } else if (webName) {
@@ -1023,19 +1023,19 @@ const handleInboundInner = traceable(
           language: welcomeLanguage,
           context: welcomeAudience === "caregiver"
             ? `You're meeting ${webName} for the very first time over text. They just signed up to find care work. ` +
-              `Introduce yourself warmly as Eviacares, mention that setting up their profile takes about 3 minutes and happens right here by text, ` +
+              `Introduce yourself warmly as Rosaly, mention that setting up their profile takes about 3 minutes and happens right here by text, ` +
               `then ask the first question — ${webRole === "caregiver" ? "their street address, city, and zip code (families only ever see the city)" : "how often they need care — occasional, part-time, or full-time (the wizard's first question; the person needing care comes later)"} — woven in naturally. Call them ${webGreetName}. Sound like a real person, not a form.`
             : `You're meeting ${webName} for the very first time over text. They're looking for care for a loved one. ` +
-              `(${webName} is the PERSON's first name — use it only to greet them; it is never a company, team or place — the company is Eviacares, so never say "here at ${webName}".) ` +
-              `Introduce yourself warmly as Eviacares, their care coordinator, ` +
+              `(${webName} is the PERSON's first name — use it only to greet them; it is never a company, team or place — the company is Rosaly, so never say "here at ${webName}".) ` +
+              `Introduce yourself warmly as Rosaly, their care coordinator, ` +
               `then ask the first question — ${webRole === "caregiver" ? "their street address, city, and zip code (families only ever see the city)" : "how often they need care — occasional, part-time, or full-time (the wizard's first question; the person needing care comes later)"} — woven in naturally. Call them ${webGreetName}. Sound like a real person, not a form.`,
           fallback: webRole === "caregiver"
             ? (preferredLanguage === "es"
-                ? `¡Hola ${webGreetName}! Soy Eviacares — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu dirección (calle, ciudad y código postal)? Las familias solo ven la ciudad.`
-                : `Hi ${webGreetName}! I'm Eviacares — your assistant for finding care work. Setting up your profile takes about 3 minutes and it all happens right here.\n\nWhat's your street address, city, and zip code? (Families only ever see the city.)`)
+                ? `¡Hola ${webGreetName}! Soy Rosaly — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu dirección (calle, ciudad y código postal)? Las familias solo ven la ciudad.`
+                : `Hi ${webGreetName}! I'm Rosaly — your assistant for finding care work. Setting up your profile takes about 3 minutes and it all happens right here.\n\nWhat's your street address, city, and zip code? (Families only ever see the city.)`)
             : (preferredLanguage === "es"
-                ? `¡Hola ${webGreetName}! Soy Eviacares, tu coordinadora de cuidados. ¿Para quién buscas cuidado? (Su nombre y tu relación con esa persona.)`
-                : `Hi ${webGreetName}, I'm Eviacares — I'll be your care coordinator. How often do you need care — occasional, part-time, or full-time?`),
+                ? `¡Hola ${webGreetName}! Soy Rosaly, tu coordinadora de cuidados. ¿Para quién buscas cuidado? (Su nombre y tu relación con esa persona.)`
+                : `Hi ${webGreetName}, I'm Rosaly — I'll be your care coordinator. How often do you need care — occasional, part-time, or full-time?`),
           maxTokens: 120,
         });
       } else {
@@ -1046,16 +1046,16 @@ const handleInboundInner = traceable(
           language: welcomeLanguage,
           context: welcomeAudience === "caregiver"
             ? "You're meeting someone for the very first time over text who just signed up to find care work. " +
-              "Introduce yourself warmly as Eviacares, mention that setting up their profile takes about 3 minutes and happens right here, and ask their first and last name. Sound like a real person, not a form."
+              "Introduce yourself warmly as Rosaly, mention that setting up their profile takes about 3 minutes and happens right here, and ask their first and last name. Sound like a real person, not a form."
             : "You're meeting someone for the very first time over text who's looking for care for a loved one. " +
-              "Introduce yourself warmly as Eviacares, their care coordinator, and ask their first and last name. Sound like a real person, not a form.",
+              "Introduce yourself warmly as Rosaly, their care coordinator, and ask their first and last name. Sound like a real person, not a form.",
           fallback: webRole === "caregiver"
             ? (preferredLanguage === "es"
-                ? "¡Hola! Soy Eviacares — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu nombre y apellido?"
-                : "Hi! I'm Eviacares — your assistant for finding care work. Setting up your profile takes about 3 minutes and everything happens right here.\n\nWhat's your first and last name?")
+                ? "¡Hola! Soy Rosaly — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu nombre y apellido?"
+                : "Hi! I'm Rosaly — your assistant for finding care work. Setting up your profile takes about 3 minutes and everything happens right here.\n\nWhat's your first and last name?")
             : (preferredLanguage === "es"
-                ? "¡Hola! Soy Eviacares, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
-                : "Hi! I'm Eviacares — I'll be your care coordinator. What's your first and last name?"),
+                ? "¡Hola! Soy Rosaly, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
+                : "Hi! I'm Rosaly — I'll be your care coordinator. What's your first and last name?"),
           maxTokens: 90,
         });
       }
@@ -1093,11 +1093,11 @@ const handleInboundInner = traceable(
 
     if (service === "iMessage") await startTyping(chatId).catch(() => {});
     const consentAsk = preferredLanguage === "es"
-      ? "Hola — soy Eviacares, tu coordinadora de cuidado.\n\n" +
-        "Responde SÍ para continuar — al responder, aceptas los Términos y la Política de Privacidad de Eviacares en eviacares.com. " +
+      ? "Hola — soy Rosaly, tu coordinadora de cuidado.\n\n" +
+        "Responde SÍ para continuar — al responder, aceptas los Términos y la Política de Privacidad de Rosaly en eviacares.com. " +
         "Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar."
-      : "Hi — I'm Eviacares, your care coordinator.\n\n" +
-        "Reply YES to continue — by texting back you agree to Eviacares' Terms and Privacy Policy at eviacares.com. " +
+      : "Hi — I'm Rosaly, your care coordinator.\n\n" +
+        "Reply YES to continue — by texting back you agree to Rosaly's Terms and Privacy Policy at eviacares.com. " +
         "Msg & data rates may apply. Reply STOP to opt out.";
     await sendMessage(chatId, consentAsk);
     // Share contact card AFTER the first outbound message — Linq requires at least
@@ -1520,7 +1520,7 @@ const handleInboundInner = traceable(
         context:
           (whoIsWho ? whoIsWho + " " : "") +
           `This family finished setup for ${seniorName} in ${city}, but no care providers were available there ` +
-          `yet, so they're on the waitlist — everything is saved, they have NOT been charged, and Eviacares will ` +
+          `yet, so they're on the waitlist — everything is saved, they have NOT been charged, and Rosaly will ` +
           `text them the moment a care provider in their area becomes available. They just sent: ` +
           `"${text.slice(0, 300)}". Answer their message honestly with that status. If they ask about a ` +
           `nearby city, say you'll include it in the search and reach out as soon as someone is available. ` +

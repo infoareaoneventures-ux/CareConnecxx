@@ -102,12 +102,12 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
         case 'rateLimited':
           setPending((prev) => prev.filter((p) => p.clientMessageId !== clientMessageId));
           setDraft(body);
-          setNotice('Eviacares is getting a lot of messages — wait a moment and try again.');
+          setNotice('Rosaly is getting a lot of messages — wait a moment and try again.');
           break;
         case 'caraBusy':
           setPending((prev) => prev.filter((p) => p.clientMessageId !== clientMessageId));
           setDraft(body);
-          setNotice('Eviacares is still replying to your last message — try again in a moment.');
+          setNotice('Rosaly is still replying to your last message — try again in a moment.');
           break;
         case 'smsFlowActive':
           // A fresh SMS flow is mid-flight; the web turn deferred without running
@@ -115,7 +115,7 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
           // user can finish over text (or retry once it clears).
           setPending((prev) => prev.filter((p) => p.clientMessageId !== clientMessageId));
           setDraft(body);
-          setNotice(res.reply || "You've got something in progress with Eviacares over text — finish that first, then this chat picks back up.");
+          setNotice(res.reply || "You've got something in progress with Rosaly over text — finish that first, then this chat picks back up.");
           break;
         case 'duplicate':
           // The server already processed this clientMessageId on an earlier
@@ -124,7 +124,7 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
           // surface Evia's deterministic reply as a notice. No draft restore:
           // resending the same message is exactly what shouldn't happen.
           setPending((prev) => prev.filter((p) => p.clientMessageId !== clientMessageId));
-          setNotice(res.reply || 'Eviacares already got that message — no need to resend.');
+          setNotice(res.reply || 'Rosaly already got that message — no need to resend.');
           break;
         case 'notSetUp':
           setPending((prev) => prev.filter((p) => p.clientMessageId !== clientMessageId));
@@ -163,16 +163,16 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
           <div className="w-14 h-14 rounded-2xl bg-primary-50 flex items-center justify-center mx-auto">
             <MessageCircle className="w-7 h-7 text-primary-600" />
           </div>
-          <h2 className="text-lg font-bold text-neutral-900">Meet Eviacares</h2>
+          <h2 className="text-lg font-bold text-neutral-900">Meet Rosaly</h2>
           <p className="text-sm text-neutral-500">
-            Eviacares gets set up over a quick text conversation. Once you've said hi
+            Rosaly gets set up over a quick text conversation. Once you've said hi
             by text, this chat and your messages stay in sync everywhere.
           </p>
           <button
             onClick={() => navigate('/start')}
             className="min-h-[44px] px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
           >
-            Get set up with Eviacares
+            Get set up with Rosaly
           </button>
         </div>
       </div>
@@ -187,7 +187,7 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
           <BloomMark className="w-5 h-5 text-white" />
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="text-base font-bold text-neutral-900 leading-tight">Eviacares</h1>
+          <h1 className="text-base font-bold text-neutral-900 leading-tight">Rosaly</h1>
           <p className="text-xs text-neutral-500 truncate">
             Texts and web chat — one conversation
           </p>
@@ -197,7 +197,7 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
           className="min-h-[44px] px-3 rounded-full border border-neutral-200 bg-white text-xs font-semibold text-neutral-600 hover:border-primary-300 hover:text-primary-700 transition-colors flex items-center gap-1.5 flex-shrink-0"
         >
           <HelpCircle className="w-3.5 h-3.5" />
-          What can Eviacares do?
+          What can Rosaly do?
         </button>
       </div>
 
@@ -205,22 +205,22 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
       {optedOut && (
         <div className="px-4 py-2 bg-warning-50 border-b border-warning-100 text-xs text-warning-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          Texting is paused (you replied STOP), so Eviacares answers here on the web only.
+          Texting is paused (you replied STOP), so Rosaly answers here on the web only.
         </div>
       )}
       {mode === 'finishSetup' && (
         <div className="px-4 py-2 bg-info-50 border-b border-info-100 text-xs text-info-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          Finish setting up with Eviacares over text first — this chat unlocks right after.
+          Finish setting up with Rosaly over text first — this chat unlocks right after.
         </div>
       )}
 
       {/* Messages */}
-      <div role="log" aria-label="Conversation with Eviacares" className="flex-1 overflow-y-auto px-4 py-4 space-y-2 bg-neutral-50">
+      <div role="log" aria-label="Conversation with Rosaly" className="flex-1 overflow-y-auto px-4 py-4 space-y-2 bg-neutral-50">
         {isEmpty && mode === 'chat' && (
           <div className="text-center pt-10 space-y-4">
             <p className="text-sm text-neutral-500">
-              Say hi — Eviacares remembers your conversation whether you text her or type here.
+              Say hi — Rosaly remembers your conversation whether you text her or type here.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {suggestions.map((s) => (
@@ -267,7 +267,7 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
                   onClick={() => send(p.text, p.clientMessageId)}
                   className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-error-600 hover:text-error-700 min-h-[24px]"
                 >
-                  <RotateCcw className="w-3 h-3" /> Couldn't reach Eviacares — tap to retry
+                  <RotateCcw className="w-3 h-3" /> Couldn't reach Rosaly — tap to retry
                 </button>
               ) : (
                 <div className="text-[10px] mt-1 text-white/60">Sending…</div>
@@ -288,7 +288,7 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
         {caraTyping && (
           <div className="flex justify-start">
             <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white border border-neutral-200">
-              <span className="inline-flex gap-1" aria-label="Eviacares is typing">
+              <span className="inline-flex gap-1" aria-label="Rosaly is typing">
                 <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 animate-bounce [animation-delay:0ms]" />
                 <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 animate-bounce [animation-delay:150ms]" />
                 <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 animate-bounce [animation-delay:300ms]" />
@@ -322,8 +322,8 @@ export const CaraChat: React.FC<{ userType: 'client' | 'caregiver' }> = ({ userT
                 }
               }}
               rows={1}
-              placeholder="Message Eviacares… (try /help)"
-              aria-label="Message Eviacares"
+              placeholder="Message Rosaly… (try /help)"
+              aria-label="Message Rosaly"
               disabled={caraTyping}
               className="flex-1 resize-none px-4 py-3 bg-neutral-100 rounded-2xl text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-200 disabled:opacity-60"
             />

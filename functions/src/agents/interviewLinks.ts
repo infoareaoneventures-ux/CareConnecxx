@@ -51,7 +51,7 @@ export function generateICSFile(params: {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Eviacares//Care Interview//EN",
+    "PRODID:-//Rosaly//Care Interview//EN",
     "BEGIN:VEVENT",
     `UID:${uid}`,
     `DTSTART:${start}`,

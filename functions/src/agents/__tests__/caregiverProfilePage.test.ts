@@ -57,7 +57,7 @@ describe("shapeCaregiverProfilePage", () => {
       { label: "1 Person", rate: 25, billed: 27.25 },
       { label: "2 People", rate: 35, billed: 38.15 },
     ]);
-    expect(page.ratesNote).toBe("Billed includes Eviacares' 9% service fee. The care provider keeps 100% of their rate.");
+    expect(page.ratesNote).toBe("Billed includes Rosaly's 9% service fee. The care provider keeps 100% of their rate.");
     expect(page.careServices).toEqual(["Companionship", "Transportation"]); // live → Transportation shown as a service
     expect((page.badges as Record<string, unknown>).transportation).toBeUndefined(); // not a badge (2026-10-06)
     expect(page.available).toBe(true);

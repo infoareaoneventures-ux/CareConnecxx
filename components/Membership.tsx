@@ -30,7 +30,7 @@ const PLAN_FEATURES: PlanFeature[] = [
   // 2026-09-18: 'GPS shift verification' removed until shift location capture ships;
   // 'emergency support' reworded to what exists (Evia by text around the clock,
   // urgent issues flagged to the team) — no one is on call.
-  { text: 'Eviacares text support, 24/7', included: true },
+  { text: 'Rosaly text support, 24/7', included: true },
 ];
 
 export default function Membership() {
@@ -167,7 +167,7 @@ export default function Membership() {
             <Crown className="w-8 h-8 text-accent-500" />
             <div>
               <h1 className="text-2xl font-bold text-slate-900">Membership</h1>
-              <p className="text-slate-500">Manage your Eviacares subscription</p>
+              <p className="text-slate-500">Manage your Rosaly subscription</p>
             </div>
           </div>
         </div>

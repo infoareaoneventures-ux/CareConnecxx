@@ -50,7 +50,7 @@ export const AdminEmergencies: React.FC<Props> = ({ onOpen, onShowToast }) => {
   return (
     <div className="p-5 max-w-4xl">
       <h3 className="font-bold text-slate-900 text-lg">Emergencies</h3>
-      <p className="text-sm text-slate-500 mb-4">Every emergency message. Eviacares has already told them to call 911; follow up in person.</p>
+      <p className="text-sm text-slate-500 mb-4">Every emergency message. Rosaly has already told them to call 911; follow up in person.</p>
       <div className="flex gap-2 mb-4">
         {(['open', 'resolved'] as const).map((s) => (
           <button key={s} onClick={() => setShow(s)} aria-pressed={show === s}

@@ -71,7 +71,7 @@ export async function setHumanMode(input: {
   const now = new Date().toISOString();
   const flag: HumanModeFlag = { on: input.on, since: now, reason: input.reason, by: input.by };
   if (phone) await db.collection("agent_sessions").doc(phone).set({ humanMode: flag }, { merge: true });
-  const byName = input.by === "evia" ? "Eviacares" : input.by.name;
+  const byName = input.by === "evia" ? "Rosaly" : input.by.name;
   await mirrorFlags(input.uid, isCaregiver, input.on
     ? { humanModeOn: true, humanModeSince: now, humanModeReason: input.reason, humanModeByName: byName, humanModeUnread: 0, humanModeLastAt: now }
     : { humanModeOn: false, humanModeEndedAt: now, humanModeEndedByName: byName, humanModeUnread: 0 });

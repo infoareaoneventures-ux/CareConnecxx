@@ -81,7 +81,7 @@ export async function runMcpWriteCaraAction(
   const role: CaraActionRole = config.role;
   const action = defineCaraAction({
     name,
-    description: `Execute the ${name} MCP write through Eviacares' action contract.`,
+    description: `Execute the ${name} MCP write through Rosaly's action contract.`,
     // The 15 per-action ZodObjects are a union TS can't unify into one TInput;
     // the adapter already treats parsed input as Record<string, unknown> and
     // the runtime schema (which does the real validation) is unchanged.

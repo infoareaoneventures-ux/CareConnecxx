@@ -154,7 +154,7 @@ describe("notifyCaregiverAccountEvent — bell + text once", () => {
     expect(hoisted.bells).toHaveLength(1);
   });
 
-  it("no Eviacares session → texts the phone on file directly; opted out → bell only", async () => {
+  it("no Rosaly session → texts the phone on file directly; opted out → bell only", async () => {
     hoisted.docState.set("users/cg2", { phone: "+15553334444" });
     expect(await notifyCaregiverAccountEvent("cg2", "bgcheck_clear", { eventId: "e" })).toEqual({ bell: true, text: true });
     hoisted.docState.set("users/cg3", { phone: "+15555556666" });
@@ -162,7 +162,7 @@ describe("notifyCaregiverAccountEvent — bell + text once", () => {
     expect(await notifyCaregiverAccountEvent("cg3", "bgcheck_clear", { eventId: "e" })).toEqual({ bell: true, text: false });
   });
 
-  it("pause from the SITE (queue action, no session stamp): bell typed account_paused + the text; from an Eviacares door (stamped within the window): bell only — it texted its own line", async () => {
+  it("pause from the SITE (queue action, no session stamp): bell typed account_paused + the text; from a Rosaly door (stamped within the window): bell only — it texted its own line", async () => {
     hoisted.docState.set("users/cg1", { phone: "+15551112222" });
     hoisted.docState.set("agent_sessions/+15551112222", { userId: "cg1" });
     const pauseChange = { before: { data: () => ({ name: "A" }) }, after: { data: () => ({ name: "A", pausedUntil: "2099-11-01", pausedAt: "x" }) } };

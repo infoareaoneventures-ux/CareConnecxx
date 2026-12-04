@@ -81,7 +81,7 @@ export default function IdentityCallback() {
               {showBackBtn ? (
                 <>
                   <p className="text-sm text-slate-600 mb-5">
-                    All done! Eviacares is ready to continue setting up your care.
+                    All done! Rosaly is ready to continue setting up your care.
                   </p>
                   <a
                     href={`sms:${caraPhone}`}

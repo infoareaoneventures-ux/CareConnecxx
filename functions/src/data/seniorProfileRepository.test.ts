@@ -90,7 +90,7 @@ describe("getSeniorProfileWithSource — read order", () => {
 // get_senior_profile must all share this repository's read order. A direct
 // `collection("seniors")` read creeping back into any of these files would
 // silently reintroduce the prefetch-HIT/MISS split-brain this unit fixed.
-describe("U6 source scan — one read order for Eviacares senior context", () => {
+describe("U6 source scan — one read order for Rosaly senior context", () => {
   const SRC_ROOT = path.resolve(__dirname, "..");
   const read = (rel: string) => fs.readFileSync(path.join(SRC_ROOT, rel), "utf8");
 

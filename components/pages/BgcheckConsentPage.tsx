@@ -76,7 +76,7 @@ export default function BgcheckConsentPage() {
       setErrorMsg(
         (code === 'invalid-argument' || code === 'failed-precondition') && e?.message
           ? e.message
-          : 'Submission failed. Please try again — or text Eviacares and we’ll sort it out.'
+          : 'Submission failed. Please try again — or text Rosaly and we’ll sort it out.'
       );
     } finally {
       setSubmitting(false);
@@ -92,14 +92,14 @@ export default function BgcheckConsentPage() {
         <div>
           <p className="text-white text-xl font-semibold">This link has expired</p>
           <p className="text-white/50 text-sm mt-1">
-            For your security these links expire after a couple of hours. Text Eviacares and I'll send you a fresh one.
+            For your security these links expire after a couple of hours. Text Rosaly and I'll send you a fresh one.
           </p>
         </div>
         <a
           href={LINQ_PHONE ? `sms:${LINQ_PHONE}` : '/'}
           className="w-full max-w-xs py-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-2xl text-base text-center transition-all active:scale-95"
         >
-          Text Eviacares for a new link
+          Text Rosaly for a new link
         </a>
       </div>
     );
@@ -115,14 +115,14 @@ export default function BgcheckConsentPage() {
           <p className="text-white text-xl font-semibold">Check your email</p>
           <p className="text-white/50 text-sm mt-2">
             Checkr just emailed you a secure link to finish verification — your SSN and date of birth go directly to
-            Checkr, never to Eviacares. Results usually come back within 1–3 days once you're done.
+            Checkr, never to Rosaly. Results usually come back within 1–3 days once you're done.
           </p>
         </div>
         <a
           href={LINQ_PHONE ? `sms:${LINQ_PHONE}` : '/'}
           className="text-blue-400 text-sm underline underline-offset-2"
         >
-          Tap here to return to Eviacares
+          Tap here to return to Rosaly
         </a>
       </div>
     );
@@ -150,7 +150,7 @@ export default function BgcheckConsentPage() {
             <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4">
               <p className="text-sm font-semibold text-blue-300 mb-2">Disclosure Notice</p>
               <p className="text-xs text-blue-100/80 leading-relaxed">
-                In connection with your application to provide care services through Eviacares, a consumer report
+                In connection with your application to provide care services through Rosaly, a consumer report
                 (background check) will be obtained about you from <strong>Checkr, Inc.</strong>, a consumer reporting
                 agency (FCRA § 604). This report may include criminal history and other public record information and, if you offer Transportation, your motor vehicle (driving) record, and
                 will be used solely to evaluate your eligibility to join the platform.
@@ -173,7 +173,7 @@ export default function BgcheckConsentPage() {
               <span className="text-white/40 mt-0.5 shrink-0">🔒</span>
               <p className="text-xs text-white/50 leading-relaxed">
                 Your SSN and date of birth are entered directly on Checkr's secure site —{' '}
-                <strong className="text-white/70">they are never transmitted to or stored by Eviacares</strong>.
+                <strong className="text-white/70">they are never transmitted to or stored by Rosaly</strong>.
               </p>
             </div>
 
@@ -261,7 +261,7 @@ export default function BgcheckConsentPage() {
                 onChange={(e) => setForm({ ...form, consentGiven: e.target.checked })}
               />
               <span className="text-xs text-white/60 leading-relaxed">
-                I have read the disclosure above and authorize Eviacares and Checkr, Inc. to obtain a consumer report
+                I have read the disclosure above and authorize Rosaly and Checkr, Inc. to obtain a consumer report
                 (background check) about me for care provider eligibility purposes under the FCRA. I understand that
                 Checkr will email me a secure link to provide my SSN and date of birth directly on their platform. I
                 agree to Checkr's{' '}
@@ -305,7 +305,7 @@ export default function BgcheckConsentPage() {
             href={LINQ_PHONE ? `sms:${LINQ_PHONE}` : '/'}
             className="text-white/30 text-xs underline underline-offset-2"
           >
-            Questions? Text Eviacares
+            Questions? Text Rosaly
           </a>
         </div>
       </div>

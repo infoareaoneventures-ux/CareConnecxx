@@ -65,7 +65,7 @@ export const WaitlistPanel: React.FC = () => {
         <div className="text-center py-12 text-slate-500">
           <MapPin className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="text-lg">No waitlist leads</p>
-          <p className="text-sm mt-2">Out-of-area signups from the site and from Eviacares over text appear here</p>
+          <p className="text-sm mt-2">Out-of-area signups from the site and from Rosaly over text appear here</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -90,7 +90,7 @@ export const WaitlistPanel: React.FC = () => {
                   <td className="px-4 py-3 text-slate-700">
                     <span className="inline-flex items-center gap-1.5">
                       {l.source === 'site' ? <Globe className="w-3.5 h-3.5 text-slate-400" /> : <MessageSquare className="w-3.5 h-3.5 text-slate-400" />}
-                      {l.source === 'site' ? 'Website' : 'Text (Eviacares)'}
+                      {l.source === 'site' ? 'Website' : 'Text (Rosaly)'}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{l.createdAt ? new Date(l.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</td>

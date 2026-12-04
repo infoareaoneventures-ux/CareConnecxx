@@ -17,9 +17,9 @@ export const SiteHeader: React.FC = () => {
         <header className="sticky top-0 z-50 bg-paper-50/90 backdrop-blur-md border-b hairline transition-all duration-300">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-16">
-                    <Link to="/" className="flex items-center space-x-2" aria-label="Eviacares home">
+                    <Link to="/" className="flex items-center space-x-2" aria-label="Rosaly home">
                         <BloomMark className="text-ink-900 w-5 h-5" />
-                        <span className="font-display text-[22px] font-semibold text-ink-900 tracking-tight">Eviacares</span>
+                        <span className="font-display text-[22px] font-semibold text-ink-900 tracking-tight">Rosaly</span>
                     </Link>
 
                     <div className="hidden md:flex items-center space-x-6">

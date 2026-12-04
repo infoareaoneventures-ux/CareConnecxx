@@ -213,7 +213,7 @@ export const AccountStandingSection: React.FC<{
                   {badge?.icon}
                   {badge?.label ?? status}
                 </div>
-                <p className="text-white/70 text-sm mb-0.5">Eviacares Membership</p>
+                <p className="text-white/70 text-sm mb-0.5">Rosaly Membership</p>
                 {/* No hardcoded amount — legacy $66.49 members and current $69.99 members both land here; exact billing lives in the Stripe portal via Manage. */}
                 <p className="text-2xl font-bold">Annual plan</p>
                 {paymentFailed && (
@@ -289,7 +289,7 @@ export const AccountStandingSection: React.FC<{
                   <p className="text-xs text-slate-500 mt-0.5">
                     {bg.renewal
                       ? "Your annual membership renewed. Authorize this year's background check within 7 days to stay bookable."
-                      : 'Authorize your background check — it takes about 2 minutes. Your SSN and date of birth go directly to Checkr, never to Eviacares.'}
+                      : 'Authorize your background check — it takes about 2 minutes. Your SSN and date of birth go directly to Checkr, never to Rosaly.'}
                   </p>
                 </>
               )}

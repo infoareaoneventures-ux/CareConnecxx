@@ -98,7 +98,7 @@ function parseJsonLoose(raw: string, where: string): any | null {
 
 async function isQuestionOrOther(text: string, currentQuestion: string): Promise<boolean> {
   const result = await parseWithClaude(
-    `The question Eviacares just asked the family was: "${currentQuestion}"\n\n` +
+    `The question Rosaly just asked the family was: "${currentQuestion}"\n\n` +
     "Reply NO if the family's message is ANY attempt — even a single word, a bare number, or a short/partial/vague one — " +
     "to address that specific question. A vague or incomplete attempt still counts as a direct answer. " +
     "Reply YES only if the message is a genuine question, or a comment that does not attempt to address what was asked at all. " +
@@ -115,9 +115,9 @@ async function answerQuestionMidFlow(text: string, caregiverName: string): Promi
   // message, never the rest of the conversation — including anything Evia
   // herself said earlier. Must never claim something was/wasn't mentioned
   // before, and must not force an out-of-scope question into interview terms.
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a care coordinator helping a family set up an interview with a care provider named " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family set up an interview with a care provider named " +
       `${caregiverName}. You see ONLY this one message, not the rest of the conversation — including anything ` +
-      "Eviacares herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. " +
+      "Rosaly herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. " +
       "If the message is clearly about something OTHER than finishing this interview request — a different topic " +
       "entirely (a booking, billing, a job post unrelated to this interview) — do not try to answer it or guess " +
       "what it's about. Instead say plainly that it'll have to wait, e.g. \"That sounds like something else — " +

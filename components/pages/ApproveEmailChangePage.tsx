@@ -28,7 +28,7 @@ export default function ApproveEmailChangePage() {
           <div className="w-12 h-12 rounded-2xl bg-paper-100 border hairline flex items-center justify-center mx-auto">
             <BloomMark className="w-6 h-6 text-ink-900" />
           </div>
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Eviacares</div>
+          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Rosaly</div>
         </div>
 
         {status === 'approving' && (

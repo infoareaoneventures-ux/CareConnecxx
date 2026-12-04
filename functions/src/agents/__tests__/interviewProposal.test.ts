@@ -46,7 +46,7 @@ const CLEARED = { reschedulePendingTime: { __delete: true }, rescheduledBy: { __
 beforeEach(() => { hoisted.docs.clear(); hoisted.updates.length = 0; hoisted.audits.length = 0; });
 
 describe("the write — the proposal cleared, nothing else", () => {
-  it("the patch is exactly KEEP_INTERVIEW_TIME_FIELDS: the proposal, its Eviacares marker, updatedAt — never status, scheduledTime or remindersScheduledAt", () => {
+  it("the patch is exactly KEEP_INTERVIEW_TIME_FIELDS: the proposal, its Rosaly marker, updatedAt — never status, scheduledTime or remindersScheduledAt", () => {
     expect(Object.keys(keepInterviewTimePatch()).sort()).toEqual([...KEEP_INTERVIEW_TIME_FIELDS].sort());
     expect(keepInterviewTimePatch()).toEqual(CLEARED);
   });
@@ -63,7 +63,7 @@ describe("the write — the proposal cleared, nothing else", () => {
     expect(hoisted.audits[0]).toMatchObject({ eventType: "interview_time_kept", userId: CG, data: { source: "test", interviewId: "iv1", keptBy: "caregiver", declinedProposal: "2099-10-06T19:00:00.000Z" } });
   });
 
-  it("family keeps the current time against the care provider's proposal — the same patch (the Eviacares marker goes with the proposal)", async () => {
+  it("family keeps the current time against the care provider's proposal — the same patch (the Rosaly marker goes with the proposal)", async () => {
     hoisted.docs.set("video_interviews/iv1", caregiverProposal);
     const r = await keepInterviewTime({ by: "client", userId: FAM, interviewId: "iv1", source: "test" });
     expect(r).toMatchObject({ ok: true, keptBy: "client" });

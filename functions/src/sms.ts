@@ -195,8 +195,8 @@ export const SMS_TEMPLATES = {
   // message is the one thing text cannot carry, so that line names the Inbox.
   newMessage: (senderName: string, text?: string) =>
     text
-      ? `Eviacares: New message from ${senderName}: "${text.slice(0, 1000)}" — reply here and I'll pass it along.`
-      : `Eviacares: ${senderName} sent you a photo in your Inbox.`,
+      ? `Rosaly: New message from ${senderName}: "${text.slice(0, 1000)}" — reply here and I'll pass it along.`
+      : `Rosaly: ${senderName} sent you a photo in your Inbox.`,
 };
 
 // ── Phone health check (Linq API) ────────────────────────────────────────────
@@ -269,7 +269,7 @@ export async function setupCaraContactCard(params?: {
   const imageUrl = params?.imageUrl?.trim() || process.env.CARA_AVATAR_URL?.trim() || `${getAppUrl()}/icon-512.png`;
   await createOrUpdateContactCard({
     phone_number: phoneNumber,
-    first_name:   params?.firstName ?? "Eviacares",
+    first_name:   params?.firstName ?? "Rosaly",
     ...(params?.lastName ? { last_name: params.lastName } : {}),
     image_url:    imageUrl,
   });

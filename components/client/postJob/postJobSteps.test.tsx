@@ -41,7 +41,7 @@ describe('Step6Review — readable dates, no invented details', () => {
     render(<Step6Review data={{ ...INITIAL_FORM_DATA, startDate: '2026-11-10', ongoing: true, rate: 25, title: 'Care in Gilroy', careTypes: [], daysOfWeek: ['Tue'], timeOfDay: [] }} onChange={noop} onContinue={noop} onBack={noop} onShowToast={noop} isSubmitting={false} onEditStep={noop} onSubmit={noop} />);
     expect(screen.getByText(/Tue, Nov 10, 2026/)).toBeTruthy();
     expect(screen.queryByText(/2026-11-10/)).toBeNull();
-    expect(screen.getByText(/paid by card through Eviacares/)).toBeTruthy();
+    expect(screen.getByText(/paid by card through Rosaly/)).toBeTruthy();
     expect(screen.queryByText(/Pets in home/i)).toBeNull();
   });
 });

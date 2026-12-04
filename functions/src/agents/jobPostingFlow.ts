@@ -325,7 +325,7 @@ async function parseWithClaude(prompt: string, userText: string): Promise<string
 // which of the 13 questions is currently active.
 async function isQuestionOrOther(text: string, currentQuestion: string): Promise<boolean> {
   const result = await parseWithClaude(
-    `The question Eviacares just asked the family was: "${currentQuestion}"\n\n` +
+    `The question Rosaly just asked the family was: "${currentQuestion}"\n\n` +
     "Reply NO if the family's message is ANY attempt — even a single word, a bare number, or a short/partial/vague one — " +
     "to address that specific question. A vague or incomplete attempt still counts as a direct answer (a follow-up question " +
     "can ask for whatever detail is still missing) — it is NOT the same as asking something else or changing the subject. " +
@@ -386,10 +386,10 @@ async function answerQuestionMidFlow(phone: string, text: string, session: Agent
   // was flatly false (Evia's own prior text named the interview). This
   // function has no way to know that — it must not pretend otherwise, and
   // must not try to force an out-of-scope question into job-posting terms.
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a care coordinator helping a client post a care job. " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a client post a care job. " +
       `They are setting up a job for ${recipientName}. ` +
       (sharedProfile ? `${sharedProfile} ` : "") +
-      "You see ONLY this one message, not the rest of the conversation — including anything Eviacares herself said earlier. " +
+      "You see ONLY this one message, not the rest of the conversation — including anything Rosaly herself said earlier. " +
       "NEVER claim something was or wasn't mentioned before; you cannot know that. " +
       "If the message is clearly about something OTHER than the details of THIS job post (a different topic entirely — " +
       "e.g. an interview, a booking, billing, a different job) — do not try to answer it or guess what it's about. Instead say " +

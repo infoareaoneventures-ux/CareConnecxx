@@ -79,7 +79,7 @@ export interface VisitRefusal {
 }
 
 export type StartVisitResult = { ok: true; shiftId: string; shift: Doc; alreadyStarted: boolean; startedAt: string } | VisitRefusal;
-export type EndVisitResult = { ok: true; shiftId: string; shift: Doc; alreadyCompleted: boolean; completedAt: string } | VisitRefusal;
+export type EndVisitResult = { ok: true; shiftId: string; shift: Doc; alreadyCompleted: boolean; completedAt: string; endedAtStated?: boolean } | VisitRefusal;
 export type CancelVisitResult = { ok: true; shiftId: string; shift: Doc; status: "needs_replacement" | "cancelled" } | VisitRefusal;
 export type CancelBookingResult = { ok: true; shiftId: string; anyUrgent: boolean; count: number } | VisitRefusal;
 export type LogHoursResult = { ok: true; shiftId: string; shift: Doc } | VisitRefusal;
@@ -235,7 +235,16 @@ export async function startVisit(input: { caregiverId: string; shiftId: string; 
   return { ok: true, shiftId: input.shiftId, shift, alreadyStarted: false, startedAt: new Date(nowMs).toISOString() };
 }
 
-export async function endVisit(input: { caregiverId: string; shiftId: string; closingNote?: unknown; nowMs?: number }): Promise<EndVisitResult> {
+function tsMillis(v: unknown): number | null {
+  const ms = (v as { toMillis?: () => number } | null)?.toMillis?.() ?? (typeof v === "string" ? Date.parse(v) : NaN);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * `endedAtMs` is the time the care provider says they really finished (they forgot to end it on time). It is used
+ * only between the clock-in and now; anything else falls back to now, like the page's End button.
+ */
+export async function endVisit(input: { caregiverId: string; shiftId: string; closingNote?: unknown; nowMs?: number; endedAtMs?: number | null }): Promise<EndVisitResult> {
   const nowMs = input.nowMs ?? Date.now();
   const loaded = await loadShift(input.shiftId);
   if (!loaded.ok) return loaded;
@@ -248,11 +257,16 @@ export async function endVisit(input: { caregiverId: string; shiftId: string; cl
   const refusal = endRefusal({ shift, caregiverId: input.caregiverId });
   if (refusal) return refusal;
   const notes = String(input.closingNote ?? "").trim();
+  const startedMs = tsMillis(shift.startedAt);
+  const ended = typeof input.endedAtMs === "number" && Number.isFinite(input.endedAtMs) && input.endedAtMs <= nowMs + 60_000 &&
+    (startedMs === null || input.endedAtMs > startedMs) ? Math.min(input.endedAtMs, nowMs) : null;
   await ref.update({
-    status: "completed", completedAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    status: "completed",
+    completedAt: ended !== null ? admin.firestore.Timestamp.fromMillis(ended) : admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     ...(notes ? { completionNotes: notes } : {}),
   });
-  return { ok: true, shiftId: input.shiftId, shift, alreadyCompleted: false, completedAt: new Date(nowMs).toISOString() };
+  return { ok: true, shiftId: input.shiftId, shift, alreadyCompleted: false, completedAt: new Date(ended ?? nowMs).toISOString(), endedAtStated: ended !== null };
 }
 
 /**

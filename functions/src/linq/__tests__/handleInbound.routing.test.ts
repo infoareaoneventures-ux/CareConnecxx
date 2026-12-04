@@ -910,7 +910,7 @@ describe("pending-approval gate and shift-offer interception (order-critical)", 
     expect(classifyIntentDetailed).not.toHaveBeenCalled();
   });
 
-  it("a question during a pending approval falls through so Eviacares can answer it", async () => {
+  it("a question during a pending approval falls through so Rosaly can answer it", async () => {
     seedSession();
     getAllPending.mockResolvedValue([{ id: "pa1" }]);
     handlePendingApprovals.mockResolvedValue({ outcome: "fallthrough" });
@@ -981,17 +981,17 @@ describe("web-onboarding name bridge", () => {
 
   it("client with a name → the site's first question (fixed text), seeded firstName, greeted by name, account linked", async () => {
     seedWebSession({ role: "client", name: "Sarah" });
-    await handleInbound(makeEvent("Hey Eviacares"));
+    await handleInbound(makeEvent("Hey Rosaly"));
     expect(session()?.onboardingStep).toBe("family_ask_frequency");
     expect(session()?.userId).toBe("web-uid");
     expect(session()?.onboardingData?.firstName).toBe("Sarah");
-    expect(greeting()).toContain("Hi Sarah, I'm Eviacares");
+    expect(greeting()).toContain("Hi Sarah, I'm Rosaly");
     expect(greeting()).toContain("How often do you need care");
   });
 
   it("care provider with a name → first real question (address), seeded FULL name, greeted by FIRST name, account linked", async () => {
     seedWebSession({ role: "caregiver", name: "Maria Lopez", firstName: "Maria", lastName: "Lopez" });
-    await handleInbound(makeEvent("Hey Eviacares"));
+    await handleInbound(makeEvent("Hey Rosaly"));
     expect(session()?.onboardingStep).toBe("caregiver_ask_location");
     expect(session()?.onboardingData?.name).toBe("Maria Lopez");
     expect(session()?.userId).toBe("web-uid");
@@ -1001,7 +1001,7 @@ describe("web-onboarding name bridge", () => {
 
   it("no name on the bridge doc → the script's name step, no seeded onboardingData", async () => {
     seedWebSession({ role: "client" });
-    await handleInbound(makeEvent("Hey Eviacares"));
+    await handleInbound(makeEvent("Hey Rosaly"));
     expect(session()?.onboardingStep).toBe("family_ask_name");
     expect(session()?.onboardingData).toBeUndefined();
   });
@@ -1012,7 +1012,7 @@ describe("web-onboarding name bridge", () => {
   describe("recovery email seeding (2026-09-06)", () => {
     it("client with a name AND email → both seeded onto onboardingData", async () => {
       seedWebSession({ role: "client", name: "Sarah", email: "sarah@example.com" });
-      await handleInbound(makeEvent("Hey Eviacares"));
+      await handleInbound(makeEvent("Hey Rosaly"));
       expect(session()?.onboardingStep).toBe("family_ask_frequency");
       expect(session()?.onboardingData?.firstName).toBe("Sarah");
       expect(session()?.onboardingData?.email).toBe("sarah@example.com");
@@ -1020,7 +1020,7 @@ describe("web-onboarding name bridge", () => {
 
     it("care provider with a name AND email → both seeded onto onboardingData", async () => {
       seedWebSession({ role: "caregiver", name: "Maria", email: "maria@example.com" });
-      await handleInbound(makeEvent("Hey Eviacares"));
+      await handleInbound(makeEvent("Hey Rosaly"));
       expect(session()?.onboardingStep).toBe("caregiver_ask_location");
       expect(session()?.onboardingData?.name).toBe("Maria");
       expect(session()?.onboardingData?.email).toBe("maria@example.com");
@@ -1028,7 +1028,7 @@ describe("web-onboarding name bridge", () => {
 
     it("email present but NO name → still seeds email, routes to the script's name step (not confirm)", async () => {
       seedWebSession({ role: "client", email: "noname@example.com" });
-      await handleInbound(makeEvent("Hey Eviacares"));
+      await handleInbound(makeEvent("Hey Rosaly"));
       expect(session()?.onboardingStep).toBe("family_ask_name");
       expect(session()?.onboardingData?.email).toBe("noname@example.com");
       expect(session()?.onboardingData?.firstName).toBeUndefined();
@@ -1307,7 +1307,7 @@ describe("onboarding checkpoint RESUME (2f, loop-only)", () => {
   it("a question is NOT answered with the resume prompt again — it is handled like any normal message, checkpoint kept", async () => {
     seedCheckpoint("family_ask_days", { firstName: "Sarah" }, "client");
     parseWithClaude.mockResolvedValueOnce("other");
-    await handleInbound(makeEvent("what does Eviacares cost?"));
+    await handleInbound(makeEvent("what does Rosaly cost?"));
     const texts = sendMessage.mock.calls.map((c) => String(c[1]));
     expect(texts.some((t) => /saved session from before/i.test(t))).toBe(false);
     expect(handleOnboardingStep.mock.calls.some((c) => c[2] === "__RESUME__")).toBe(false);

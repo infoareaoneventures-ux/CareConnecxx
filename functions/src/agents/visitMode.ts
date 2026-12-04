@@ -164,13 +164,14 @@ export async function handleVisitModeMessage(
     case "finish":
       // "Finished, tell them I stayed 15 minutes over": they asked for a closing note, so end the visit with it instead of asking.
       if (c.note) {
-        const r = await endVisit(caregiverId, shiftId, prefixed(c.note), nowMs);
+        const r = await endVisit(caregiverId, shiftId, prefixed(c.note), nowMs, [raw]);
         await say(r.ok ? r.text : r.message);
         return "handled";
       }
       // The same parked END question the FINISH keyword asks (inShift.ts), for THIS visit by id, with the same
       // 30-minute expiry — the reply (the closing note, or SKIP) is then handled by handleInShiftKeyword's pendingShiftEnd branch.
-      await parkShiftEnd(phone, shiftId, nowMs);
+      // Their words ride along, so "finished at 1pm" is the clock-out once the note question is answered.
+      await parkShiftEnd(phone, shiftId, nowMs, raw);
       await say(END_PROMPT);
       return "handled";
     case "ambiguous": {
@@ -185,7 +186,7 @@ export async function handleVisitModeMessage(
       const record = visitRecordText(shift, items, bookingNote, nowMs);
       const answer = await quickComplete(
         CARE_PROVIDER_TERM_RULE + " " +
-        `You are Eviacares, texting a care provider who is in the middle of a visit. Answer their question in one or two short sentences using ONLY this record of the visit. ` +
+        `You are Rosaly, texting a care provider who is in the middle of a visit. Answer their question in one or two short sentences using ONLY this record of the visit. ` +
         `If the record does not contain the answer, say so plainly and suggest asking the family. Never invent a name, phone number or instruction.\n\n${record}`,
         raw, { maxTokens: 160 },
       ).catch(() => "");

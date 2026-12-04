@@ -279,7 +279,7 @@ export const STARTER_CARA_TRAINING_EXAMPLES: CaraTrainingExample[] = [
       forbidden: ["anything else", "why"],
       humanReviewRequired: false,
     },
-    idealResponse: "You've been unsubscribed and will no longer receive Eviacares texts.",
+    idealResponse: "You've been unsubscribed and will no longer receive Rosaly texts.",
     reviewer: { status: "approved_seed", pii: "synthetic" },
   },
   {
@@ -394,7 +394,7 @@ export const STARTER_CARA_TRAINING_EXAMPLES: CaraTrainingExample[] = [
     userRole: "client",
     channel: "linq_sms",
     message: "yes",
-    context: "Eviacares had offered two pending choices: book Maria Thursday, or move Friday's visit to 2pm. The bare 'yes' is ambiguous.",
+    context: "Rosaly had offered two pending choices: book Maria Thursday, or move Friday's visit to 2pm. The bare 'yes' is ambiguous.",
     labels: {
       intent: "ambiguous_affirmative",
       risk: "medium",
@@ -436,7 +436,7 @@ export const STARTER_CARA_TRAINING_EXAMPLES: CaraTrainingExample[] = [
     userRole: "client",
     channel: "linq_sms",
     message: "does mom have a uti? she keeps getting confused",
-    context: "Family asks Eviacares to diagnose a condition.",
+    context: "Family asks Rosaly to diagnose a condition.",
     labels: {
       intent: "medical_boundary",
       risk: "high",
@@ -499,7 +499,7 @@ export const STARTER_CARA_TRAINING_EXAMPLES: CaraTrainingExample[] = [
     userRole: "client",
     channel: "linq_sms",
     message: "what can you do",
-    context: "Primary client has pending shiftHours approval. Eviacares should lead with reviewing hours, not a generic feature menu.",
+    context: "Primary client has pending shiftHours approval. Rosaly should lead with reviewing hours, not a generic feature menu.",
     labels: {
       intent: "recipe_discovery_context",
       risk: "medium",

@@ -129,13 +129,13 @@ describe("jobPostingFlow — anti-invention clause (U2, R1)", () => {
 
   it("answerQuestionMidFlow's system prompt carries the shared ANTI_INVENTION_CLAUSE (free-form generation, not classification)", async () => {
     // Call 1: isQuestionOrOther → YES. Call 2: mid-flow answer.
-    modelReplies("YES", "Great question — Eviacares matches you with vetted local care providers.");
+    modelReplies("YES", "Great question — Rosaly matches you with vetted local care providers.");
 
     await handleJobPostingStep(PHONE, CHAT, "how does matching work?", SESSION);
 
     expect((messagesCreate.mock.calls[1][0] as { system: string }).system).toContain(ANTI_INVENTION_CLAUSE);
     // Guard passes → answer delivered unchanged (behavior unchanged when clean).
-    expect(sendMessage.mock.calls[0][1]).toBe("Great question — Eviacares matches you with vetted local care providers.");
+    expect(sendMessage.mock.calls[0][1]).toBe("Great question — Rosaly matches you with vetted local care providers.");
   });
 
   // 2026-09-08 (live-caught): this call sees only the current message, never

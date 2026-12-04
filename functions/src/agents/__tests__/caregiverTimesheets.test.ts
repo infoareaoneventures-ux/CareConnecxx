@@ -525,7 +525,7 @@ describe("mid-flow questions are briefed with the modal and the money facts", ()
     await handleSubmitHoursFlowStep("+1", "chat", "why does it need manual approval?", session() as never);
     expect(hoisted.sent.at(-1)).toMatch(/^Answer\. Submit hours worked — Basra Yousuf/);
     expect(lastFacts()).toContain("no automatic approval for submissions with extra charges");
-    expect(lastFacts()).toContain("The family's card is billed that total plus Eviacares' service fee");
+    expect(lastFacts()).toContain("The family's card is billed that total plus Rosaly's service fee");
     expect(hoisted.submit).not.toHaveBeenCalled();
   });
   it("Review correction: the ACCEPT/COUNTER choice and the counter's start/end/charges turns carry the family's proposal and what each reply does", async () => {
@@ -576,5 +576,20 @@ describe("mid-flow questions are briefed with the modal and the money facts", ()
     hoisted.quick.mockResolvedValueOnce("NOTE");
     await handleReviewCorrectionFlowStep("+1", "chat", "I stayed until she was settled", session() as never);
     expect(hoisted.sent.at(-1)).toContain("Note: \"I stayed until she was settled\"");
+  });
+});
+
+describe("pickSubmittableFromText — the visit named in their own words (live 2026-12-03: 'Submit dec 3 but …')", () => {
+  it("picks the listed visit the model names; NONE, a bad number or a single visit picks nothing", async () => {
+    const { pickSubmittableFromText } = await import("../caregiverTimesheets");
+    const rows = [{ id: "a", date: "2026-12-03", startTime: "14:30", endTime: "15:30", clientName: "Hamse Client" }, { id: "b", date: "2026-12-01", startTime: "11:00", endTime: "13:00", clientName: "Hamse Client" }];
+    hoisted.quick.mockResolvedValueOnce("1");
+    expect(await pickSubmittableFromText(rows as any, "Submit dec 3 but you have the wrong clock out it should be 3:30pm")).toBe("a");
+    expect(String((hoisted.quick as any).mock.calls.at(-1)[0])).toContain("1. 2026-12-03 14:30–15:30 with Hamse Client");
+    hoisted.quick.mockResolvedValueOnce("NONE");
+    expect(await pickSubmittableFromText(rows as any, "submit")).toBeNull();
+    hoisted.quick.mockResolvedValueOnce("7");
+    expect(await pickSubmittableFromText(rows as any, "submit the other one")).toBeNull();
+    expect(await pickSubmittableFromText([rows[0]] as any, "submit dec 3")).toBeNull();
   });
 });

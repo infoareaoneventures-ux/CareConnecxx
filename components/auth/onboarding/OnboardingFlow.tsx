@@ -106,7 +106,7 @@ export const OnboardingFlow: React.FC<Props> = ({ initialRole, referralId }) => 
     const phoneE164 = normalizeE164(countryCode, digits);
     // ALLOWLIST: remove before public launch (shared list — utils/phoneAllowlist.ts)
     if (!isPhoneAllowed(phoneE164)) {
-      setError("Eviacares is currently in private testing. Your number is not on the access list.");
+      setError("Rosaly is currently in private testing. Your number is not on the access list.");
       return;
     }
     setLoading(true);
@@ -276,10 +276,10 @@ const CaregiverShell: React.FC<{ children: React.ReactNode }> = ({ children }) =
     <div className="flex-1 flex flex-col items-center justify-center px-6 py-10">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center space-y-2">
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Eviacares</div>
+          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Rosaly</div>
           <p className="text-ink-600 text-sm">Your care coordinator</p>
           {/* LAUNCH: wording pending counsel review (R15) */}
-          <p className="text-ink-400 text-xs">Eviacares is an automated coordinator backed by our care team.</p>
+          <p className="text-ink-400 text-xs">Rosaly is an automated coordinator backed by our care team.</p>
         </div>
         {children}
       </div>
@@ -295,12 +295,12 @@ const FamilyShell: React.FC<{ role: OnboardingRole | null; step: Step; children:
       <div className="w-full max-w-md space-y-7">
         {step !== 'connected' && (
           <div className="text-center">
-            <h1 className="text-3xl md:text-4xl font-display font-semibold tracking-[-0.02em] text-ink-900">Meet Eviacares</h1>
+            <h1 className="text-3xl md:text-4xl font-display font-semibold tracking-[-0.02em] text-ink-900">Meet Rosaly</h1>
             <p className="text-ink-600 mt-2 text-lg leading-relaxed">
               Your care coordinator. She&rsquo;ll help you find the right care provider for your family.
             </p>
             {/* LAUNCH: wording pending counsel review (R15) */}
-            <p className="text-ink-400 mt-1 text-sm">Eviacares is an automated coordinator backed by our care team.</p>
+            <p className="text-ink-400 mt-1 text-sm">Rosaly is an automated coordinator backed by our care team.</p>
           </div>
         )}
         {children}
@@ -368,9 +368,9 @@ const ConsentScreen: React.FC<{
     return (
       <div className="space-y-5">
         <div className="space-y-1 text-center">
-          <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Welcome to Eviacares</h2>
+          <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Welcome to Rosaly</h2>
           <p className="text-ink-600 text-sm">
-            Eviacares communicates with you over iMessage, RCS, or SMS.
+            Rosaly communicates with you over iMessage, RCS, or SMS.
           </p>
         </div>
         <div className="h-52 overflow-y-auto rounded-2xl border hairline bg-white px-4 py-4 space-y-4 text-sm leading-relaxed">
@@ -432,11 +432,11 @@ const ConsentScreen: React.FC<{
           </li>
           <li className="flex gap-3">
             <span className="flex-shrink-0 w-7 h-7 rounded-full bg-paper-100 border hairline text-ink-900 font-semibold flex items-center justify-center text-sm">2</span>
-            <span>You&rsquo;ll send Eviacares a quick &ldquo;Hey&rdquo; from your Messages app.</span>
+            <span>You&rsquo;ll send Rosaly a quick &ldquo;Hey&rdquo; from your Messages app.</span>
           </li>
           <li className="flex gap-3">
             <span className="flex-shrink-0 w-7 h-7 rounded-full bg-paper-100 border hairline text-ink-900 font-semibold flex items-center justify-center text-sm">3</span>
-            <span>Eviacares replies, asks a few questions, and finds care providers near you.</span>
+            <span>Rosaly replies, asks a few questions, and finds care providers near you.</span>
           </li>
         </ol>
       </div>
@@ -444,8 +444,8 @@ const ConsentScreen: React.FC<{
         <p className="font-semibold text-ink-900 mb-1">Quick note on texts</p>
         <p>
           {role === 'caregiver'
-            ? 'Eviacares will text you about jobs near you and family requests. Standard message and data rates may apply. Reply STOP anytime.'
-            : 'Eviacares will text you about care provider matches and visit updates — never sales pitches. Standard rates may apply. Reply STOP anytime.'}
+            ? 'Rosaly will text you about jobs near you and family requests. Standard message and data rates may apply. Reply STOP anytime.'
+            : 'Rosaly will text you about care provider matches and visit updates — never sales pitches. Standard rates may apply. Reply STOP anytime.'}
           {' '}
           <Link to="/terms" className="underline underline-offset-2">Terms</Link>
           {' · '}
@@ -520,7 +520,7 @@ const NameEntry: React.FC<{
       <form onSubmit={onSubmitForm} className="space-y-5">
         <div className="space-y-1">
           <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em] text-center">What&rsquo;s your name?</h2>
-          <p className="text-ink-600 text-sm text-center">So Eviacares knows who she&rsquo;s talking to.</p>
+          <p className="text-ink-600 text-sm text-center">So Rosaly knows who she&rsquo;s talking to.</p>
         </div>
         <div className="flex gap-3">
           <input
@@ -561,8 +561,8 @@ const NameEntry: React.FC<{
         <h2 className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">What&rsquo;s your name?</h2>
         <p className="text-ink-600 text-base">
           {role === 'caregiver'
-            ? "So Eviacares can greet you properly when you text her."
-            : "So Eviacares knows who she's helping when you text her."}
+            ? "So Rosaly can greet you properly when you text her."
+            : "So Rosaly knows who she's helping when you text her."}
         </p>
       </div>
       <div className="flex gap-3">
@@ -803,13 +803,13 @@ const HandoffScreen: React.FC<{
         tone={tone}
         caption={
           isCaregiver ? (
-            <>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey Eviacares&rdquo; — just hit send.</>
+            <>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey Rosaly&rdquo; — just hit send.</>
           ) : (
-            <>One last step: open Messages and send the pre-filled note to Eviacares. She&rsquo;ll take it from there.</>
+            <>One last step: open Messages and send the pre-filled note to Rosaly. She&rsquo;ll take it from there.</>
           )
         }
-        ctaLabel={isCaregiver ? 'Open Messages' : 'Send to Eviacares'}
-        helper={<>Eviacares will reply on this number. You can keep texting her here whenever you need.</>}
+        ctaLabel={isCaregiver ? 'Open Messages' : 'Send to Rosaly'}
+        helper={<>Rosaly will reply on this number. You can keep texting her here whenever you need.</>}
       />
     );
   }
@@ -819,18 +819,18 @@ const HandoffScreen: React.FC<{
       tone={tone}
       caption={
         isCaregiver ? (
-          <>Scan with your phone&rsquo;s camera. We&rsquo;ll open Messages with a quick &ldquo;Hey Eviacares&rdquo; ready to send.</>
+          <>Scan with your phone&rsquo;s camera. We&rsquo;ll open Messages with a quick &ldquo;Hey Rosaly&rdquo; ready to send.</>
         ) : (
           <>
             <p className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em] mb-1">Scan to start your conversation</p>
-            <p>Point your phone&rsquo;s camera at the code. Your Messages app will open with a note to Eviacares — just press send.</p>
+            <p>Point your phone&rsquo;s camera at the code. Your Messages app will open with a note to Rosaly — just press send.</p>
           </>
         )
       }
       helper={
         isCaregiver
-          ? <>No camera? Text the number above with the words <span className="font-semibold">Hey Eviacares</span>.</>
-          : <>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey Eviacares</span>.</>
+          ? <>No camera? Text the number above with the words <span className="font-semibold">Hey Rosaly</span>.</>
+          : <>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey Rosaly</span>.</>
       }
     />
   );
@@ -844,8 +844,8 @@ const ConnectedScreen: React.FC<{ role: OnboardingRole; tone: 'dark' | 'light' }
         <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em]">You&rsquo;re connected</h2>
         <p className="text-ink-600 text-sm leading-relaxed">
           {role === 'caregiver'
-            ? "Eviacares is texting you now. Keep the conversation going in Messages — she'll walk you through your profile in a few minutes."
-            : "Eviacares is texting you. Open Messages to continue."}
+            ? "Rosaly is texting you now. Keep the conversation going in Messages — she'll walk you through your profile in a few minutes."
+            : "Rosaly is texting you. Open Messages to continue."}
         </p>
         <p className="text-ink-400 text-xs">You can close this tab.</p>
       </div>
@@ -858,7 +858,7 @@ const ConnectedScreen: React.FC<{ role: OnboardingRole; tone: 'dark' | 'light' }
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <h2 className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Eviacares is texting you now</h2>
+      <h2 className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Rosaly is texting you now</h2>
       <p className="text-ink-600 text-lg leading-relaxed">
         Open Messages to continue. She&rsquo;ll ask a few quick questions and then show you care providers in your area.
       </p>

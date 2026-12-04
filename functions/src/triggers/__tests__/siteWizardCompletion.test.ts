@@ -11,7 +11,7 @@ vi.mock("firebase-functions/v1", () => ({
 
 import { familyWizardFinishedOnSite, providerWizardFinishedOnSite, sessionStillCollecting } from "../siteWizardCompletion";
 
-describe("site finished the questionnaire — when Eviacares texts the next gate (2026-10-19)", () => {
+describe("site finished the questionnaire — when Rosaly texts the next gate (2026-10-19)", () => {
   it("a family's posting flipping to active is the wizard's last step", () => {
     expect(familyWizardFinishedOnSite({ status: "draft", draftStep: 5 }, { status: "active" })).toBe(true);
     expect(familyWizardFinishedOnSite(undefined, { status: "active" })).toBe(true);

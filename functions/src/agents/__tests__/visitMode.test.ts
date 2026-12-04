@@ -68,6 +68,14 @@ describe("visit mode — free text while a visit is in progress", () => {
     expect(hoisted.sent.at(-1)).toMatch(/^Ended /);
   });
 
+  it("'Finished at 1pm' parks the END question with their words, so the time is the clock-out once it is answered (live 2026-12-01)", async () => {
+    open();
+    reply({ kind: "finish" });
+    expect(await handleVisitModeMessage("+1", "chat", "cg1", "Finished at 1pm", session())).toBe("handled");
+    expect(hoisted.sent.at(-1)).toBe(END_PROMPT);
+    expect(hoisted.sessionWrites.at(-1).pendingShiftEnd).toMatchObject({ shiftId: "v1", said: "Finished at 1pm" });
+  });
+
   it("'I'm done with the visit' → the FINISH question, not the cancel flow (live 2026-10-07)", async () => {
     open();
     reply({ kind: "finish" });

@@ -20,13 +20,13 @@ export function buildHelpSmsReply(role: DiscoveryRole, leadWith?: string, lang: 
   // splicing them into a Spanish frame would produce a mixed-language reply.
   if (lang === "es") {
     const intro = role === "caregiver"
-      ? "Soy Eviacares — escríbeme y me encargo."
-      : "Soy Eviacares, tu coordinadora de cuidados.";
+      ? "Soy Rosaly — escríbeme y me encargo."
+      : "Soy Rosaly, tu coordinadora de cuidados.";
     return `${intro} ${buildCapabilityMenu(role === "caregiver" ? "caregiver" : "client", "es")}`;
   }
 
   if (leadWith && leadWith.trim()) {
-    return `I'm Eviacares - I'm right here. ${leadWith.trim()} Or just tell me what you need.`;
+    return `I'm Rosaly - I'm right here. ${leadWith.trim()} Or just tell me what you need.`;
   }
 
   const examples = getCapabilityExamples(role, 3);
@@ -34,10 +34,10 @@ export function buildHelpSmsReply(role: DiscoveryRole, leadWith?: string, lang: 
 
   switch (role) {
     case "caregiver":
-      return `I'm Eviacares - text me and I'll handle it. I can ${list}. What do you need?`;
+      return `I'm Rosaly - text me and I'll handle it. I can ${list}. What do you need?`;
     case "client":
     default:
-      return `I'm Eviacares - your care coordinator. I can ${list}. Just tell me what needs to happen.`;
+      return `I'm Rosaly - your care coordinator. I can ${list}. Just tell me what needs to happen.`;
   }
 }
 

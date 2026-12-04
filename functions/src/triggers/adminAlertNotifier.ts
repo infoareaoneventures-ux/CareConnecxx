@@ -48,25 +48,25 @@ const SMS_NOTIFY_TYPES = new Set([
 function adminSmsText(type: string, alert: Record<string, any>): string {
   switch (type) {
     case "emergency":
-      return `🚨 Eviacares EMERGENCY: ${String(alert.name ?? "someone").slice(0, 60)}${alert.phone ? ` (${alert.phone})` : ""} — ${alert.kind === "medical" ? "medical" : alert.kind === "emotional" ? "possible self-harm" : "asked for help"}: "${String(alert.said ?? "").slice(0, 120)}". Open Admin › Emergencies now.`;
+      return `🚨 Rosaly EMERGENCY: ${String(alert.name ?? "someone").slice(0, 60)}${alert.phone ? ` (${alert.phone})` : ""} — ${alert.kind === "medical" ? "medical" : alert.kind === "emotional" ? "possible self-harm" : "asked for help"}: "${String(alert.said ?? "").slice(0, 120)}". Open Admin › Emergencies now.`;
     case "support_message":
-      return `Eviacares: someone messaged the team — "${String(alert.message ?? "").slice(0, 160)}" Reply in Admin › Messages; your reply is texted to them.`;
+      return `Rosaly: someone messaged the team — "${String(alert.message ?? "").slice(0, 160)}" Reply in Admin › Messages; your reply is texted to them.`;
     case "cara_medical_emergency":
-      return `🚨 Eviacares: a family texted what sounds like a medical emergency${alert.phone ? ` (${alert.phone})` : ""}. They were told to call 911. Open Admin › Alerts now.`;
+      return `🚨 Rosaly: a family texted what sounds like a medical emergency${alert.phone ? ` (${alert.phone})` : ""}. They were told to call 911. Open Admin › Alerts now.`;
     case "crisis_notify_requested":
-      return `🚨 Eviacares: a family replied NOTIFY on a ${alert.crisisKind ?? "medical"} crisis and wants the team${alert.phone ? ` — call ${alert.phone}` : ""}. Open Admin › Alerts now.`;
+      return `🚨 Rosaly: a family replied NOTIFY on a ${alert.crisisKind ?? "medical"} crisis and wants the team${alert.phone ? ` — call ${alert.phone}` : ""}. Open Admin › Alerts now.`;
     case "shift_hours_admin_review":
     case "shift_hours_billing_review":
     case "shift_hours_payment_failed_escalated":
-      return `Eviacares: a timesheet needs the team — ${String(alert.message ?? alert.title ?? type).slice(0, 200)} Open Admin › Finance.`;
+      return `Rosaly: a timesheet needs the team — ${String(alert.message ?? alert.title ?? type).slice(0, 200)} Open Admin › Finance.`;
     case "renewal_refresh_locked":
-      return `Eviacares: ${String(alert.caregiverName ?? "a care provider")} did not authorize this year's background check within 7 days of renewing — paused until they do. Admin › Care Providers › Verification.`;
+      return `Rosaly: ${String(alert.caregiverName ?? "a care provider")} did not authorize this year's background check within 7 days of renewing — paused until they do. Admin › Care Providers › Verification.`;
     case "caregiver_locked":
-      return `Eviacares: ${String(alert.caregiverName ?? "a care provider")} is locked (membership ${String(alert.membershipStatus ?? "unknown")}, background ${String(alert.backgroundCheckStatus ?? "unknown")}); ${Number(alert.releasedVisits ?? 0)} upcoming visit(s) released to the families. Admin › Care Providers.`;
+      return `Rosaly: ${String(alert.caregiverName ?? "a care provider")} is locked (membership ${String(alert.membershipStatus ?? "unknown")}, background ${String(alert.backgroundCheckStatus ?? "unknown")}); ${Number(alert.releasedVisits ?? 0)} upcoming visit(s) released to the families. Admin › Care Providers.`;
     case "mvr_review":
-      return `Eviacares: ${String(alert.caregiverName ?? "a care provider")}'s driving record check came back "${String(alert.mvrStatus ?? "consider")}" — Transportation is off their profile until you decide. Open Admin › Care Providers › Verification.`;
+      return `Rosaly: ${String(alert.caregiverName ?? "a care provider")}'s driving record check came back "${String(alert.mvrStatus ?? "consider")}" — Transportation is off their profile until you decide. Open Admin › Care Providers › Verification.`;
     default:
-      return `Eviacares Alert: ${type} - check admin dashboard.`;
+      return `Rosaly Alert: ${type} - check admin dashboard.`;
   }
 }
 
@@ -119,7 +119,7 @@ export async function handleAdminAlertCreated(
 
     const adminEmail = process.env.ADMIN_EMAIL ?? "support@eviacares.com";
     const now = new Date().toISOString();
-    const subject = `[Eviacares Alert] ${type ?? "unknown"} - ${priority ?? "medium"} priority`;
+    const subject = `[Rosaly Alert] ${type ?? "unknown"} - ${priority ?? "medium"} priority`;
     const body =
       `Alert type: ${type ?? "unknown"}\n` +
       `Priority: ${priority ?? "medium"}\n` +
@@ -174,7 +174,7 @@ export async function handleAdminAlertCreated(
           subject,
           text: body,
           html: `<pre style="white-space:pre-wrap;font-family:system-ui,sans-serif">${escapeHtml(body)}</pre>`,
-          fromName: "Eviacares Alerts",
+          fromName: "Rosaly Alerts",
         });
         const sentAt = new Date().toISOString();
         await Promise.allSettled([

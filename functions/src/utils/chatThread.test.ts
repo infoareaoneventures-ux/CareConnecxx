@@ -154,7 +154,7 @@ describe("relayIntoSharedChatThread", () => {
   // 2026-09-17: Inbox parity — the message doc is exactly chatService.sendMessage's
   // shape. No Evia-only marker: the chatRooms message-created trigger notifies
   // the recipient for this message the same way it does for one typed on the site.
-  it("writes the site's message shape with no Eviacares-only marker (no viaAgent)", async () => {
+  it("writes the site's message shape with no Rosaly-only marker (no viaAgent)", async () => {
     await relayIntoSharedChatThread({
       clientId: CLIENT, clientName: "Sarah",
       caregiverId: CAREGIVER, caregiverName: "Alice",

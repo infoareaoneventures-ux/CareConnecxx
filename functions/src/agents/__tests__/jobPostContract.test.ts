@@ -42,7 +42,7 @@ describe("buildWebJobPostDoc — web JobPost contract", () => {
     expect(doc.applicantCount).toBe(0);
   });
 
-  it("maps Eviacares enums to web enums", () => {
+  it("maps Rosaly enums to web enums", () => {
     const doc = buildWebJobPostDoc(base);
     expect(doc.paymentMethod).toBe("credit");          // "card" → web enum
     expect(doc.jobFrequency).toBe("part-time");        // underscores → hyphens

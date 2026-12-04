@@ -2,11 +2,14 @@ import { describe, it, expect } from "vitest";
 import * as fs from "fs";
 import * as path from "path";
 import { PRIMARY_SERVICES, serviceLabel } from "../components/caregiver/signup/constants";
+import { PREVIEW_MESSAGES } from "../components/landing/TextPreview";
 
 // Public (logged-out) copy — the founder's standing wording rules (2026-10-04
-// public-pages sweep, 2026-10-12 one-page rebuild). The landing page is the
-// ONE public page: hero, "look into before you book", the eight services, a
-// minimal footer. Everything it says must be something the product does.
+// public-pages sweep, 2026-10-12 one-page rebuild, 2026-12-03 refresh). The
+// landing page is the ONE public page: hero (with the text preview and the
+// start-by-text link), "How it works", "look into before you book", the eight
+// services, "Questions families ask", a minimal footer. Everything it says must
+// be something the product does.
 //
 //  - never "trusted / vetted / verified / approved / cleared / reliable / badge /
 //    professional / trained / licensed / certified / specialized" toward users —
@@ -32,6 +35,10 @@ const copyOf = (src: string) => src
 const LANDING_FILES = [
   "components/LandingView.tsx",
   "components/landing/HeroSection.tsx",
+  "components/landing/TextPreview.tsx",
+  "components/landing/TextEviacaresLink.tsx",
+  "components/landing/HowItWorksSection.tsx",
+  "components/landing/QuestionsSection.tsx",
   "components/landing/TrustSafetySection.tsx",
   "components/landing/ServicesSection.tsx",
   "components/landing/Footer.tsx",
@@ -86,6 +93,38 @@ describe("the one public page says only what the product does", () => {
     const pricing = read("utils/pricing.ts");
     expect(pricing).toMatch(/export const CLIENT_MONTHLY_PRICE = 29\.95;/);
     expect(pricing).toMatch(/export const CAREGIVER_ANNUAL_PRICE = 69\.99;/);
+  });
+
+  it("the hero's phone shows only Eviacares' real fixed text; the family's replies are labelled examples", () => {
+    // The launch film was pulled (2026-10-12) for an invented conversation —
+    // every Eviacares line here must still be her word-for-word fixed text.
+    const sources = [
+      "functions/src/agents/onboardingConversation.ts",
+      "functions/src/agents/familyIntakeScript.ts",
+    ].map(read).join("\n");
+    const lines = PREVIEW_MESSAGES.filter((m) => m.from === "eviacares");
+    expect(lines.length).toBeGreaterThan(0);
+    for (const m of lines) expect(sources, m.text).toContain(m.text);
+    const preview = read("components/landing/TextPreview.tsx");
+    expect(preview).toContain(">Example<");
+    expect(preview).toContain("Replies are examples.");
+  });
+
+  it("How it works and the questions take the fee and the price from utils/pricing.ts", () => {
+    const how = read("components/landing/HowItWorksSection.tsx");
+    expect(how).toContain("SERVICE_FEE_PERCENT_LABEL");
+    const qs = read("components/landing/QuestionsSection.tsx");
+    for (const name of ["SERVICE_FEE_PERCENT_LABEL", "CLIENT_MONTHLY_PRICE", "fmtMoney"]) expect(qs, name).toContain(name);
+    for (const rel of ["components/landing/HowItWorksSection.tsx", "components/landing/QuestionsSection.tsx"]) {
+      expect(copyOf(read(rel)), `${rel} hand-typed percent`).not.toMatch(/\b\d+(\.\d+)?%/);
+    }
+  });
+
+  it("the start-by-text link uses Eviacares' number from the server, never a build-time copy", () => {
+    const link = read("components/landing/TextEviacaresLink.tsx");
+    expect(link).toContain("useEviaPhone");
+    expect(link).toContain("buildSmsHref");
+    expect(link).not.toMatch(/import\.meta\.env/);
   });
 
   it("the trust section lists only what happens: background check, optional interview, Stripe, text", () => {

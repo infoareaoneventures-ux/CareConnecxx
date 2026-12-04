@@ -69,13 +69,13 @@ const childAlsoLine = CHILD_ALSO.map(serviceLabel);
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) => {
     return (
-        <section className="bg-white py-24 border-t border-slate-100">
+        <section className="bg-white py-24">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-3xl mx-auto mb-16">
                     <h2 className="font-display text-4xl md:text-[42px] font-semibold text-ink-900 mb-6 tracking-[-0.02em]">
                         Care that fits your needs
                     </h2>
-                    <p className="text-lg text-slate-600 leading-relaxed">
+                    <p className="text-lg text-ink-600 leading-relaxed">
                         Every care provider on Eviacares lists the services they offer. Tell Eviacares what your loved one needs.
                     </p>
                 </div>
@@ -89,18 +89,18 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) 
                                 key={name}
                                 role="link"
                                 tabIndex={0}
-                                className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 transition-all duration-300 group cursor-pointer"
+                                className="bg-white rounded-3xl p-8 border hairline shadow-sm hover:shadow-xl transition-all duration-300 group cursor-pointer"
                                 onClick={() => onNavigate('client-apply')}
                                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('client-apply'); } }}
                             >
-                                                                <h3 className="text-xl font-bold text-slate-900 mb-3 tracking-tight">
+                                <h3 className="text-xl font-semibold text-ink-900 mb-3 tracking-tight">
                                     {serviceLabel(name)}
                                 </h3>
-                                <p className="text-slate-600 leading-relaxed text-[15px]">
+                                <p className="text-ink-600 leading-relaxed text-[15px]">
                                     {service.description}
                                 </p>
 
-                                <div className="mt-6 flex items-center text-primary-600 font-semibold text-sm group-hover:gap-2 transition-all">
+                                <div className="mt-6 flex items-center text-ink-900 font-semibold text-sm group-hover:gap-2 transition-all">
                                     Find care providers <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) 
                 </div>
 
                 <div className="mt-12 max-w-3xl mx-auto text-center">
-                    <p className="text-slate-600 leading-relaxed text-[15px]">
+                    <p className="text-ink-600 leading-relaxed text-[15px]">
                         Care providers also offer {alsoLine.slice(0, -1).join(', ')} and {alsoLine[alsoLine.length - 1]}.
                     </p>
                 </div>
@@ -123,18 +123,18 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) 
                                 key={name}
                                 role="link"
                                 tabIndex={0}
-                                className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-200 transition-all duration-300 group cursor-pointer"
+                                className="bg-white rounded-3xl p-8 border hairline shadow-sm hover:shadow-xl transition-all duration-300 group cursor-pointer"
                                 onClick={() => onNavigate('client-apply')}
                                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('client-apply'); } }}
                             >
-                                <h3 className="text-xl font-bold text-slate-900 mb-3 tracking-tight">
+                                <h3 className="text-xl font-semibold text-ink-900 mb-3 tracking-tight">
                                     {serviceLabel(name)}
                                 </h3>
-                                <p className="text-slate-600 leading-relaxed text-[15px]">
+                                <p className="text-ink-600 leading-relaxed text-[15px]">
                                     {service.description}
                                 </p>
 
-                                <div className="mt-6 flex items-center text-primary-600 font-semibold text-sm group-hover:gap-2 transition-all">
+                                <div className="mt-6 flex items-center text-ink-900 font-semibold text-sm group-hover:gap-2 transition-all">
                                     Find care providers <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
                                 </div>
                             </div>
@@ -143,7 +143,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) 
                 </div>
 
                 <div className="mt-12 max-w-3xl mx-auto text-center">
-                    <p className="text-slate-600 leading-relaxed text-[15px]">
+                    <p className="text-ink-600 leading-relaxed text-[15px]">
                         Care providers also offer {childAlsoLine.slice(0, -1).join(', ')} and {childAlsoLine[childAlsoLine.length - 1]}.
                     </p>
                 </div>
@@ -151,7 +151,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) 
                 <div className="mt-12 text-center">
                     <button
                         onClick={() => onNavigate('client-apply')}
-                        className="btn-depth-primary px-8 py-4 rounded-2xl font-semibold text-sm inline-flex items-center justify-center"
+                        className="btn-depth-primary px-8 py-4 rounded-full font-semibold text-[15px] inline-flex items-center justify-center"
                     >
                         Find a care provider
                     </button>

@@ -84,9 +84,9 @@ describe("the room", () => {
   });
 
   it("escalateToTeam posts a system note (never texted back) and raises the team alert", async () => {
-    const { roomId } = await escalateToTeam({ userId: "u1", note: "Eviacares wasn't confident: \"is my care provider insured?\"", source: "evia_handoff", role: "client" });
+    const { roomId } = await escalateToTeam({ userId: "u1", note: "Rosaly wasn't confident: \"is my care provider insured?\"", source: "evia_handoff", role: "client" });
     const msg = hoisted.added.find((a) => a.coll === `chatRooms/${roomId}/messages`)!.data;
-    expect(msg).toMatchObject({ senderId: SUPPORT_AGENT_ID, senderName: "Eviacares", type: "system" });
+    expect(msg).toMatchObject({ senderId: SUPPORT_AGENT_ID, senderName: "Rosaly", type: "system" });
     const alert = hoisted.added.find((a) => a.coll === "admin_alerts")!.data;
     expect(alert).toMatchObject({ type: "support_message", severity: "medium", userId: "u1", roomId, source: "evia_handoff", resolved: false });
   });

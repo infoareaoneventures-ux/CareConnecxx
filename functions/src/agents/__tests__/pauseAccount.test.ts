@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 
 describe("pauseCaregiver / reactivateCaregiver — one write, the door decides who texts", () => {
-  it("an Eviacares door with the phone: stamps the session with the kind BEFORE the record flips, then writes the page's fields", async () => {
+  it("a Rosaly door with the phone: stamps the session with the kind BEFORE the record flips, then writes the page's fields", async () => {
     await pauseCaregiver("cg1", "2026-11-01", { phone: PHONE });
     expect(order()).toEqual([`agent_sessions/${PHONE}`, "caregivers/cg1"]);
     expect(hoisted.docs.get(`agent_sessions/${PHONE}`).accountNoticeTexted).toMatchObject({ kind: "account_paused" });
@@ -49,7 +49,7 @@ describe("pauseCaregiver / reactivateCaregiver — one write, the door decides w
     expect(hoisted.docs.get("caregivers/cg1").pausedAt).toBeTruthy();
   });
 
-  it("an Eviacares door without the phone (the MCP tools): resolves it from the record and stamps the same way", async () => {
+  it("a Rosaly door without the phone (the MCP tools): resolves it from the record and stamps the same way", async () => {
     await reactivateCaregiver("cg1");
     expect(order()).toEqual([`agent_sessions/${PHONE}`, "caregivers/cg1"]);
     expect(hoisted.docs.get(`agent_sessions/${PHONE}`).accountNoticeTexted).toMatchObject({ kind: "account_reactivated" });

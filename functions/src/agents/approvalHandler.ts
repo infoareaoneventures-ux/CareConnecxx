@@ -202,7 +202,7 @@ async function executeConfirmedAction(params: {
       toolName:         pending.toolName,
       targetCollection: "pending_actions",
       targetDocId:      pending.id,
-      message:          `Eviacares could not complete an approved action: ${pending.preview}`,
+      message:          `Rosaly could not complete an approved action: ${pending.preview}`,
       reason:           executionPreview,
       context: {
         preview:          pending.preview,

@@ -258,7 +258,7 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
     setSending(true);
     try {
       await dbService.sendNotification(selected.uid, {
-        type: 'admin_message', title: 'Message from Eviacares',
+        type: 'admin_message', title: 'Message from Rosaly',
         body: notifyMsg, message: notifyMsg, userId: selected.uid, isRead: false,
       });
       setNotifyMsg('');
@@ -287,7 +287,7 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
         error: null,
       });
     } catch (err) {
-      console.warn(`adminAdvanceQueue write failed — Eviacares not notified:`, err);
+      console.warn(`adminAdvanceQueue write failed — Rosaly not notified:`, err);
     }
   };
 

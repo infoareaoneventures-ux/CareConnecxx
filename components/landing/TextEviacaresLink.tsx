@@ -4,8 +4,8 @@ import { useDeviceClass } from '../../hooks/useDeviceClass';
 import { buildSmsHref, formatPhoneForDisplay, SMS_BODY } from '../auth/onboarding/smsLink';
 
 // "Start by text" on the public page (founder-approved 2026-12-03). The number
-// is Eviacares' own line from config/public (lib/eviaPhone.ts), never a
-// build-time copy. A phone opens Messages with "Hey Eviacares" ready to send;
+// is Rosaly' own line from config/public (lib/eviaPhone.ts), never a
+// build-time copy. A phone opens Messages with "Hey Rosaly" ready to send;
 // a computer shows the number to text. Nothing renders until the number loads.
 export const TextEviacaresLink: React.FC<{ verb?: string; className?: string }> = ({
     verb = 'Or text',
@@ -19,7 +19,7 @@ export const TextEviacaresLink: React.FC<{ verb?: string; className?: string }> 
     const base = `text-ink-600 hover:text-ink-900 text-[15px] font-medium transition-colors ${className}`;
 
     if (device === 'mobile') {
-        return <a href={href} className={base}>{verb} Eviacares →</a>;
+        return <a href={href} className={base}>{verb} Rosaly →</a>;
     }
     return (
         <p className={base}>

@@ -32,7 +32,7 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/keep 100% of every booking|we never take a cut/i, "families pay the fee; say 'keep 100% of your rate'"],
   [/GPS (shift |time )?(verification|tracking|monitoring)/i, "no shift location capture yet"],
   [/premium membership|pay-as-you-go/i, "one plan only"],
-  [/7-day support|24\/7 (customer |dedicated |emergency )?support\b/i, "no one is on call — 'Eviacares text support, 24/7'"],
+  [/7-day support|24\/7 (customer |dedicated |emergency )?support\b/i, "no one is on call — 'Rosaly text support, 24/7'"],
   [/protection fee|premium protection/i, "it is a service fee — no refunds or insurance implied"],
   [/fully refunded|full refund|50% refund/i, "nothing is charged for a visit that did not happen; no refunds"],
   [/1\.5% platform fee|\$0\.50 minimum service/i, "the old rate"],

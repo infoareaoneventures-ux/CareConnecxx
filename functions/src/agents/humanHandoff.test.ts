@@ -351,7 +351,7 @@ describe("handoffRoomNote", () => {
   it("addresses the person, matches the handoff text, and quotes their message", async () => {
     const { handoffRoomNote, HUMAN_HANDOFF_COPY } = await import("./humanHandoff");
     const note = handoffRoomNote("Monday at 9am");
-    expect(note).toBe('Eviacares looped in a teammate to double-check this — they\'ll reply here. Your message: "Monday at 9am"');
+    expect(note).toBe('Rosaly looped in a teammate to double-check this — they\'ll reply here. Your message: "Monday at 9am"');
     expect(note).not.toMatch(/told them|Their message|wasn't confident/);
     expect(HUMAN_HANDOFF_COPY).toContain("looping in a teammate");
   });

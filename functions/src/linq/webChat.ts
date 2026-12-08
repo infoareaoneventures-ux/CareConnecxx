@@ -17,7 +17,7 @@ import * as admin from "firebase-admin";
  *  to an HttpsError so the client sees a clean `internal` failure. */
 export class AgentUnavailableError extends Error {
   constructor(public readonly clientMessageId?: string) {
-    super("Eviacares agent turn failed");
+    super("Rosaly agent turn failed");
     this.name = "AgentUnavailableError";
   }
 }
@@ -90,7 +90,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "notSetUp",
-      reply:     "Please complete your account setup to chat with Eviacares.",
+      reply:     "Please complete your account setup to chat with Rosaly.",
     };
   }
 
@@ -100,7 +100,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "notSetUp",
-      reply:     "Your Eviacares account isn't set up yet. Finish onboarding first.",
+      reply:     "Your Rosaly account isn't set up yet. Finish onboarding first.",
     };
   }
   // Re-bound to a fresh re-read after the lock is held (see the TOCTOU note at
@@ -125,7 +125,7 @@ export async function handleWebChatTurn(args: {
       return {
         available: false,
         status: "notSetUp",
-        reply: "Please complete your account setup to chat with Eviacares.",
+        reply: "Please complete your account setup to chat with Rosaly.",
       };
     }
   }
@@ -141,7 +141,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "finishSetup",
-      reply:     "Finish setting up with Eviacares over text first — this chat unlocks right after.",
+      reply:     "Finish setting up with Rosaly over text first — this chat unlocks right after.",
     };
   }
 
@@ -209,7 +209,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: true,
       status:    "caraBusy",
-      reply:     "Eviacares is still replying to your last message — try again in a moment.",
+      reply:     "Rosaly is still replying to your last message — try again in a moment.",
       ...withId,
     };
   }

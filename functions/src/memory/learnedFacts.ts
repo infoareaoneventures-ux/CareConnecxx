@@ -1085,7 +1085,7 @@ export async function classifyReRememberReply(text: string): Promise<"confirm" |
   if (!text?.trim()) return "other";
   try {
     const raw = await quickComplete(
-      "Eviacares just asked the user ONE yes/no question: whether Eviacares should start remembering a detail again that " +
+      "Rosaly just asked the user ONE yes/no question: whether Rosaly should start remembering a detail again that " +
         "the user previously asked it to forget. Classify the user's reply. Respond with exactly one word: " +
         "confirm (a clear yes), decline (a clear no), or other (new topic, unclear, or conditional).",
       text,

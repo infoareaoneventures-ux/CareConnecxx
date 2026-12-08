@@ -101,7 +101,7 @@ export const IdentityGateModal: React.FC<IdentityGateModalProps> = ({
             {whyOpen && (
               <div className="mt-3 text-xs text-slate-600 leading-relaxed space-y-2">
                 <p>
-                  Eviacares requires every client to verify their identity before contacting care providers. This keeps the people receiving care, and the care providers who serve them, safe.
+                  Rosaly requires every client to verify their identity before contacting care providers. This keeps the people receiving care, and the care providers who serve them, safe.
                 </p>
                 <ul className="list-disc pl-4 space-y-1 text-slate-500">
                   <li>Protects care providers from fake or fraudulent requests</li>

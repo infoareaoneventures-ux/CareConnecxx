@@ -23,12 +23,12 @@ const db = admin.firestore();
 
 const CARD_META: Record<string, { title: string; description: string }> = {
   verify: {
-    title:       "Quick identity check — Eviacares",
-    description: "A 30-second identity check keeps every family and care provider on Eviacares real and safe. Tap to continue securely.",
+    title:       "Quick identity check — Rosaly",
+    description: "A 30-second identity check keeps every family and care provider on Rosaly real and safe. Tap to continue securely.",
   },
   pay: {
-    title:       "Start your Eviacares membership",
-    description: "Activate your membership so Eviacares can start coordinating care — scheduling, updates, and your care team in one place.",
+    title:       "Start your Rosaly membership",
+    description: "Activate your membership so Rosaly can start coordinating care — scheduling, updates, and your care team in one place.",
   },
 };
 
@@ -71,7 +71,7 @@ export function buildRedirectHtml(
   </style>
 </head>
 <body>
-  <img class="logo" src="${escapeHtml(meta.image)}" alt="Eviacares" />
+  <img class="logo" src="${escapeHtml(meta.image)}" alt="Rosaly" />
   <p>${d}</p>
   <p><a href="${u}">Continue&nbsp;→</a></p>
   <script>window.location.replace(${JSON.stringify(targetUrl)});</script>

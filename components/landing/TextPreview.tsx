@@ -3,7 +3,7 @@ import { BloomMark } from '../ui/BloomMark';
 
 // The hero's phone (founder-approved 2026-12-03). The launch film was pulled
 // on 2026-10-12 for playing an invented conversation, so the rule here is:
-// every Eviacares line is copied word for word from her fixed text
+// every Rosaly line is copied word for word from her fixed text
 // (functions/src/agents/onboardingConversation.ts role question,
 // familyIntakeScript.ts familyQuestion) and tests/publicCopyWording.test.ts
 // checks they still appear there. The family's replies are examples and
@@ -11,7 +11,7 @@ import { BloomMark } from '../ui/BloomMark';
 export type PreviewMessage = { from: 'eviacares' | 'family'; text: string };
 
 export const PREVIEW_MESSAGES: readonly PreviewMessage[] = [
-    { from: 'family', text: 'Hey Eviacares' },
+    { from: 'family', text: 'Hey Rosaly' },
     { from: 'eviacares', text: 'Are you looking for care for a loved one, or are you a care provider looking for work?' },
     { from: 'family', text: 'Care for my mom' },
     { from: 'eviacares', text: 'How often do you need care — occasional, part-time, or full-time?' },
@@ -23,7 +23,7 @@ export const TextPreview: React.FC = () => (
     <figure className="w-full max-w-[340px] mx-auto">
         <div
             className="rounded-[2.75rem] bg-ink-900 p-2.5 shadow-[0_30px_60px_-20px_rgba(26,31,43,0.35)]"
-            aria-label="Example text conversation with Eviacares"
+            aria-label="Example text conversation with Rosaly"
             role="img"
         >
             <div className="rounded-[2.25rem] bg-paper-50 overflow-hidden">
@@ -32,7 +32,7 @@ export const TextPreview: React.FC = () => (
                     <span className="w-9 h-9 rounded-full bg-paper-100 border hairline flex items-center justify-center text-ink-900">
                         <BloomMark className="w-5 h-5" />
                     </span>
-                    <span className="text-[12px] font-semibold text-ink-900">Eviacares</span>
+                    <span className="text-[12px] font-semibold text-ink-900">Rosaly</span>
                     <span className="text-[10px] text-ink-400">Text message</span>
                 </div>
 
@@ -56,7 +56,7 @@ export const TextPreview: React.FC = () => (
             </div>
         </div>
         <figcaption className="mt-4 text-center text-[12px] text-ink-400">
-            A few of the questions Eviacares texts. Replies are examples.
+            A few of the questions Rosaly texts. Replies are examples.
         </figcaption>
     </figure>
 );

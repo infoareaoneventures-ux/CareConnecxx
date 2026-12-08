@@ -11,7 +11,7 @@
 // free, and a false block only costs the person a rephrase. Kept byte-identical on both sides by a parity
 // test (functions/src/utils/__tests__/contactDetails.test.ts) — change both files together.
 
-export const CONTACT_DETAILS_MESSAGE = "Phone numbers, emails and links can't go in here. Eviacares keeps everyone connected, so there's no need for them.";
+export const CONTACT_DETAILS_MESSAGE = "Phone numbers, emails and links can't go in here. Rosaly keeps everyone connected, so there's no need for them.";
 
 // A US phone number: 10 digits with any mix of spaces, dots, dashes, brackets and an optional +1.
 const PHONE_10 = /(?:\+?1[\s.\-]*)?(?:\(\s*\d{3}\s*\)|\b\d{3})[\s.\-]*\d{3}[\s.\-]*\d{4}\b/;

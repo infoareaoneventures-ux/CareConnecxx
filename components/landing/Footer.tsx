@@ -17,7 +17,7 @@ export const Footer: React.FC = () => {
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center space-x-2 mb-4">
                     <BloomMark className="text-ink-900 w-5 h-5" />
-                    <span className="font-display text-xl font-semibold text-ink-900">Eviacares</span>
+                    <span className="font-display text-xl font-semibold text-ink-900">Rosaly</span>
                 </div>
                 <p className="text-ink-600 max-w-xs text-sm leading-relaxed">
                     Care for your loved one, coordinated over text or on the site.
@@ -32,7 +32,7 @@ export const Footer: React.FC = () => {
                 )}
 
                 <div className="border-t hairline mt-12 pt-8 text-ink-400 text-sm flex flex-col md:flex-row justify-between items-center gap-4">
-                    <span>&copy; 2026 Eviacares · San Jose, California</span>
+                    <span>&copy; 2026 Rosaly · San Jose, California</span>
                     <nav aria-label="Footer" className="flex flex-wrap justify-center gap-6">
                         <Link to="/start?role=client" className={linkClass}>Find care</Link>
                         <Link to="/start?role=care-provider" className={linkClass}>Apply as a care provider</Link>

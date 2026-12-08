@@ -17,7 +17,7 @@ import { TextEviacaresLink } from './TextEviacaresLink';
 const QUESTIONS: { q: string; a: React.ReactNode }[] = [
     {
         q: 'What does the membership cover?',
-        a: <>Telling Eviacares what you need costs nothing. The membership, {fmtMoney(CLIENT_MONTHLY_PRICE)} a month, is what lets you post your request, message and interview care providers, and book them. It renews each month until you cancel, and you can cancel anytime from your Membership page.</>,
+        a: <>Telling Rosaly what you need costs nothing. The membership, {fmtMoney(CLIENT_MONTHLY_PRICE)} a month, is what lets you post your request, message and interview care providers, and book them. It renews each month until you cancel, and you can cancel anytime from your Membership page.</>,
     },
     {
         q: 'How much do care providers charge?',
@@ -36,8 +36,8 @@ const QUESTIONS: { q: string; a: React.ReactNode }[] = [
         a: 'Non-medical help at home, for seniors and for children: company, personal care, meals, rides, homework help and the other services above. Care providers can give medication reminders, but never administer or manage medication.',
     },
     {
-        q: 'Where is Eviacares available?',
-        a: 'Santa Clara County, California: San Jose, Santa Clara, Sunnyvale, Mountain View, Palo Alto, Cupertino, Los Gatos, Campbell, Milpitas and the rest of the county. If you are outside the county, Eviacares adds you to the waitlist and lets you know when it reaches your area.',
+        q: 'Where is Rosaly available?',
+        a: 'Santa Clara County, California: San Jose, Santa Clara, Sunnyvale, Mountain View, Palo Alto, Cupertino, Los Gatos, Campbell, Milpitas and the rest of the county. If you are outside the county, Rosaly adds you to the waitlist and lets you know when it reaches your area.',
     },
 ];
 

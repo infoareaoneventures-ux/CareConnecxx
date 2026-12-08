@@ -88,7 +88,7 @@ function parseJsonLoose(raw: string, where: string): any | null {
 
 async function isQuestionOrOther(text: string, currentQuestion: string): Promise<boolean> {
   const result = await parseWithClaude(
-    `The question Eviacares just asked the family was: "${currentQuestion}"\n\n` +
+    `The question Rosaly just asked the family was: "${currentQuestion}"\n\n` +
     "Reply NO if the family's message is ANY attempt — even a single word, a bare number, a name, or a short/partial/vague one — " +
     "to address that specific question. A vague or incomplete attempt still counts as a direct answer. " +
     "Reply YES only if the message is a genuine question, or a comment that does not attempt to address what was asked at all. " +
@@ -101,8 +101,8 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 const RP_MIDFLOW_FALLBACK = "Good question — I don't want to guess on that one.";
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a care coordinator helping a family send a replacement request for a visit their care provider " +
-      "cancelled. You see ONLY this one message, not the rest of the conversation — including anything Eviacares herself " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family send a replacement request for a visit their care provider " +
+      "cancelled. You see ONLY this one message, not the rest of the conversation — including anything Rosaly herself " +
       "said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. If the message is " +
       "clearly about something OTHER than finishing this replacement — a different visit, billing, a job post — do " +
       "not try to answer it or guess; say plainly that it'll have to wait, e.g. \"That sounds like something else — " +
@@ -407,7 +407,7 @@ async function handleRpConfirm(phone: string, chatId: string, text: string, sess
   if (await isBackOutRequest(text, recap)) return handleReplacementBackOut(phone, chatId, session);
 
   const raw = await parseWithClaude(
-    `Eviacares asked: "${recap}"\nCandidates, numbered:\n${candidateList(data)}\n\n` +
+    `Rosaly asked: "${recap}"\nCandidates, numbered:\n${candidateList(data)}\n\n` +
     'Classify the family\'s reply. Return ONLY a JSON object: {"action": "confirm" | "cancel" | "change_caregiver" | "change_time" | "skip_visit" | "other", ' +
     '"pickIndex": 1-based number or null, "pickName": string or null, "newDate": "YYYY-MM-DD" or null, "newStart": "HH:MM" or null, "newEnd": "HH:MM" or null}. ' +
     '"confirm" = clearly wants it sent; "cancel" = doesn\'t want to send anything; "change_caregiver" = wants a different candidate ' +
@@ -472,7 +472,7 @@ async function handleRpSkipConfirm(phone: string, chatId: string, text: string, 
     return;
   }
   const raw = await parseWithClaude(
-    `Eviacares asked: "${question}"\n\nDoes the family want the visit skipped (cancelled, no replacement)? Reply YES if they clearly do, NO if they clearly don't, or UNCLEAR.`,
+    `Rosaly asked: "${question}"\n\nDoes the family want the visit skipped (cancelled, no replacement)? Reply YES if they clearly do, NO if they clearly don't, or UNCLEAR.`,
     text,
   );
   const verdict = raw.toUpperCase();

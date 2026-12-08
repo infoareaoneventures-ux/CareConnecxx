@@ -7,7 +7,7 @@ const resendApiKey = process.env.RESEND_API_KEY || functions.config().resend?.ap
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "support@eviacares.com";
-const FROM_NAME = process.env.RESEND_FROM_NAME || "Eviacares";
+const FROM_NAME = process.env.RESEND_FROM_NAME || "Rosaly";
 const APP_URL = getAppUrl();
 
 // In-memory rate limiter (resets on cold start)
@@ -41,7 +41,7 @@ function emailWrapper(bodyContent: string, footerContent = ""): string {
           <tr>
             <td style="padding-bottom:24px;text-align:center;">
               <span style="display:inline-block;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:12px;padding:10px 14px;">
-                <span style="color:white;font-size:20px;font-weight:800;letter-spacing:-0.5px;">Eviacares</span>
+                <span style="color:white;font-size:20px;font-weight:800;letter-spacing:-0.5px;">Rosaly</span>
               </span>
             </td>
           </tr>
@@ -68,7 +68,7 @@ function emailWrapper(bodyContent: string, footerContent = ""): string {
                 &nbsp;·&nbsp;
                 <a href="${APP_URL}" style="color:#64748b;text-decoration:none;">eviacares.com</a>
               </p>
-              <p style="margin:4px 0 0;">&copy; ${new Date().getFullYear()} Eviacares. All rights reserved.</p>
+              <p style="margin:4px 0 0;">&copy; ${new Date().getFullYear()} Rosaly. All rights reserved.</p>
             </td>
           </tr>
         </table>
@@ -134,7 +134,7 @@ function clientWelcomeHtml(name: string): string {
                 border-radius:4px;margin-bottom:36px;"></div>
 
     <h1 style="margin:0 0 8px;font-size:28px;font-weight:800;color:#0f172a;
-               line-height:1.2;">Welcome to Eviacares, ${name}!</h1>
+               line-height:1.2;">Welcome to Rosaly, ${name}!</h1>
     <p style="margin:0 0 24px;font-size:16px;color:#64748b;line-height:1.6;">
       You're one step closer to finding care for your loved ones.
     </p>
@@ -152,11 +152,11 @@ function clientWelcomeHtml(name: string): string {
     ${ctaButton("Browse Care Providers", `${APP_URL}/client`)}
 
     <p style="margin:24px 0 0;font-size:13px;color:#94a3b8;text-align:center;line-height:1.6;">
-      Questions? Text Eviacares anytime, or use <strong>Message our team</strong> on the site.
+      Questions? Text Rosaly anytime, or use <strong>Message our team</strong> on the site.
     </p>
   `;
 
-  return emailWrapper(body, `<p style="margin:0;">You're receiving this because you created an Eviacares family account.</p>`);
+  return emailWrapper(body, `<p style="margin:0;">You're receiving this because you created a Rosaly family account.</p>`);
 }
 
 function caregiverWelcomeHtml(name: string): string {
@@ -185,11 +185,11 @@ function caregiverWelcomeHtml(name: string): string {
     ${ctaButton("Complete Your Profile", `${APP_URL}/care-provider/dashboard`, "#7c3aed")}
 
     <p style="margin:24px 0 0;font-size:13px;color:#94a3b8;text-align:center;line-height:1.6;">
-      Questions? Text Eviacares anytime, or use <strong>Message our team</strong> on the site.
+      Questions? Text Rosaly anytime, or use <strong>Message our team</strong> on the site.
     </p>
   `;
 
-  return emailWrapper(body, `<p style="margin:0;">You're receiving this because you created a care provider account on Eviacares.</p>`);
+  return emailWrapper(body, `<p style="margin:0;">You're receiving this because you created a care provider account on Rosaly.</p>`);
 }
 
 function passwordResetHtml(name: string, resetUrl: string): string {
@@ -207,7 +207,7 @@ function passwordResetHtml(name: string, resetUrl: string): string {
     <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#0f172a;
                text-align:center;">Reset your password</h1>
     <p style="margin:0 0 24px;font-size:16px;color:#64748b;line-height:1.6;text-align:center;">
-      Hi ${name} — we received a request to reset your Eviacares password.
+      Hi ${name} — we received a request to reset your Rosaly password.
     </p>
 
     ${ctaButton("Reset Password", resetUrl, "#0d9488")}
@@ -234,7 +234,7 @@ function passwordResetHtml(name: string, resetUrl: string): string {
     </table>
   `;
 
-  return emailWrapper(body, `<p style="margin:0;">You're receiving this because a password reset was requested for your Eviacares account.</p>`);
+  return emailWrapper(body, `<p style="margin:0;">You're receiving this because a password reset was requested for your Rosaly account.</p>`);
 }
 
 // Account recovery / phone-and-email-change emails (functions/src/accountRecovery.ts).
@@ -253,7 +253,7 @@ export function phoneChangeRequestHtml(name: string, verifyUrl: string): string 
     <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#0f172a;
                text-align:center;">Confirm your phone number change</h1>
     <p style="margin:0 0 24px;font-size:16px;color:#64748b;line-height:1.6;text-align:center;">
-      Hi ${name} — we received a request to change the phone number on your Eviacares account.
+      Hi ${name} — we received a request to change the phone number on your Rosaly account.
     </p>
 
     ${ctaButton("Continue", verifyUrl, "#0d9488")}
@@ -277,7 +277,7 @@ export function phoneChangeRequestHtml(name: string, verifyUrl: string): string 
       </tr>
     </table>
   `;
-  return emailWrapper(body, `<p style="margin:0;">You're receiving this because a phone number change was requested for your Eviacares account.</p>`);
+  return emailWrapper(body, `<p style="margin:0;">You're receiving this because a phone number change was requested for your Rosaly account.</p>`);
 }
 
 export function phoneChangeConfirmedHtml(newPhoneLast4: string): string {
@@ -289,7 +289,7 @@ export function phoneChangeConfirmedHtml(newPhoneLast4: string): string {
     <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#0f172a;
                text-align:center;">Your phone number was changed</h1>
     <p style="margin:0;font-size:16px;color:#64748b;line-height:1.6;text-align:center;">
-      Your Eviacares account's phone number was just changed to one ending in <strong>${newPhoneLast4}</strong>.
+      Your Rosaly account's phone number was just changed to one ending in <strong>${newPhoneLast4}</strong>.
       If this wasn't you, contact support right away.
     </p>
   `;
@@ -309,7 +309,7 @@ export function emailChangeConfirmHtml(verifyUrl: string): string {
     <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#0f172a;
                text-align:center;">Confirm this email address</h1>
     <p style="margin:0 0 24px;font-size:16px;color:#64748b;line-height:1.6;text-align:center;">
-      Someone requested to use this address as the recovery email for an Eviacares account.
+      Someone requested to use this address as the recovery email for a Rosaly account.
       Confirm it's you to finish the change.
     </p>
 
@@ -333,7 +333,7 @@ export function emailChangeConfirmHtml(verifyUrl: string): string {
       </tr>
     </table>
   `;
-  return emailWrapper(body, `<p style="margin:0;">You're receiving this because this address was entered as a new recovery email on Eviacares.</p>`);
+  return emailWrapper(body, `<p style="margin:0;">You're receiving this because this address was entered as a new recovery email on Rosaly.</p>`);
 }
 
 // ─── Reusable server-side send helper ────────────────────────────────────────
@@ -509,9 +509,9 @@ export const sendPasswordResetEmail = functions.https.onCall(async (data) => {
     const { error } = await resend.emails.send({
       from: `${FROM_NAME} <${FROM_EMAIL}>`,
       to: [email],
-      subject: "Reset your Eviacares password",
+      subject: "Reset your Rosaly password",
       html: passwordResetHtml(name, resetLink),
-      text: `Hi ${name},\n\nWe received a request to reset your Eviacares password.\n\nReset your password: ${resetLink}\n\nThis link expires in 1 hour. If you didn't request this, you can ignore this email.\n\n— The Eviacares Team`,
+      text: `Hi ${name},\n\nWe received a request to reset your Rosaly password.\n\nReset your password: ${resetLink}\n\nThis link expires in 1 hour. If you didn't request this, you can ignore this email.\n\n— The Rosaly Team`,
     });
 
     if (error) console.error("Password reset email error:", error);
@@ -554,15 +554,15 @@ export async function sendWelcomeEmailFor(userId: string): Promise<{ success: bo
     const firstName = fullName.split(" ")[0] || "there";
 
     const subject = userType === "caregiver"
-      ? `Welcome to Eviacares, ${firstName}!`
-      : `Welcome to Eviacares!`;
+      ? `Welcome to Rosaly, ${firstName}!`
+      : `Welcome to Rosaly!`;
 
     const html = userType === "caregiver"
       ? caregiverWelcomeHtml(firstName)
       : clientWelcomeHtml(firstName);
 
-    const textClient = `Welcome to Eviacares, ${firstName}!\n\nYou're one step closer to finding care for your loved ones.\n\nNext steps:\n1. Complete your profile\n2. Browse care providers\n3. Interview or book\n\nGet started: ${APP_URL}/client\n\nQuestions? Text Eviacares anytime, or use Message our team on the site.\n\n— The Eviacares Team`;
-    const textCaregiver = `Welcome aboard, ${firstName}!\n\nFamilies in your area are looking for someone like you.\n\nNext steps:\n1. Finish your profile\n2. Start your membership ($69.99 a year — it covers your background check)\n3. Authorize your background check (Checkr emails you a link to finish it)\n4. Connect your payout account\n\nGet started: ${APP_URL}/care-provider/dashboard\n\nQuestions? Text Eviacares anytime, or use Message our team on the site.\n\n— The Eviacares Team`;
+    const textClient = `Welcome to Rosaly, ${firstName}!\n\nYou're one step closer to finding care for your loved ones.\n\nNext steps:\n1. Complete your profile\n2. Browse care providers\n3. Interview or book\n\nGet started: ${APP_URL}/client\n\nQuestions? Text Rosaly anytime, or use Message our team on the site.\n\n— The Rosaly Team`;
+    const textCaregiver = `Welcome aboard, ${firstName}!\n\nFamilies in your area are looking for someone like you.\n\nNext steps:\n1. Finish your profile\n2. Start your membership ($69.99 a year — it covers your background check)\n3. Authorize your background check (Checkr emails you a link to finish it)\n4. Connect your payout account\n\nGet started: ${APP_URL}/care-provider/dashboard\n\nQuestions? Text Rosaly anytime, or use Message our team on the site.\n\n— The Rosaly Team`;
 
     try {
       const { error } = await resend.emails.send({
@@ -611,7 +611,7 @@ export function emailChangeApprovalHtml(newEmailMasked: string, approveUrl: stri
     <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#0f172a;
                text-align:center;">Approve this email change?</h1>
     <p style="margin:0 0 24px;font-size:16px;color:#64748b;line-height:1.6;text-align:center;">
-      Someone signed in to your Eviacares account asked to change its recovery email to
+      Someone signed in to your Rosaly account asked to change its recovery email to
       <strong style="color:#0f172a;">${newEmailMasked}</strong>. Because this address is the one on file,
       it has to approve the change first. If that was you, tap below — the new address will then get its own
       confirmation link, and nothing changes until it's opened.
@@ -631,14 +631,14 @@ export function emailChangeApprovalHtml(newEmailMasked: string, approveUrl: stri
                    padding:16px 20px;">
           <p style="margin:0;font-size:13px;color:#92400e;line-height:1.6;">
             <strong>Didn't ask for this?</strong> Ignore this email and nothing will change. This link expires in
-            <strong>30 minutes</strong>. If you think someone else has access to your account, text Eviacares and
+            <strong>30 minutes</strong>. If you think someone else has access to your account, text Rosaly and
             we'll help you lock it down.
           </p>
         </td>
       </tr>
     </table>
   `;
-  return emailWrapper(body, `<p style="margin:0;">You're receiving this because this address is the recovery email on an Eviacares account.</p>`);
+  return emailWrapper(body, `<p style="margin:0;">You're receiving this because this address is the recovery email on a Rosaly account.</p>`);
 }
 
 // Sent to the OLD address once a change has fully gone through.
@@ -650,7 +650,7 @@ export function emailChangedNoticeHtml(newEmailMasked: string): string {
     <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#0f172a;
                text-align:center;">Your recovery email was changed</h1>
     <p style="margin:0 0 24px;font-size:16px;color:#64748b;line-height:1.6;text-align:center;">
-      The recovery email on your Eviacares account is now <strong style="color:#0f172a;">${newEmailMasked}</strong>.
+      The recovery email on your Rosaly account is now <strong style="color:#0f172a;">${newEmailMasked}</strong>.
       This address no longer receives account security links.
     </p>
 
@@ -659,11 +659,11 @@ export function emailChangedNoticeHtml(newEmailMasked: string): string {
         <td style="background:#fffbeb;border-left:4px solid #f59e0b;border-radius:0 8px 8px 0;
                    padding:16px 20px;">
           <p style="margin:0;font-size:13px;color:#92400e;line-height:1.6;">
-            <strong>Wasn't you?</strong> Text Eviacares right away from the phone on your account and we'll help you secure it.
+            <strong>Wasn't you?</strong> Text Rosaly right away from the phone on your account and we'll help you secure it.
           </p>
         </td>
       </tr>
     </table>
   `;
-  return emailWrapper(body, `<p style="margin:0;">You're receiving this because this address was the recovery email on an Eviacares account.</p>`);
+  return emailWrapper(body, `<p style="margin:0;">You're receiving this because this address was the recovery email on a Rosaly account.</p>`);
 }

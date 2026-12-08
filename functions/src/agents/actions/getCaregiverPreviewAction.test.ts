@@ -124,7 +124,7 @@ describe("getCaregiverPreviewAction", () => {
     expect(result.message).not.toContain("No charge until then");
   });
 
-  it("is visible to Eviacares and web but remains read-only", () => {
+  it("is visible to Rosaly and web but remains read-only", () => {
     expect(getCaregiverPreviewCaraAction.readOnly).toBe(true);
     expect(getCaregiverPreviewCaraAction.modelVisible).toBe(true);
     expect(getCaregiverPreviewCaraAction.webVisible).toBe(true);

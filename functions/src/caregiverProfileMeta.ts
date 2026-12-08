@@ -124,8 +124,8 @@ export function buildProfileMeta(
     .find((p): p is string => typeof p === "string" && /^https?:\/\//i.test(p));
 
   return {
-    title:       `${name} — Care Provider on Eviacares`,
-    description: `${parts.join(" · ")}. View their profile and book on Eviacares.`,
+    title:       `${name} — Care Provider on Rosaly`,
+    description: `${parts.join(" · ")}. View their profile and book on Rosaly.`,
     image:       photo ?? `${appUrl}/icon-512.png`,
     url:         `${appUrl}/p/${id}`,
   };

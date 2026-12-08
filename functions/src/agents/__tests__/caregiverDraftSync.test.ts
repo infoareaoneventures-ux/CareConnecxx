@@ -12,7 +12,7 @@ describe("mapCaregiversDocToOnboardingData", () => {
     expect(mapCaregiversDocToOnboardingData({})).toEqual({});
   });
 
-  it("carries straight-through fields the wizard and Eviacares already share", () => {
+  it("carries straight-through fields the wizard and Rosaly already share", () => {
     const out = mapCaregiversDocToOnboardingData({
       name: "Basra Yousuf", city: "San Jose", zipCode: "95134", street: "1 Main St", state: "CA",
       email: "basra@example.com", bio: "I love caring for seniors.", gender: "female",
@@ -41,12 +41,12 @@ describe("mapCaregiversDocToOnboardingData", () => {
     expect(out.transportDocs).toBeUndefined();
   });
 
-  it("maps the wizard's photo field onto Eviacares' profilePhoto, preferring an already-Eviacares-shaped value", () => {
+  it("maps the wizard's photo field onto Rosaly's profilePhoto, preferring an already-Rosaly-shaped value", () => {
     expect(mapCaregiversDocToOnboardingData({ photo: "https://x/photo.jpg" }).profilePhoto).toBe("https://x/photo.jpg");
     expect(mapCaregiversDocToOnboardingData({ profilePhoto: "https://x/p2.jpg" }).profilePhoto).toBe("https://x/p2.jpg");
   });
 
-  it("maps skills/services (canonical) onto Eviacares' specialties field", () => {
+  it("maps skills/services (canonical) onto Rosaly's specialties field", () => {
     expect(mapCaregiversDocToOnboardingData({ skills: ["Personal Care", "Transportation"] }).specialties)
       .toEqual(["Personal Care", "Transportation"]);
     expect(mapCaregiversDocToOnboardingData({ services: ["Companionship"] }).specialties).toEqual(["Companionship"]);
@@ -55,7 +55,7 @@ describe("mapCaregiversDocToOnboardingData", () => {
       .toEqual(["Companionship"]);
   });
 
-  it("maps jobTypes (the wizard's multi-select, hyphenated) onto jobType (Eviacares, underscored — one id or the list)", () => {
+  it("maps jobTypes (the wizard's multi-select, hyphenated) onto jobType (Rosaly, underscored — one id or the list)", () => {
     expect(mapCaregiversDocToOnboardingData({ jobTypes: ["part-time"] }).jobType).toBe("part_time");
     expect(mapCaregiversDocToOnboardingData({ jobTypes: ["full-time"] }).jobType).toBe("full_time");
     expect(mapCaregiversDocToOnboardingData({ jobTypes: ["occasional"] }).jobType).toBe("occasional");
@@ -84,7 +84,7 @@ describe("mapCaregiversDocToOnboardingData", () => {
     expect(mapCaregiversDocToOnboardingData({ weeklyAvailability: { monday: [] } })).not.toHaveProperty("availability");
   });
 
-  it("round-trips back into Eviacares' own field names cleanly for a realistic wizard-collected doc", () => {
+  it("round-trips back into Rosaly's own field names cleanly for a realistic wizard-collected doc", () => {
     const out = mapCaregiversDocToOnboardingData({
       name: "Hamse Testing", city: "San Jose", zipCode: "95134",
       photo: "https://x/p.jpg", skills: ["Transportation"], services: ["Transportation"],

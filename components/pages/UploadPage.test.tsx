@@ -22,6 +22,6 @@ describe('the photo upload page without its personal link', () => {
     window.history.pushState({}, '', '/upload/photo');
     render(<MemoryRouter initialEntries={['/upload/photo']}><Routes><Route path="/upload/:type" element={<UploadPage />} /></Routes></MemoryRouter>);
     expect(screen.getByText('This link has expired')).toBeTruthy();
-    expect(screen.getByText('Text Eviacares for a new link')).toBeTruthy();
+    expect(screen.getByText('Text Rosaly for a new link')).toBeTruthy();
   });
 });

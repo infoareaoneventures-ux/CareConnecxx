@@ -17,4 +17,4 @@ export function jobRateText(job: { rate?: number | null; rateFlexible?: boolean 
 }
 
 /** Every job is paid by card through Evia (cash/Venmo/Zelle were removed platform-wide, 2026-08-23): one plain label. */
-export const JOB_PAYMENT_TEXT = 'Paid by card through Eviacares';
+export const JOB_PAYMENT_TEXT = 'Paid by card through Rosaly';

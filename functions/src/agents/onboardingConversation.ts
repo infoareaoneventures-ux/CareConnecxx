@@ -204,7 +204,7 @@ async function sendOnboardingLinkFailureMessage(
   await sendMessage(chatId, await generateCaraMessage({
     audience,
     language: session.preferredLanguage === "es" ? "es" : "en",
-    context: `A ${isClient ? "family" : "care provider"} needs a ${linkLabel} link, but Eviacares could not generate the real external link. Be honest, warm, and brief. Say you are on it and will text the link once it is ready. Do not include any URL.`,
+    context: `A ${isClient ? "family" : "care provider"} needs a ${linkLabel} link, but Rosaly could not generate the real external link. Be honest, warm, and brief. Say you are on it and will text the link once it is ready. Do not include any URL.`,
     fallback: `I hit a snag pulling up your ${linkLabel} link — I'm on it and I'll text you the moment it's ready.`,
     maxTokens: 70,
   }));
@@ -719,7 +719,7 @@ export function isFieldFilled(value: unknown): boolean {
  */
 export async function absorbClientFields(text: string, existing: Record<string, unknown>): Promise<Record<string, unknown>> {
   const raw = await parseWithClaude(
-    "You are extracting onboarding details from one message a family sent to Eviacares. " +
+    "You are extracting onboarding details from one message a family sent to Rosaly. " +
       "Return JSON only with the fields you can confidently extract. Omit fields not present. " +
       "Schema: " +
       `{"firstName":"family member first name (the person texting, not the senior)",` +
@@ -797,7 +797,7 @@ export async function absorbClientProfileUpdate(
   const out: Record<string, unknown> = { ...fresh };
 
   const raw = await parseWithClaude(
-    "A family member already signing up with Eviacares texted a message. Extract ONLY care details they are " +
+    "A family member already signing up with Rosaly texted a message. Extract ONLY care details they are " +
       "adding about their loved one in THIS message. Return JSON only; omit anything not present. Schema: " +
       `{"careNeeds":["short need phrase like 'bathing' or 'meal prep' — day-to-day help, never a diagnosis"]}. ` +
       "Be conservative — only include what is unambiguously stated. Reply with raw JSON, no markdown.",
@@ -881,7 +881,7 @@ async function isGreetingOnly(text: string, askedQuestion?: string): Promise<boo
     '(e.g. "hey cara", "hi", "hello", "good morning", "you there?", "yo", "hey"). ' +
     "OTHER = it contains any answer, a name, a question, a number, or any substantive info." +
     (askedQuestion
-      ? ` Eviacares' last question to them was: "${askedQuestion}". If the message could be an ANSWER to that question (a single word like "morning", "evening", "yes", a day, a time), it is OTHER, not a greeting.`
+      ? ` Rosaly's last question to them was: "${askedQuestion}". If the message could be an ANSWER to that question (a single word like "morning", "evening", "yes", a day, a time), it is OTHER, not a greeting.`
       : ""),
     text
   ).catch(() => "OTHER");
@@ -1004,7 +1004,7 @@ export async function handleOnboardingStep(
       session.onboardingData = {};
     } else {
       await sendMessage(chatId,
-        "You're on our waitlist for when Eviacares expands to your area — I'll reach out the moment we do. " +
+        "You're on our waitlist for when Rosaly expands to your area — I'll reach out the moment we do. " +
         "If you're actually in Santa Clara County and I got that wrong, say start over and we'll try again. 💙"
       );
       return;
@@ -1276,7 +1276,7 @@ export async function handleOnboardingStep(
       const msgIdentity = await generateCaraMessage({
         audience: "family",
         context: `The family member just texted: "${text}". ` +
-          "Reassure them it's still being verified and that Eviacares will send their care provider options as soon as it clears.",
+          "Reassure them it's still being verified and that Rosaly will send their care provider options as soon as it clears.",
         fallback: "Still verifying — I'll send your care provider options as soon as it clears.",
         maxTokens: 80,
       });
@@ -1312,7 +1312,7 @@ export async function handleOnboardingStep(
           "you'll still need to finish your membership setup via the link I sent before we can move forward with anyone");
         return;
       }
-      const payReplyKind = await classifyAwaitingReply(text, "finish their payment setup via the link Eviacares sent");
+      const payReplyKind = await classifyAwaitingReply(text, "finish their payment setup via the link Rosaly sent");
       if (payReplyKind === "ack") {
         await sendAwaitingAck(chatId, session,
           "The family member just acknowledged your payment-setup ask (a thanks or 'will do') — you're here when it's done.",
@@ -1376,7 +1376,7 @@ export async function handleOnboardingStep(
       // A plain "thanks / sounds good" is NOT a status inquiry — re-explaining
       // the Checkr flow at someone who just acknowledged it reads as not
       // listening (founder report, 2026-07-09).
-      const bgReplyKind = await classifyAwaitingReply(text, "finish the background-check form Checkr emailed them (Eviacares texts them the moment results are in)");
+      const bgReplyKind = await classifyAwaitingReply(text, "finish the background-check form Checkr emailed them (Rosaly texts them the moment results are in)");
       if (bgReplyKind === "ack") {
         await sendAwaitingAck(chatId, session,
           "The care provider just acknowledged your last message (a thanks or 'sounds good') while their background check is with Checkr — you'll text them the moment results are in.",
@@ -1408,7 +1408,7 @@ export async function handleOnboardingStep(
     }
     case "caregiver_send_stripe_connect": return handleCaregiverSendStripeConnect(phone, chatId, session);
     case "caregiver_awaiting_stripe": {
-      const stripeReplyKind = await classifyAwaitingReply(text, "set up their payout account via the link Eviacares sent");
+      const stripeReplyKind = await classifyAwaitingReply(text, "set up their payout account via the link Rosaly sent");
       if (stripeReplyKind === "ack") {
         await sendAwaitingAck(chatId, session,
           "The care provider just acknowledged your payout-setup ask (a thanks or 'will do') — you're here when it's done.",
@@ -1679,7 +1679,7 @@ async function handleAskRole(phone: string, chatId: string, text: string, sessio
       const msgKnownCg = await generateCaraMessage({
         audience: "caregiver",
         context: `${knownName} just said they're a care provider looking for work, and you already know their name is ${knownName}. ` +
-          `You ALREADY introduced yourself — never say "I'm Eviacares" or re-introduce yourself. ` +
+          `You ALREADY introduced yourself — never say "I'm Rosaly" or re-introduce yourself. ` +
           `Warmly acknowledge them BY NAME — do NOT ask their name again — let them know setup takes about 3 minutes right here, ` +
           `then ask the first question — their street address, city, and zip code (families only ever see the city).`,
         fallback: `Great, ${knownName}! Setup takes about 3 minutes, all right here. What's your street address, city, and zip code? (Families only ever see the city.)`,
@@ -1819,7 +1819,7 @@ async function dispatchGateTurnToQaAgent(
       `nearby jobs, their applications, their profile, how things work — so use your tools. The actions the website blocks until ` +
       `setup is done (applying, accepting an interview or booking, starting or logging a shift, messaging a family) are blocked ` +
       `by the tools themselves: when a tool returns MEMBERSHIP_REQUIRED / BACKGROUND_REQUIRED / TRANSPORT_REQUIRED, ` +
-      `Eviacares has ALREADY texted them that step and its link — add nothing about it.`,
+      `Rosaly has ALREADY texted them that step and its link — add nothing about it.`,
     liveFact    ? `LIVE STATUS RIGHT NOW: ${liveFact}` : "",
     staticFacts ? `HOW THIS STEP WORKS: ${staticFacts}` : "",
     shared,
@@ -2135,7 +2135,7 @@ async function handleClientConfirmIntake(phone: string, chatId: string, text: st
     // test 2026-11-14: it answered "Sorry, I didn't catch that" and left the summary unconfirmed). The question is
     // dropped and the reply is read as the confirmation below.
     const agreedInstead = await parseWithClaude(
-      `Eviacares showed the family a summary of their care request and, after they asked to change something, asked "${questionForField(askedField)}". If their reply just says the summary is fine as it is ("yes", "looks right", "that's correct", "all good"), reply exactly CONFIRM. Otherwise reply OTHER.`,
+      `Rosaly showed the family a summary of their care request and, after they asked to change something, asked "${questionForField(askedField)}". If their reply just says the summary is fine as it is ("yes", "looks right", "that's correct", "all good"), reply exactly CONFIRM. Otherwise reply OTHER.`,
       text,
     ).catch(() => "OTHER");
     if (agreedInstead.trim().toUpperCase() === "CONFIRM") {
@@ -2160,7 +2160,7 @@ async function handleClientConfirmIntake(phone: string, chatId: string, text: st
     const applied = applyPendingPersonEdit(dE, pendingEdit, text);
     if (applied.ask) {
       const how = await parseWithClaude(
-        `Eviacares asked the family: "${applied.ask}". Classify their reply with one word: cancel — they no longer want that change ("never mind", "leave it", "forget it"); question — they ask something else; answer — anything else.`,
+        `Rosaly asked the family: "${applied.ask}". Classify their reply with one word: cancel — they no longer want that change ("never mind", "leave it", "forget it"); question — they ask something else; answer — anything else.`,
         text,
       ).catch(() => "answer");
       if (how.trim().toLowerCase() === "cancel") {
@@ -2185,7 +2185,7 @@ async function handleClientConfirmIntake(phone: string, chatId: string, text: st
   // deterministically (2026-10-21: "who the care is for" and "I want to add additional person" were
   // classed as edits with nothing to extract and fell to the generic fallback twice).
   const kind = await parseWithClaude(
-    'Eviacares sent the family a summary of their care request and asked "Did I get that right?". Classify their reply with exactly one word: ' +
+    'Rosaly sent the family a summary of their care request and asked "Did I get that right?". Classify their reply with exactly one word: ' +
     'confirm — yes / correct / looks good / go ahead. ' +
     'add_person — they want to ADD another person who needs care ("can I add one more person", "I want to add an additional person", "also my dad"), whether or not they say who. ' +
     'change_people — they want to change WHO the care is for without saying who ("who the care is for", "the care recipient needs to be updated", "change the person"). ' +
@@ -2857,7 +2857,7 @@ async function handleClientPresentPlan(phone: string, chatId: string, session: A
   const d          = session.onboardingData ?? {};
   const seniorName = (d.seniorName as string) ?? "your loved one";
   const priceId    = resolveClientPriceId();
-  await mergeOnboardingData(phone, { selectedPlan: "Eviacares", selectedPlanPriceId: priceId });
+  await mergeOnboardingData(phone, { selectedPlan: "Rosaly", selectedPlanPriceId: priceId });
   const priceLabel = await describeClientPrice(priceId);
 
   // Pitch + explicit consent ask, then STOP (consent gate, 2026-07-12). This
@@ -2874,25 +2874,25 @@ async function handleClientPresentPlan(phone: string, chatId: string, session: A
   // the price" — an ungrounded ask invites an invented dollar amount. The
   // no-price branch forbids any specific number instead.
   const pricePart = priceLabel
-    ? `Now state the price in one warm, simple message: Eviacares is ${priceLabel}, `
+    ? `Now state the price in one warm, simple message: Rosaly is ${priceLabel}, `
     : `Do NOT state a specific dollar amount — say 'a simple monthly membership'. ` +
-      `In one warm, simple message: Eviacares is a simple monthly membership, `;
+      `In one warm, simple message: Rosaly is a simple monthly membership, `;
   const msg = await generateCaraMessage({
     audience: "family",
     context:
-      `Eviacares already showed this family real local care providers for ${seniorName} (photos + profiles, sent earlier ` +
-      `in this conversation). The FAMILY MEMBER texting just finished their own identity check — Eviacares already told them ` +
+      `Rosaly already showed this family real local care providers for ${seniorName} (photos + profiles, sent earlier ` +
+      `in this conversation). The FAMILY MEMBER texting just finished their own identity check — Rosaly already told them ` +
       `"you're verified" one message ago, so do NOT repeat or rephrase that. It was NOT a background check and it is not about ${seniorName} ` +
       `(${seniorName} is the person receiving care); never use the words "background check" here. ` +
       pricePart +
-      `plus a 9% service fee on each visit (the care provider keeps 100% of their rate), and for that Eviacares coordinates everything for ${seniorName} — ` +
+      `plus a 9% service fee on each visit (the care provider keeps 100% of their rate), and for that Rosaly coordinates everything for ${seniorName} — ` +
       `scheduling and live visit updates. State both the membership price and the 9% fee. 2-3 sentences, no bullet lists, no pressure, do NOT claim anything is ` +
       `already set up, and do NOT mention sending any link. Membership is what lets the family actually message ` +
       `and book one of the care providers just shown — do NOT say or imply that matching only starts once membership ` +
       `is active, that would contradict the real matches you just sent them. END with one clear yes/no question ` +
       `asking if they'd like to get set up (e.g. "Want me to get you set up?").`,
     fallback:
-      `Eviacares is ${priceLabel || "one simple monthly membership"} plus a 9% service fee on each visit — the care provider keeps 100% of their rate. ` +
+      `Rosaly is ${priceLabel || "one simple monthly membership"} plus a 9% service fee on each visit — the care provider keeps 100% of their rate. ` +
       `I coordinate everything for ${seniorName}: scheduling and live visit updates. Want me to get you set up?`,
     emotionalDirective: (session as any)._emotionalDirective,
     maxTokens: 130,
@@ -3072,7 +3072,7 @@ export async function handleClientSendPayment(phone: string, chatId: string, ses
   const whoIsWho = describeWhoIsWho(d as Record<string, unknown>);
   const msg7 = await generateCaraMessage({
     audience: "family",
-    context: (whoIsWho ? whoIsWho + " " : "") + `Eviacares has collected everything needed to start finding care providers for ${d.seniorName ?? "a loved one"}. Let the family know warmly, then tell them the last step is to start their membership so Eviacares can begin coordinating care, and that it takes about 30 seconds.`,
+    context: (whoIsWho ? whoIsWho + " " : "") + `Rosaly has collected everything needed to start finding care providers for ${d.seniorName ?? "a loved one"}. Let the family know warmly, then tell them the last step is to start their membership so Rosaly can begin coordinating care, and that it takes about 30 seconds.`,
     fallback: `Perfect — I have everything I need to start finding care providers for ${d.seniorName ?? "your loved one"}.\n\nLast step: start your membership so I can begin coordinating care.\nTakes about 30 seconds:`,
     maxTokens: 100,
   });
@@ -3114,7 +3114,7 @@ async function handleCaregiverSendMembership(phone: string, chatId: string, sess
     await sendMessage(chatId, await generateCaraMessage({
       audience: "caregiver",
       language: session.preferredLanguage === "es" ? "es" : "en",
-      context: "The care provider asked to include the optional driving-record MVR add-on, but it is not configured. Warmly explain that Eviacares will continue with the standard background check and the team can follow up about adding the driving check later.",
+      context: "The care provider asked to include the optional driving-record MVR add-on, but it is not configured. Warmly explain that Rosaly will continue with the standard background check and the team can follow up about adding the driving check later.",
       fallback: "Heads up - I couldn't add the driving-record check to your membership right now, so I'm setting you up with the standard background check. Our team can follow up if you'd like to add it later.",
       maxTokens: 90,
     }));
@@ -3174,7 +3174,7 @@ async function handleCaregiverSendMembership(phone: string, chatId: string, sess
     context:
       "The care provider's profile is done — the last stretch is activating their membership. Facts you MUST convey, woven in naturally (not as a list): " +
       `it's ${caregiverAnnualDisplay()}, it INCLUDES the background check every care provider completes (the next step right after payment — no separate charge for it), ` +
-      "and it unlocks applying to jobs, getting booked, and Eviacares' scheduling + payout tools. Once their background check comes back clear, they're approved to care for clients" +
+      "and it unlocks applying to jobs, getting booked, and Rosaly's scheduling + payout tools. Once their background check comes back clear, they're approved to care for clients" +
       (mvrCharged ? ". Their order also includes the driving-record (MVR) check they asked for" : "") +
       ". End leading into the activation link you're sending right after this message. Do NOT include any URL.",
     fallback:
@@ -3334,7 +3334,7 @@ async function wantsGateLinkResend(text: string): Promise<boolean> {
 // bug this session already fixed).
 async function wantsMoreCaregivers(text: string): Promise<boolean> {
   const raw = await parseWithClaude(
-    "The user is texting Eviacares, a care coordinator, mid-signup. Is their message asking to see " +
+    "The user is texting Rosaly, a care coordinator, mid-signup. Is their message asking to see " +
       "(more) care providers, care provider options, or matches — e.g. \"any more care providers\", \"show me other " +
       "options\", \"who else is available\", \"can I see more care providers\", \"any other care providers nearby\"? " +
       "Reply YES only for that. Reply NO for a plain acknowledgment, a question about payment/identity/the " +
@@ -3440,7 +3440,7 @@ async function handleCaregiverResendMembership(
   // link is never re-blasted at a question any more (2026-09-26); the LINK
   // keyword, the stale-session nudge and a broken-link report still resend it.
   if (text) {
-    const kind = await classifyAwaitingReply(text, "finish their membership payment via the link Eviacares sent");
+    const kind = await classifyAwaitingReply(text, "finish their membership payment via the link Rosaly sent");
     if (kind === "ack") {
       await sendAwaitingAck(chatId, session,
         "The care provider just acknowledged your membership-payment ask (a thanks or 'will do') — you're here when it's done.",
@@ -3638,7 +3638,7 @@ async function handleCaregiverSendBgcheck(phone: string, chatId: string, session
     // No ask out yet: a question is answered first (with the step's facts and
     // tools), then the owed link follows below; an ack / anything else just
     // gets the link.
-    const kind = await classifyAwaitingReply(text, "review and authorize their background check via the link Eviacares is about to send");
+    const kind = await classifyAwaitingReply(text, "review and authorize their background check via the link Rosaly is about to send");
     if (kind === "question") {
       await dispatchGateTurnToQaAgent(phone, chatId, text, session, "caregiver_send_bgcheck");
     }
@@ -3685,7 +3685,7 @@ async function handleCaregiverSendBgcheck(phone: string, chatId: string, session
     audience: "caregiver",
     language: session.preferredLanguage === "es" ? "es" : "en",
     context:
-      "The care provider just paid their membership — they're nearly done. Naturally explain: the last big step is the background check every care provider completes, and it's already included in the membership they just paid (no extra charge). The link coming right below opens Eviacares' secure page where they review the disclosure and authorize the check — takes about a minute. After they authorize, Checkr emails them a secure link to finish; their SSN and date of birth are entered directly with Checkr, never with Eviacares. Eviacares texts them the moment results come back clear — then they're approved and families can book them. Never promise a specific turnaround time. Do NOT include any URL.",
+      "The care provider just paid their membership — they're nearly done. Naturally explain: the last big step is the background check every care provider completes, and it's already included in the membership they just paid (no extra charge). The link coming right below opens Rosaly's secure page where they review the disclosure and authorize the check — takes about a minute. After they authorize, Checkr emails them a secure link to finish; their SSN and date of birth are entered directly with Checkr, never with Rosaly. Rosaly texts them the moment results come back clear — then they're approved and families can book them. Never promise a specific turnaround time. Do NOT include any URL.",
     fallback:
       "Almost done! Last big step: your background check — it's already included in your membership, no extra charge. " +
       "Tap the link below to review and authorize it (about a minute). Checkr will then email you a secure link to finish — your SSN and date of birth go directly to Checkr, never to me. " +
@@ -3707,7 +3707,7 @@ async function handleCaregiverSendBgcheck(phone: string, chatId: string, session
 // expire after 2h — a fresh mint is always safe, the page is stateless).
 async function handleCaregiverResendBgcheckConsent(phone: string, chatId: string, session: AgentSession, text?: string): Promise<void> {
   if (text) {
-    const kind = await classifyAwaitingReply(text, "review and authorize their background check via the link Eviacares sent");
+    const kind = await classifyAwaitingReply(text, "review and authorize their background check via the link Rosaly sent");
     if (kind === "ack") {
       await sendAwaitingAck(chatId, session,
         "The care provider just acknowledged your background-check authorization ask (a thanks or 'will do') — you're here when it's done.",
@@ -5394,27 +5394,27 @@ async function handleJobConfirmPost(
 // each entry short, the model weaves in what's relevant.
 const MEMBERSHIP_STEP_FACTS =
   `The ${caregiverAnnualDisplay()} care provider membership INCLUDES their required background check (no separate charge) and unlocks applying to jobs, ` +
-  "getting booked, and Eviacares' scheduling + payout tools. It renews yearly. Right after payment comes the background-check step; " +
-  `Eviacares texts them the moment it clears — then they're approved and families can book them (never promise a specific turnaround time). ` +
+  "getting booked, and Rosaly's scheduling + payout tools. It renews yearly. Right after payment comes the background-check step; " +
+  `Rosaly texts them the moment it clears — then they're approved and families can book them (never promise a specific turnaround time). ` +
   `It is ONE flat fee (${caregiverAnnualAmount()} a year): if they offer transportation, the driving-record (MVR) check is included in the same background check at no extra charge.`;
 const BGCHECK_CONSENT_STEP_FACTS =
-  "Their background check is already paid for — included in the membership, no extra charge. The link Eviacares sent opens Eviacares' secure page to review " +
+  "Their background check is already paid for — included in the membership, no extra charge. The link Rosaly sent opens Rosaly's secure page to review " +
   "the FCRA disclosure and authorize the check (it asks for their LEGAL name because records are searched against it). After they authorize, Checkr — " +
-  "the background-check company — emails them a secure link to finish; SSN and date of birth are entered directly with Checkr and never stored by Eviacares. " +
-  "Eviacares texts them the moment results clear — then they're approved and families can book them (never promise a specific turnaround time).";
+  "the background-check company — emails them a secure link to finish; SSN and date of birth are entered directly with Checkr and never stored by Rosaly. " +
+  "Rosaly texts them the moment results clear — then they're approved and families can book them (never promise a specific turnaround time).";
 const BGCHECK_WAIT_STEP_FACTS =
   "Their background check is with Checkr now, already paid for via the membership. If they haven't finished Checkr's form, the secure link is in their " +
-  "email from Checkr (re-sent daily; Eviacares can text it again too). Eviacares texts them the moment it clears — " +
+  "email from Checkr (re-sent daily; Rosaly can text it again too). Rosaly texts them the moment it clears — " +
   "then they're approved and families can book them (never promise a specific turnaround time).";
 const PAYOUTS_STEP_FACTS =
-  "Their background check cleared — they're approved on Eviacares. The payout link sets up their Stripe account so they get paid after each visit: " +
+  "Their background check cleared — they're approved on Rosaly. The payout link sets up their Stripe account so they get paid after each visit: " +
   "earnings pay out daily automatically (free); an optional instant payout carries Stripe's 1% fee (min $0.50).";
 const CLIENT_PAYMENT_STEP_FACTS =
-  `The family membership is ${clientMonthlyDisplay()} — it's what lets Eviacares coordinate care: finding, vetting, and matching care providers plus scheduling and secure payments. ` +
+  `The family membership is ${clientMonthlyDisplay()} — it's what lets Rosaly coordinate care: finding, vetting, and matching care providers plus scheduling and secure payments. ` +
   "It's a recurring monthly membership and setup takes about 30 seconds. Once it's active, you can message, interview and book the care providers you've seen.";
 const CLIENT_IDENTITY_STEP_FACTS =
-  "Before payment, Eviacares runs a quick one-time identity check through Stripe Identity — it's secure, takes about 30 seconds, and keeps every family on the platform " +
-  "real and safe. Their details go directly to Stripe, never stored by Eviacares. Once it clears, the next step is starting the membership.";
+  "Before payment, Rosaly runs a quick one-time identity check through Stripe Identity — it's secure, takes about 30 seconds, and keeps every family on the platform " +
+  "real and safe. Their details go directly to Stripe, never stored by Rosaly. Once it clears, the next step is starting the membership.";
 const STEP_QUESTION_FACTS: Record<string, string> = {
   caregiver_send_membership:          MEMBERSHIP_STEP_FACTS,
   caregiver_awaiting_membership:      MEMBERSHIP_STEP_FACTS,
@@ -5470,13 +5470,13 @@ async function answerQuestionMidFlow(text: string, session: AgentSession, phone:
     if (live) stepFacts = `${live} ${stepFacts ?? ""}`.trim();
   }
   return (await quickComplete(
-    CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a warm human-feeling care coordinator at Eviacares. You help people entirely over text — " +
+    CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a warm human-feeling care coordinator at Rosaly. You help people entirely over text — " +
       "YOU do the work for them: you find and match care providers and set everything up through this conversation. " +
       `The person you're texting is ${session.userType === "caregiver" ? "a care provider looking for work" : "a family member looking for care for a loved one"}` +
       `${name ? ` named ${name}` : ""}, and they're in the middle of signing up with you. They just said something — it may be a question, or just a comment. ` +
       "Reply in ONE warm, specific sentence. " +
       "HARD RULES: " +
-      "(1) Everything can be done right here by text — you handle the searching and matching yourself, so never send them off to go search or fill something in. They also have an account on the Eviacares website with the same information; if they ask about it, say so plainly, but never invent features, filters, or tools you don't know exist. " +
+      "(1) Everything can be done right here by text — you handle the searching and matching yourself, so never send them off to go search or fill something in. They also have an account on the Rosaly website with the same information; if they ask about it, say so plainly, but never invent features, filters, or tools you don't know exist. " +
       "(2) If they named a place or a need (e.g. 'I'm looking for care providers in San Jose'), reassure them you'll handle finding care providers there — do NOT tell them to search. " +
       // LAUNCH: wording pending counsel review (R15)
       "(3) Never VOLUNTEER a robotic self-label (e.g. describing yourself as an assistant powered by AI, or as a chatbot) and never refer to yourself in the third person. But if directly asked whether you are an AI, a bot, or a human, answer honestly and warmly — never deny it or dodge the question. Also never use phrases like 'I'm here to help' or 'let me know if you need further assistance'. " +

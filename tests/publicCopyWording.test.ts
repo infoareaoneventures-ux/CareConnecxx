@@ -95,9 +95,9 @@ describe("the one public page says only what the product does", () => {
     expect(pricing).toMatch(/export const CAREGIVER_ANNUAL_PRICE = 69\.99;/);
   });
 
-  it("the hero's phone shows only Eviacares' real fixed text; the family's replies are labelled examples", () => {
+  it("the hero's phone shows only Rosaly' real fixed text; the family's replies are labelled examples", () => {
     // The launch film was pulled (2026-10-12) for an invented conversation —
-    // every Eviacares line here must still be her word-for-word fixed text.
+    // every Rosaly line here must still be her word-for-word fixed text.
     const sources = [
       "functions/src/agents/onboardingConversation.ts",
       "functions/src/agents/familyIntakeScript.ts",
@@ -120,7 +120,7 @@ describe("the one public page says only what the product does", () => {
     }
   });
 
-  it("the start-by-text link uses Eviacares' number from the server, never a build-time copy", () => {
+  it("the start-by-text link uses Rosaly' number from the server, never a build-time copy", () => {
     const link = read("components/landing/TextEviacaresLink.tsx");
     expect(link).toContain("useEviaPhone");
     expect(link).toContain("buildSmsHref");
@@ -212,7 +212,7 @@ describe("the placeholder public pages stay removed", () => {
     }
   });
 
-  it("nothing on the site or in Eviacares' functions links to a removed path", () => {
+  it("nothing on the site or in Rosaly's functions links to a removed path", () => {
     const REMOVED_LINK = /["'`]\/(family-faq|trust|how-it-works|blog|pricing|help(\/(families|caregivers|general))?|care\/[a-z-]+)(\?[^"'`]*)?["'`]/;
     const offenders: string[] = [];
     const walk = (dir: string) => {

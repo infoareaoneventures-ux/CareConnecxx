@@ -102,7 +102,7 @@ describe("the run", () => {
     const again = await runCaregiverTimesheetReminders(NOW + 3_600_000);
     expect(again.corrections).toBe(0);
   });
-  it("no Eviacares session (or opted out) → no text, and so no bell either (bell ⇄ text, C11); the visit is still stamped", async () => {
+  it("no Rosaly session (or opted out) → no text, and so no bell either (bell ⇄ text, C11); the visit is still stamped", async () => {
     shift("s1", { caregiverId: "cg2" });
     const r = await runCaregiverTimesheetReminders(NOW);
     expect(r.unsubmitted).toBe(1);

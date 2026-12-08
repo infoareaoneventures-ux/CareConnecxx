@@ -476,7 +476,7 @@ export default function ClientCaregiverProfile({
                     <span className="text-sm font-bold text-slate-900">${rate}/hr <span className="text-xs font-normal text-slate-400">· ${billedHourlyRate(Number(rate)).toFixed(2)} billed</span></span>
                   </div>
                 ))}
-                <p className="text-xs text-slate-400 pt-2">Billed includes Eviacares' {SERVICE_FEE_PERCENT_LABEL} service fee. The care provider keeps 100% of their rate.</p>
+                <p className="text-xs text-slate-400 pt-2">Billed includes Rosaly's {SERVICE_FEE_PERCENT_LABEL} service fee. The care provider keeps 100% of their rate.</p>
                 {caregiver.experience && (
                   <div className="pt-2.5 text-xs text-slate-500">{formatExperience(caregiver.experience)}</div>
                 )}

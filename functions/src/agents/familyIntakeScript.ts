@@ -1039,7 +1039,7 @@ export async function runFamilyIntakeTurn(deps: FamilyIntakeDeps, turn: FamilyIn
     const careCity = String((d.sameAsHomeAddress === true ? d.homeCity : d.city) ?? "");
     if (careZip && deps.evaluateServiceArea({ zip: careZip, city: careCity }) === "out") {
       await deps.parkOutOfArea({ phone, role: "client", city: careCity, zipCode: careZip, name: accountName.first || undefined, onboardingData: d });
-      await deps.sendMessage(chatId, `Thanks so much${accountName.first ? ` ${accountName.first}` : ""} — I want to be upfront: right now Eviacares only serves Santa Clara County, California, so I'm not able to set up care in ${careCity || careZip} just yet. I've added you to our waitlist and we'll reach out the moment we expand to your area.`);
+      await deps.sendMessage(chatId, `Thanks so much${accountName.first ? ` ${accountName.first}` : ""} — I want to be upfront: right now Rosaly only serves Santa Clara County, California, so I'm not able to set up care in ${careCity || careZip} just yet. I've added you to our waitlist and we'll reach out the moment we expand to your area.`);
       return;
     }
   }

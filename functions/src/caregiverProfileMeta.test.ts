@@ -13,15 +13,15 @@ vi.mock("firebase-functions/v1", () => ({
 import { injectProfileMeta, buildProfileMeta } from "./caregiverProfileMeta";
 
 const INDEX_HTML = `<!doctype html><html><head>
-    <title>Senior Care San Jose &amp; Santa Clara County | Eviacares</title>
+    <title>Senior Care San Jose &amp; Santa Clara County | Rosaly</title>
     <meta name="description" content="Generic SEO description" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Senior Care San Jose & Santa Clara County | Eviacares" />
+    <meta property="og:title" content="Senior Care San Jose & Santa Clara County | Rosaly" />
     <meta property="og:description" content="Find affordable senior care." />
     <meta property="og:image" content="https://www.eviacares.com/icon-512.png" />
     <meta property="og:url" content="https://www.eviacares.com/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Senior Care | Eviacares" />
+    <meta name="twitter:title" content="Senior Care | Rosaly" />
     <meta name="twitter:description" content="Find affordable senior care." />
     <meta name="twitter:image" content="https://www.eviacares.com/icon-512.png" />
   </head><body><div id="root"></div></body></html>`;
@@ -38,7 +38,7 @@ describe("buildProfileMeta", () => {
       backgroundCheckStatus: "clear",
       profilePhoto: "https://storage.googleapis.com/x/maria.jpg",
     });
-    expect(meta.title).toBe("Maria Gonzalez — Care Provider on Eviacares");
+    expect(meta.title).toBe("Maria Gonzalez — Care Provider on Rosaly");
     expect(meta.description).toContain("Care provider in San Jose, CA who has completed a background check");
     // A city stored lowercase ("san jose", as Evia-onboarded records carry it) renders title-cased (2026-10-12).
     expect(buildProfileMeta("cg1", { name: "Mahad", city: "san jose", state: "ca", backgroundCheckStatus: "clear" }).description).toContain("Care provider in San Jose, CA who has completed a background check");
@@ -53,7 +53,7 @@ describe("buildProfileMeta", () => {
   it("falls back to the site icon when no photo, and skips empty fields", () => {
     const meta = buildProfileMeta("cg9", { name: "Sam Lee" });
     expect(meta.image).toMatch(/icon-512\.png$/);
-    expect(meta.description).toBe("Care provider. View their profile and book on Eviacares.");
+    expect(meta.description).toBe("Care provider. View their profile and book on Rosaly.");
   });
 
   it("prefers photoURL when profilePhoto is absent and rejects non-http photos", () => {
@@ -68,7 +68,7 @@ describe("buildProfileMeta", () => {
 
 describe("injectProfileMeta", () => {
   const meta = {
-    title:       'Maria "G" & Co — Care Provider on Eviacares',
+    title:       'Maria "G" & Co — Care Provider on Rosaly',
     description: "Care provider in San Jose, CA who has completed a background check · $28/hr",
     image:       "https://cdn.example.com/maria.jpg",
     url:         "https://www.eviacares.com/p/cg123",
@@ -76,13 +76,13 @@ describe("injectProfileMeta", () => {
 
   it("swaps title, og:*, twitter:*, and description tags", () => {
     const out = injectProfileMeta(INDEX_HTML, meta);
-    expect(out).toContain("<title>Maria &quot;G&quot; &amp; Co — Care Provider on Eviacares</title>");
-    expect(out).toContain('property="og:title" content="Maria &quot;G&quot; &amp; Co — Care Provider on Eviacares"');
+    expect(out).toContain("<title>Maria &quot;G&quot; &amp; Co — Care Provider on Rosaly</title>");
+    expect(out).toContain('property="og:title" content="Maria &quot;G&quot; &amp; Co — Care Provider on Rosaly"');
     expect(out).toContain('property="og:description" content="Care provider in San Jose, CA who has completed a background check · $28/hr"');
     expect(out).toContain('property="og:image" content="https://cdn.example.com/maria.jpg"');
     expect(out).toContain('property="og:url" content="https://www.eviacares.com/p/cg123"');
     expect(out).toContain('property="og:type" content="profile"');
-    expect(out).toContain('name="twitter:title" content="Maria &quot;G&quot; &amp; Co — Care Provider on Eviacares"');
+    expect(out).toContain('name="twitter:title" content="Maria &quot;G&quot; &amp; Co — Care Provider on Rosaly"');
     expect(out).toContain('name="twitter:image" content="https://cdn.example.com/maria.jpg"');
     // No stale marketing values remain in the swapped tags
     expect(out).not.toContain('og:title" content="Senior Care');
@@ -90,7 +90,7 @@ describe("injectProfileMeta", () => {
   });
 
   it("appends missing tags before </head> instead of dropping them", () => {
-    const minimal = `<html><head><title>Eviacares</title></head><body></body></html>`;
+    const minimal = `<html><head><title>Rosaly</title></head><body></body></html>`;
     const out = injectProfileMeta(minimal, meta);
     expect(out).toContain('property="og:title"');
     expect(out).toContain('name="twitter:image"');

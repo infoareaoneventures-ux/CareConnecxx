@@ -18,7 +18,7 @@ import { answerHumanMidFlow } from "./humanReply";
 export async function isQuestionOrOther(text: string, currentQuestion?: string): Promise<boolean> {
   const context = currentQuestion
     ? `The user is in a guided flow. Current step's question: "${currentQuestion}". `
-    : "The user is in a guided conversational flow with Eviacares, a care coordinator. ";
+    : "The user is in a guided conversational flow with Rosaly, a care coordinator. ";
   const result = await parseWithClaude(
     context +
       "Reply YES if their message is a general question or off-topic comment unrelated to that question. " +
@@ -86,11 +86,11 @@ export async function isBackOutRequest(text: string, currentQuestion: string): P
   // family's "yes send it" to a correction recap was read as a cancel and the correction was dropped). With an explicit
   // AGREE label an affirmation has somewhere to go, so only a genuine request to stop is STOP.
   const result = await parseWithClaude(
-    `The user is in the middle of a guided step-by-step flow with Eviacares (e.g. scheduling an interview, sending a ` +
-      `booking, posting a job). Eviacares just asked: "${currentQuestion}". Classify the user's reply with ONE word: ` +
+    `The user is in the middle of a guided step-by-step flow with Rosaly (e.g. scheduling an interview, sending a ` +
+      `booking, posting a job). Rosaly just asked: "${currentQuestion}". Classify the user's reply with ONE word: ` +
       "STOP = a clear, genuine request to stop, cancel, or abandon this flow entirely right now (\"never mind\", \"forget it\", " +
       "\"cancel this\", \"cancel the request\", \"stop\", \"I don't want to do this anymore\", \"let's not do this\", \"no, don't send it\"). " +
-      "AGREE = agreeing to or confirming what Eviacares just proposed or asked (\"yes\", \"yes send it\", \"yes, go ahead\", \"sounds good, send it\", " +
+      "AGREE = agreeing to or confirming what Rosaly just proposed or asked (\"yes\", \"yes send it\", \"yes, go ahead\", \"sounds good, send it\", " +
       "\"approve it\") — sending or approving it is the opposite of stopping. " +
       "OTHER = anything else: a real answer to the question (even a partial, vague, or one-word one), an off-topic question, an unrelated comment, " +
       "or a request to CHANGE something about this flow (that's an edit, not a cancellation). Reply with exactly STOP, AGREE or OTHER.",
@@ -128,7 +128,7 @@ export type AwaitingReplyKind = "ack" | "question" | "other";
 
 export async function classifyAwaitingReply(text: string, waitingOn: string): Promise<AwaitingReplyKind> {
   const raw = await parseWithClaude(
-    "Eviacares, a care coordinator, just told the user what happens next and is now waiting on them to: " +
+    "Rosaly, a care coordinator, just told the user what happens next and is now waiting on them to: " +
       `${waitingOn}. The user texted back. Classify the reply: ` +
       'ONLY an acknowledgment, thanks, or agreement with nothing asked or added ("thanks", "sounds good", "ok great", "got it", "perfect", "will do", "👍") → ack. ' +
       "A question, confusion, or a reported problem (link not working, never got the email, how long does it take) → question. " +
@@ -158,8 +158,8 @@ export async function answerMidFlow(
     reAsk,
     audience: opts.audience,
     situation:
-      "the user asked a question mid-conversation in a guided Eviacares flow. " +
-      (screen ? `What Eviacares last sent them — what is on their screen right now — is:\n"""\n${screen}\n"""\nIf their question is about something in it (a line, a figure, a name, a time, how it was worked out), answer from it; never say you don't have those details. ` : "") +
+      "the user asked a question mid-conversation in a guided Rosaly flow. " +
+      (screen ? `What Rosaly last sent them — what is on their screen right now — is:\n"""\n${screen}\n"""\nIf their question is about something in it (a line, a figure, a name, a time, how it was worked out), answer from it; never say you don't have those details. ` : "") +
       (opts.facts ? `Facts: ${opts.facts} ` : ""),
   });
 }

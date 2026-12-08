@@ -77,10 +77,10 @@ export async function lastParkedAgentQuestion(phone: string, nowMs: number = Dat
 
 async function keywordAnswersParkedQuestion(question: string, reply: string): Promise<boolean> {
   const raw = await quickComplete(
-    "Eviacares (a care-work assistant) asked the care provider a question by text, and the care provider replied with one word. " +
+    "Rosaly (a care-work assistant) asked the care provider a question by text, and the care provider replied with one word. " +
       "That same word is also a command that opens a page (for example TODAY opens today's calendar, PENDING opens pending timesheets, SETTINGS opens account settings). " +
-      "Decide which it is: reply YES if the word is an answer to Eviacares' question; reply NO if it is the page command. Reply with exactly one word.",
-    `Eviacares asked: "${question.slice(-400)}"\nThe care provider replied: "${reply.trim()}"`,
+      "Decide which it is: reply YES if the word is an answer to Rosaly's question; reply NO if it is the page command. Reply with exactly one word.",
+    `Rosaly asked: "${question.slice(-400)}"\nThe care provider replied: "${reply.trim()}"`,
     { maxTokens: 3 },
   ).catch(() => "NO");
   return raw.trim().toUpperCase().startsWith("YES");

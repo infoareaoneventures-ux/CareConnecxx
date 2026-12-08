@@ -97,7 +97,7 @@ function parseJsonLoose(raw: string, where: string): any | null {
 
 async function isQuestionOrOther(text: string, currentQuestion: string): Promise<boolean> {
   const result = await parseWithClaude(
-    `The question Eviacares just asked the family was: "${currentQuestion}"\n\n` +
+    `The question Rosaly just asked the family was: "${currentQuestion}"\n\n` +
     "Reply NO if the family's message is ANY attempt — even a single word, a bare number, a time, or a short/partial/vague one — " +
     "to address that specific question. A vague or incomplete attempt still counts as a direct answer. " +
     "Reply YES only if the message is a genuine question, or a comment that does not attempt to address what was asked at all. " +
@@ -110,9 +110,9 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 const CF_MIDFLOW_FALLBACK = "Good question — I don't want to guess on that one.";
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Eviacares, a care coordinator helping a family correct the clock-in/clock-out times on a care provider's submitted " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family correct the clock-in/clock-out times on a care provider's submitted " +
       "timesheet before it is paid. You see ONLY this one message, not the rest of the conversation — including anything " +
-      "Eviacares herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. NEVER state " +
+      "Rosaly herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. NEVER state " +
       "what the care provider will decide — they may accept or counter. If the message is clearly about something OTHER than " +
       "finishing this correction, say plainly that it'll have to wait, e.g. \"That sounds like something else — let's " +
       "finish this first, and I'll help with that right after.\" Otherwise answer briefly (1–2 sentences). Be warm. NEVER " +
@@ -584,7 +584,7 @@ async function handleConfirm(phone: string, chatId: string, text: string, sessio
   if (await isBackOutRequest(text, recap)) return handleBackOut(phone, chatId, session);
 
   const raw = await parseWithClaude(
-    `Eviacares asked: "${recap}"\n\nClassify the family's reply. Return ONLY a JSON object: ` +
+    `Rosaly asked: "${recap}"\n\nClassify the family's reply. Return ONLY a JSON object: ` +
     '{"action": "confirm" | "cancel" | "change_start" | "change_end" | "change_charges" | "change_reason" | "other"}. ' +
     '"confirm" = clearly wants it sent; "cancel" = doesn\'t want to send anything; the change_* values = wants to change that part (change_charges = an additional charge\'s amount, or removing one); "other" = a question or something else.',
     text,
@@ -672,8 +672,8 @@ async function handleRespondCounter(phone: string, chatId: string, text: string,
       return;
     }
     const raw = await parseWithClaude(
-      `Eviacares asked: "${question}"\n\nClassify the family's reply. Return ONLY a JSON object: {"action": "accept" | "escalate" | "other"}. ` +
-      '"accept" = clearly accepts the care provider\'s counter; "escalate" = wants Eviacares\' team to look at it / disputes it; "other" = a question or anything else (including a new time of their own — the site offers no second proposal).',
+      `Rosaly asked: "${question}"\n\nClassify the family's reply. Return ONLY a JSON object: {"action": "accept" | "escalate" | "other"}. ` +
+      '"accept" = clearly accepts the care provider\'s counter; "escalate" = wants Rosaly\' team to look at it / disputes it; "other" = a question or anything else (including a new time of their own — the site offers no second proposal).',
       text,
     );
     const parsed = parseJsonLoose(raw, "handleRespondCounter");

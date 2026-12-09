@@ -241,7 +241,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
   const currentLabel = allNavItems.find(n => n.id === activeTab)?.label ?? '';
 
   // Tabs that fill the full content area without internal padding
-  const fullBleedTabs: TabId[] = ['clients', 'caregivers', 'verification', 'team', 'coordinators', 'appointments', 'reviews', 'disputes', 'messages', 'blog', 'cara_control', 'reports', 'human_queue', 'sessions'];
+  const fullBleedTabs: TabId[] = ['clients', 'caregivers', 'verification', 'team', 'coordinators', 'appointments', 'reviews', 'disputes', 'messages', 'blog', 'cara_control', 'reports', 'human_queue', 'sessions', 'emergencies'];
   const isFullBleed = fullBleedTabs.includes(activeTab);
 
   return (

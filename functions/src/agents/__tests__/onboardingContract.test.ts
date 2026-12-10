@@ -308,7 +308,7 @@ describe("onboardingContract", () => {
         expect(normalizeOnboardingFieldValue("relationship", v)).toBe("spouse");
       }
     });
-    it("leaves Rosaly's internal 'self' sentinel untouched (not the website enum)", () => {
+    it("leaves RosalyCares' internal 'self' sentinel untouched (not the website enum)", () => {
       expect(normalizeOnboardingFieldValue("relationship", "self")).toBe("self");
     });
     it("passes already-canonical parent/spouse/other through unchanged", () => {

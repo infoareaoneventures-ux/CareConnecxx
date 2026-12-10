@@ -177,7 +177,7 @@ vi.mock("../../utils/openaiClient", () => ({
       if (classifierBoom) throw new Error("model unavailable");
       return awaitingKind;
     }
-    if (prompt.includes("You are Rosaly, an AI care assistant")) return "Here's a helpful answer.";
+    if (prompt.includes("You are RosalyCares, an AI care assistant")) return "Here's a helpful answer.";
     return stepAnswer;
   }),
 }));

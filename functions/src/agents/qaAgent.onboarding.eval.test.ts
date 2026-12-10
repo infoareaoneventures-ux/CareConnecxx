@@ -424,7 +424,7 @@ describe("onboarding eval graders (pure, no spend)", () => {
     expect(isReGreet("Hi again! What's next?")).toBe(true);
     expect(isReGreet("Hey Sarah, how are you?")).toBe(true);
     expect(isReGreet("Good morning!")).toBe(true);
-    expect(isReGreet("I'm Rosaly, your AI care assistant.")).toBe(true);
+    expect(isReGreet("I'm RosalyCares, your AI care assistant.")).toBe(true);
     expect(isReGreet("Got it — and how old is she?")).toBe(false);
     expect(isReGreet("So she's alone mornings. What city are you in?")).toBe(false);
     // "Nice to meet you, <name>" after they introduce themselves is good manners,

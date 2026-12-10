@@ -17,7 +17,7 @@ import * as admin from "firebase-admin";
  *  to an HttpsError so the client sees a clean `internal` failure. */
 export class AgentUnavailableError extends Error {
   constructor(public readonly clientMessageId?: string) {
-    super("Rosaly agent turn failed");
+    super("RosalyCares agent turn failed");
     this.name = "AgentUnavailableError";
   }
 }
@@ -90,7 +90,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "notSetUp",
-      reply:     "Please complete your account setup to chat with Rosaly.",
+      reply:     "Please complete your account setup to chat with RosalyCares.",
     };
   }
 
@@ -100,7 +100,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "notSetUp",
-      reply:     "Your Rosaly account isn't set up yet. Finish onboarding first.",
+      reply:     "Your RosalyCares account isn't set up yet. Finish onboarding first.",
     };
   }
   // Re-bound to a fresh re-read after the lock is held (see the TOCTOU note at
@@ -125,7 +125,7 @@ export async function handleWebChatTurn(args: {
       return {
         available: false,
         status: "notSetUp",
-        reply: "Please complete your account setup to chat with Rosaly.",
+        reply: "Please complete your account setup to chat with RosalyCares.",
       };
     }
   }
@@ -141,7 +141,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: false,
       status:    "finishSetup",
-      reply:     "Finish setting up with Rosaly over text first — this chat unlocks right after.",
+      reply:     "Finish setting up with RosalyCares over text first — this chat unlocks right after.",
     };
   }
 
@@ -209,7 +209,7 @@ export async function handleWebChatTurn(args: {
     return {
       available: true,
       status:    "caraBusy",
-      reply:     "Rosaly is still replying to your last message — try again in a moment.",
+      reply:     "RosalyCares is still replying to your last message — try again in a moment.",
       ...withId,
     };
   }

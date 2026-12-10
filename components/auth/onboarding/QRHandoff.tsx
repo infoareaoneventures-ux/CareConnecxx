@@ -37,7 +37,7 @@ export const QRHandoff: React.FC<Props> = ({ linqPhone, tone, caption, helper })
           ? 'mx-auto rounded-3xl bg-white p-5 w-fit shadow-lg border hairline'
           : 'mx-auto rounded-3xl bg-white p-5 w-fit shadow-lg border hairline'
       }>
-        <a href={href} aria-label={`Open Messages to text Rosaly: ${SMS_BODY}`} className="block">
+        <a href={href} aria-label={`Open Messages to text RosalyCares: ${SMS_BODY}`} className="block">
           <QRCanvas data={href} size={260} />
         </a>
       </div>

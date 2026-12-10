@@ -159,7 +159,7 @@ describe("clientJobPostingContract — parity with the web wizard's job_postings
     });
   });
 
-  it("careFrequency maps Rosaly's enum onto the wizard's own stored values", () => {
+  it("careFrequency maps RosalyCares' enum onto the wizard's own stored values", () => {
     expect(mapCareFrequencyToWizardValue("occasional")).toBe("specific");
     expect(mapCareFrequencyToWizardValue("part_time")).toBe("part-time");
     expect(mapCareFrequencyToWizardValue("full_time")).toBe("full-time");
@@ -170,7 +170,7 @@ describe("clientJobPostingContract — parity with the web wizard's job_postings
     expect(mapTimeOfDayToWizardValues(["Morning", "Overnight"])).toEqual(["morning", "overnight"]);
   });
 
-  it("carePlans location entry is createJobPosting's shape (street/city/state/zip/pets/smoking) plus lat/lng — no Rosaly-only `primary` marker", () => {
+  it("carePlans location entry is createJobPosting's shape (street/city/state/zip/pets/smoking) plus lat/lng — no RosalyCares-only `primary` marker", () => {
     const entry = buildCarePlanLocationEntry({
       street: "123 Main St", city: "San Jose", state: "CA", zipCode: "95111",
       petsInHome: true, smokingHousehold: false,
@@ -231,7 +231,7 @@ describe("clientJobPostingContract — parity with the web wizard's job_postings
 // setup on the website should never have Evia keep asking about the same
 // fields over SMS. These guard the reverse direction — live job_postings/
 // users docs mapped back into Evia's onboardingData shape.
-describe("clientJobPostingContract — reverse mapping (site → Rosaly onboardingData)", () => {
+describe("clientJobPostingContract — reverse mapping (site → RosalyCares onboardingData)", () => {
   it("maps a fully-completed job_postings doc back to onboardingData field names", () => {
     const doc = buildJobPostingsDoc("uid-1", "+15551234567", {
       careFrequency: "part_time",
@@ -270,7 +270,7 @@ describe("clientJobPostingContract — reverse mapping (site → Rosaly onboardi
     expect(back.jobDescription).toBe("Warm, patient care provider needed.");
   });
 
-  it("maps relationship 'myself' back to Rosaly's self sentinel; a legacy rateFlexible doc maps back to NO rate (never the string 'flexible')", () => {
+  it("maps relationship 'myself' back to RosalyCares' self sentinel; a legacy rateFlexible doc maps back to NO rate (never the string 'flexible')", () => {
     const doc = buildJobPostingsDoc("uid-1", "+1", { relationship: "self", rate: "flexible" });
     const back = mapJobPostingsDocToOnboardingData(doc as unknown as Record<string, unknown>);
     expect(back.relationship).toBe("self");
@@ -283,7 +283,7 @@ describe("clientJobPostingContract — reverse mapping (site → Rosaly onboardi
     expect(mapJobPostingsDocToOnboardingData(undefined)).toEqual({});
   });
 
-  it("maps users/{uid}'s own address + email to Rosaly's home*/email field names", () => {
+  it("maps users/{uid}'s own address + email to RosalyCares' home*/email field names", () => {
     const back = mapUsersDocToOnboardingData({
       street: "456 Oak Ave", city: "Austin", state: "TX", zipCode: "78701",
       email: "hamse143@gmail.com",

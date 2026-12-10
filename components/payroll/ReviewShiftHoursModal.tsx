@@ -57,6 +57,7 @@ function fmtDuration(hours: number): string {
 
 const HISTORY_ACTION_LABEL: Record<string, string> = {
   submitted:           'Submitted by care provider',
+  hours_edited:        'Care provider changed hours',
   proposed_correction: 'Client proposed correction',
   counter_proposed:    'Care provider sent counter',
   accepted:            'Accepted',
@@ -259,6 +260,15 @@ export const ReviewShiftHoursModal: React.FC<Props> = ({ shift, onClose, onDone,
           <p className="text-xs text-slate-500">
             {fmtTimeRange(shift.submittedStartTime, shift.submittedEndTime)}
           </p>
+          {/* The care provider changed the hours from what the system recorded at the visit (2026-12-10). */}
+          {shift.hoursEdited === true && shift.recordedStartTime && shift.recordedEndTime && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <p className="font-semibold">Changed from the times recorded at the visit</p>
+              <p className="mt-0.5">
+                Recorded: {fmtTimeRange(shift.recordedStartTime, shift.recordedEndTime)} · {fmtDuration((new Date(shift.recordedEndTime).getTime() - new Date(shift.recordedStartTime).getTime()) / 3_600_000)}
+              </p>
+            </div>
+          )}
           <p className="text-xs text-slate-500">
             Rate: ${shift.payRate}/hr · Payment: {paymentMethodLabel(shift.paymentMethod)}
           </p>

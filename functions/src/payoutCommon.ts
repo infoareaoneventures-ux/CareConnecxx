@@ -251,7 +251,7 @@ export async function executeInstantPayout(opts: {
                 amount: netCents,
                 currency: "usd",
                 method: "instant",
-                statement_descriptor: "Rosaly Payout",
+                statement_descriptor: "RosalyCares Payout",
             },
             {
                 stripeAccount: stripeAccountId,

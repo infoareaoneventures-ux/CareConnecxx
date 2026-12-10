@@ -22,7 +22,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onNavigate }) => {
     <div className="min-h-screen bg-paper-50 flex items-center justify-center px-4">
       <SEO
         title="Page Not Found"
-        description="Sorry, the page you're looking for doesn't exist. Return to Rosaly home or search for care providers."
+        description="Sorry, the page you're looking for doesn't exist. Return to RosalyCares home or search for care providers."
         noindex={true}
       />
       

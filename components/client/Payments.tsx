@@ -66,6 +66,11 @@ interface ShiftHoursRow {
   submittedStartTime: string;
   submittedEndTime: string;
   submittedTotalHours: number;
+  /** The clock-in / clock-out the system recorded at the visit, and whether the care provider changed them (2026-12-10). */
+  recordedStartTime?: string | null;
+  recordedEndTime?: string | null;
+  recordedTotalHours?: number | null;
+  hoursEdited?: boolean;
   finalStartTime?: string;
   finalEndTime?: string;
   finalTotalHours?: number;
@@ -152,6 +157,7 @@ const NEEDS_REVIEW_STATUSES: ShiftHoursStatus[] = [
 
 const HISTORY_ACTION_LABEL: Record<string, string> = {
   submitted:           'Submitted by care provider',
+  hours_edited:        'Care provider changed hours',
   proposed_correction: 'Client proposed correction',
   counter_proposed:    'Care provider sent counter',
   accepted:            'Accepted',
@@ -337,6 +343,9 @@ const ShiftRow: React.FC<{
   const isCorrected = ['caregiver', 'admin', 'system_auto_accept'].includes(row.resolvedBy ?? '')
     || (row.resolvedBy === 'client' && Array.isArray(row.correctionHistory) && row.correctionHistory.some((e: any) => ['correction_proposed', 'counter_proposed'].includes(e.action)));
 
+  // The care provider's hours differ from what the system recorded at the visit (2026-12-10): show both.
+  const hoursChanged = row.hoursEdited === true && !!row.recordedStartTime && !!row.recordedEndTime;
+
   // Lazy-load shift details on expand
   useEffect(() => {
     if (!expanded || shiftDetails || !db) return;
@@ -379,8 +388,9 @@ const ShiftRow: React.FC<{
               {counterPending && row.proposedStartTime && row.proposedEndTime && <> · You proposed {fmtTime(row.proposedStartTime)}–{fmtTime(row.proposedEndTime)}</>}
             </span>
           )}
-          {(isCorrected || row.loggedManually) && (
+          {(isCorrected || row.loggedManually || hoursChanged) && (
             <div className="flex items-center gap-1 flex-wrap justify-end">
+              {hoursChanged && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Hours changed</span>}
               {isCorrected && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-teal-50 text-teal-700 border-teal-200">Corrected</span>}
               {row.loggedManually && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-500 border-slate-200">Logged</span>}
             </div>
@@ -401,11 +411,19 @@ const ShiftRow: React.FC<{
                 <span className="font-semibold text-slate-700">${row.payRate}/hr</span>
               </div>
               <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-slate-500">{isCorrected ? 'Final in / out' : row.loggedManually ? 'Reported in / out' : 'Clock in / out'}</span>
+                <span className="text-slate-500">{isCorrected ? 'Final in / out' : row.loggedManually ? 'Reported in / out' : hoursChanged ? 'Submitted in / out' : 'Clock in / out'}</span>
                 <span className="font-semibold text-slate-700">
                   {fmtDateTime(startTs)} – {fmtDateTime(endTs)}
                 </span>
               </div>
+              {hoursChanged && (
+                <div className="flex items-center justify-between px-3 py-2 bg-amber-50/60">
+                  <span className="text-slate-500">Recorded at the visit</span>
+                  <span className="font-semibold text-slate-600">
+                    {fmtDateTime(row.recordedStartTime!)} – {fmtDateTime(row.recordedEndTime!)} · {fmtDuration((new Date(row.recordedEndTime!).getTime() - new Date(row.recordedStartTime!).getTime()) / 3_600_000)}
+                  </span>
+                </div>
+              )}
               <div className="flex items-center justify-between px-3 py-2">
                 <span className="text-slate-500">Total hours</span>
                 <span className="font-semibold text-slate-700">{fmtDuration(dispHours)}</span>
@@ -1156,7 +1174,7 @@ export const Payments: React.FC = () => {
 
                 <div className="border-t border-slate-100 px-6 py-4 bg-slate-50">
                   <p className="text-xs text-slate-400">
-                    <span className="font-medium text-slate-500">How payments work:</span> When you approve a care provider's hours, or 24 hours pass without you reviewing them, your card is automatically charged for the care provider's total plus Rosaly's {SERVICE_FEE_PERCENT_LABEL} service fee (minimum $1). Care providers keep 100% of their rate.
+                    <span className="font-medium text-slate-500">How payments work:</span> When you approve a care provider's hours, or 24 hours pass without you reviewing them, your card is automatically charged for the care provider's total plus RosalyCares' {SERVICE_FEE_PERCENT_LABEL} service fee (minimum $1). Care providers keep 100% of their rate.
                   </p>
                 </div>
               </div>

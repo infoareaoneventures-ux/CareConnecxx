@@ -53,7 +53,7 @@ export const stripeConnectRefresh = functions
     if (!payload || payload.task !== "stripe_connect") {
       res.status(410).send(refreshFallbackHtml(
         "This payout setup link has expired",
-        "No worries — just reply to Rosaly's text and ask for your payout link. She'll send a fresh one right away."
+        "No worries — just reply to RosalyCares' text and ask for your payout link. She'll send a fresh one right away."
       ));
       return;
     }
@@ -63,7 +63,7 @@ export const stripeConnectRefresh = functions
     if (!url) {
       res.status(500).send(refreshFallbackHtml(
         "We couldn't open payout setup",
-        "Something hiccuped on our end. Reply to Rosaly's text and she'll send you a fresh payout setup link."
+        "Something hiccuped on our end. Reply to RosalyCares' text and she'll send you a fresh payout setup link."
       ));
       return;
     }
@@ -71,7 +71,7 @@ export const stripeConnectRefresh = functions
   });
 
 function refreshFallbackHtml(title: string, body: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} — Rosaly</title></head>` +
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} — RosalyCares</title></head>` +
     `<body style="font-family:-apple-system,system-ui,sans-serif;background:#faf9f6;color:#1a1a1a;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center">` +
     `<div style="max-width:22rem"><h1 style="font-size:1.4rem;margin-bottom:.75rem">${title}</h1>` +
     `<p style="line-height:1.5;color:#444">${body}</p></div></body></html>`;
@@ -187,7 +187,7 @@ export const uploadOnboardingFile = functions
     // (ensureCaregiverDocForOnboarding).
     const { ensureCaregiverDocForOnboarding } = await import("./onboardingConversation");
     const uid = await ensureCaregiverDocForOnboarding(payload.phone);
-    if (!uid) throw new functions.https.HttpsError("failed-precondition", "care provider account not ready — text Rosaly and try the link again");
+    if (!uid) throw new functions.https.HttpsError("failed-precondition", "care provider account not ready — text RosalyCares and try the link again");
 
     const ext    = UPLOAD_EXT[contentType] ?? "jpg";
     const safeName = (fileName || `profilePhoto.${ext}`).replace(/[^a-zA-Z0-9.-]/g, "_");

@@ -71,7 +71,7 @@ describe('the caregiver Bookings page no longer builds the visits in the browser
         expect(src).toMatch(/collection\('booking_amendments'\)\.doc\(amendment\.id\)\.update\(\{\s*status: 'accepted',\s*respondedAt: firebase\.firestore\.FieldValue\.serverTimestamp\(\),\s*\}\)/);
     });
 
-    it("Rosaly's twin (functions/src/agents/caregiverBookingRequests.ts) is the same one write", () => {
+    it("RosalyCares' twin (functions/src/agents/caregiverBookingRequests.ts) is the same one write", () => {
         const src = fs.readFileSync(path.join(ROOT, 'functions/src/agents/caregiverBookingRequests.ts'), 'utf8');
         expect(src).not.toMatch(/collection\("shifts"\)/);
         expect(src).not.toMatch(/"schedule\.dayShiftTimes"/);

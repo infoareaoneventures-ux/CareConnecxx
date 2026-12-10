@@ -25,7 +25,7 @@ export default function VerifyEmailChangePage() {
           <div className="w-12 h-12 rounded-2xl bg-paper-100 border hairline flex items-center justify-center mx-auto">
             <BloomMark className="w-6 h-6 text-ink-900" />
           </div>
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Rosaly</div>
+          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">RosalyCares</div>
         </div>
 
         {status === 'confirming' && (
@@ -35,7 +35,7 @@ export default function VerifyEmailChangePage() {
         {status === 'done' && (
           <div className="space-y-4">
             <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em]">Email confirmed</h2>
-            <p className="text-ink-600 text-sm">This is now the confirmed recovery email on your Rosaly account.</p>
+            <p className="text-ink-600 text-sm">This is now the confirmed recovery email on your RosalyCares account.</p>
             <Link to="/login" className="inline-block text-ink-600 hover:text-ink-900 text-sm font-medium underline underline-offset-2">
               Sign in
             </Link>

@@ -1,4 +1,4 @@
-export const SMS_BODY = 'Hey Rosaly';
+export const SMS_BODY = 'Hey RosalyCares';
 
 export function buildSmsHref(linqPhone: string): string {
   const body = encodeURIComponent(SMS_BODY);

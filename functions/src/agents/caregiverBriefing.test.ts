@@ -27,7 +27,7 @@ describe("caregiverBriefing membership line = the ONE rule (sweep C1, 2026-10-11
 });
 
 describe("caregiverBriefing (2026-07-22 smoke-test incident)", () => {
-  it("renders the exact live facts Rosaly denied: name, paid, CLEARED check, payouts ready", () => {
+  it("renders the exact live facts RosalyCares denied: name, paid, CLEARED check, payouts ready", () => {
     const s = renderCaregiverAccountStatus(imran);
     expect(s).toContain("Their name: Imran");
     expect(s).toContain("Care Provider membership: active");

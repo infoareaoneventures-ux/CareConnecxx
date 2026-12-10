@@ -166,7 +166,7 @@ const RUNTIME_ONLY_COLLECTIONS = new Set<string>([
 // RUNTIME_ONLY_COLLECTIONS, nor CONTRACT_COLLECTIONS.
 const UNREGISTERED_WEB_READ_COLLECTIONS = new Set<string>([]);
 
-describe('Rosaly ↔ Web collection contract', () => {
+describe('RosalyCares ↔ Web collection contract', () => {
     const entries = Object.entries(CONTRACT_COLLECTIONS);
 
     it('has the core launch collections registered', () => {
@@ -181,7 +181,7 @@ describe('Rosaly ↔ Web collection contract', () => {
         }
     });
 
-    it('every Rosaly-written collection is registered in the contract or an explicit allowlist (U5)', () => {
+    it('every RosalyCares-written collection is registered in the contract or an explicit allowlist (U5)', () => {
         // Scan functions/src for collection("name") / collection('name') /
         // collection(db, "name") and extract the distinct top-level names Evia
         // writes. (Subcollection leaves appear as bare segments too — they are
@@ -209,7 +209,7 @@ describe('Rosaly ↔ Web collection contract', () => {
 
         expect(
             unregistered,
-            `Rosaly writes these collections but they are neither registered in ` +
+            `RosalyCares writes these collections but they are neither registered in ` +
             `CONTRACT_COLLECTIONS nor allowlisted in tests/contractCollections.test.ts.\n` +
             `Decide per collection: add a contract entry + firestore.rules block if the ` +
             `web reads it, or add it to RUNTIME_ONLY_COLLECTIONS if it is server/runtime-only:\n` +
@@ -225,12 +225,12 @@ describe('Rosaly ↔ Web collection contract', () => {
     });
 
     it.each(entries.filter(([, c]) => c.caraWrites))(
-        'Rosaly backend references %s (caraWrites)',
+        'RosalyCares backend references %s (caraWrites)',
         (_key, c) => {
             const top = c.path.split('/')[0];
             expect(
                 referencesCollection(backendSource, top),
-                `contract says Rosaly writes '${top}' but functions/src never references it`
+                `contract says RosalyCares writes '${top}' but functions/src never references it`
             ).toBe(true);
         }
     );
@@ -257,7 +257,7 @@ describe('Rosaly ↔ Web collection contract', () => {
         }
     );
 
-    it('uid-keyed parity docs are written uid-keyed by Rosaly (no .add() drift)', () => {
+    it('uid-keyed parity docs are written uid-keyed by RosalyCares (no .add() drift)', () => {
         // clientIntakes is no longer written by anything (legacy AI-matching pipeline retired 2026-10-17).
         // caregivers/{uid}: finalization keys by auth uid
         expect(backendSource).toMatch(/collection\(["']caregivers["']\)\s*\.doc\(authUid\)/);
@@ -265,7 +265,7 @@ describe('Rosaly ↔ Web collection contract', () => {
         expect(backendSource).toMatch(/collection\(["']senior_profiles["']\)\s*\.doc\(uid\)/);
     });
 
-    it('Rosaly conversations are mirrored into the web threads model', () => {
+    it('RosalyCares conversations are mirrored into the web threads model', () => {
         expect(backendSource).toContain('mirrorToWebThread');
         expect(backendSource).toMatch(/threads/);
         expect(backendSource).toContain('groupChatId');
@@ -276,7 +276,7 @@ describe('Rosaly ↔ Web collection contract', () => {
     });
 });
 
-describe('Rosaly launch action-parity map (context/capability-map.md)', () => {
+describe('RosalyCares launch action-parity map (context/capability-map.md)', () => {
     const mapPath = path.join(ROOT, 'context', 'capability-map.md');
 
     it('the human-readable capability map exists', () => {

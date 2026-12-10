@@ -10,14 +10,14 @@ interface HowItWorksSectionProps {
 // the scripted intake by text or the site wizard (familyIntakeScript.ts —
 // the same questions, one at a time); care providers who completed the
 // Checkr check apply to the posted request or are found in the family's
-// matches; the interview is a video call whose link Rosaly texts to both
+// matches; the interview is a video call whose link RosalyCares texts to both
 // (functions/src/agents/interviewLinks.ts); hours are approved on the
 // Timesheets page and charged through Stripe with the service fee from
 // utils/pricing.ts. A section on the page, NOT a page — /how-it-works stays
 // removed.
 const STEPS: { title: string; body: React.ReactNode }[] = [
     {
-        title: 'Tell Rosaly what you need',
+        title: 'Tell RosalyCares what you need',
         body: 'By text or on the site: who the care is for, which days, and the kind of help. One question at a time.',
     },
     {

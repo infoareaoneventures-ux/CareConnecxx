@@ -435,7 +435,7 @@ describe("U2 care provider action tools", () => {
       expect(payoutCommonMock.executeInstantPayout).not.toHaveBeenCalled();
     });
 
-    it("request_instant_payout without a Rosaly conversation for the care provider is a NOT_FOUND tool error", async () => {
+    it("request_instant_payout without a RosalyCares conversation for the care provider is a NOT_FOUND tool error", async () => {
       const r = await handleToolCall("request_instant_payout", { caregiverId: "cg-nobody" }) as any;
       expect(r._toolError).toBe(true);
     });

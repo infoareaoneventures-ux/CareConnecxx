@@ -148,7 +148,7 @@ function roboticLines(file: string): string[] {
   return hits;
 }
 
-describe("Rosaly's voice — no reply-protocol grammar in converted files", () => {
+describe("RosalyCares' voice — no reply-protocol grammar in converted files", () => {
   const rel = (file: string) => path.relative(src, file).replace(/\\/g, "/");
   const offenders = new Map<string, string[]>();
   const scanned = [...SCAN_DIRS.flatMap((dir) => listTs(path.join(src, dir))), ...SCAN_FILES.map((f) => path.join(src, f))];
@@ -183,7 +183,7 @@ describe("Rosaly's voice — no reply-protocol grammar in converted files", () =
   // once per audience (family, care provider), so an improvised question reads the same way.
   it("both audience prompts tell the model to give examples in plain words, never a quoted list or 'Reply X to Y'", () => {
     const qa = fs.readFileSync(path.join(src, "agents/qaAgent.ts"), "utf8");
-    const rule = "ASKING (Rosaly's voice): When you give an example of what someone can say, say it in plain words";
+    const rule = "ASKING (RosalyCares' voice): When you give an example of what someone can say, say it in plain words";
     expect(qa.split(rule).length - 1).toBe(2);
     expect(qa).toContain('never a bracketed list of quoted options and never "Reply X to Y"');
   });

@@ -90,7 +90,7 @@ export async function guardInterviewIdentityConsistency(
     severity: "high",
     phone,
     source:   "qaAgent",
-    message:  `Rosaly scheduled an interview with the wrong care provider (actually ${caregiverName}) and self-corrected by cancelling it.`,
+    message:  `RosalyCares scheduled an interview with the wrong care provider (actually ${caregiverName}) and self-corrected by cancelling it.`,
     context:  { interviewId, caregiverId },
   }).catch(() => {});
 

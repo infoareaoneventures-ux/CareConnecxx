@@ -76,7 +76,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onNavigate }) 
                         Care that fits your needs
                     </h2>
                     <p className="text-lg text-ink-600 leading-relaxed">
-                        Every care provider on Rosaly lists the services they offer. Tell Rosaly what your loved one needs.
+                        Every care provider on RosalyCares lists the services they offer. Tell RosalyCares what your loved one needs.
                     </p>
                 </div>
 

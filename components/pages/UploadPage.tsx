@@ -95,11 +95,11 @@ const ExpiredScreen: React.FC = () => (
     <div className="text-center">
       <p className="text-white text-xl font-semibold">This link has expired</p>
       <p className="text-white/50 text-sm mt-1">
-        For your security these links expire after a couple of hours. Text Rosaly and I'll send you a fresh one.
+        For your security these links expire after a couple of hours. Text RosalyCares and I'll send you a fresh one.
       </p>
     </div>
     <a href={eviaPhoneNow() ? `sms:${eviaPhoneNow()}` : '/'} className="w-full max-w-xs py-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-2xl text-base text-center transition-all active:scale-95">
-      Text Rosaly for a new link
+      Text RosalyCares for a new link
     </a>
   </Shell>
 );
@@ -116,7 +116,7 @@ const DoneScreen: React.FC<{ title: string }> = ({ title }) => (
       <p className="text-white/50 text-sm mt-1">Returning to your conversation...</p>
     </div>
     <a href={eviaPhoneNow() ? `sms:${eviaPhoneNow()}` : '/'} className="text-blue-400 text-sm underline underline-offset-2">
-      Tap here to return to Rosaly
+      Tap here to return to RosalyCares
     </a>
   </Shell>
 );
@@ -206,9 +206,9 @@ const RetiredScreen: React.FC = () => (
   <Shell>
     <p className="text-white text-xl font-semibold">No documents needed</p>
     <p className="text-white/60 text-sm mt-2 max-w-xs">
-      Transportation on Rosaly no longer asks for a license, insurance or registration upload. Your driving record check, included in your membership, is all that is needed.
+      Transportation on RosalyCares no longer asks for a license, insurance or registration upload. Your driving record check, included in your membership, is all that is needed.
     </p>
-    <a href={eviaPhoneNow() ? `sms:${eviaPhoneNow()}` : '/'} className="mt-6 text-blue-400 text-sm underline underline-offset-2">Questions? Text Rosaly</a>
+    <a href={eviaPhoneNow() ? `sms:${eviaPhoneNow()}` : '/'} className="mt-6 text-blue-400 text-sm underline underline-offset-2">Questions? Text RosalyCares</a>
   </Shell>
 );
 

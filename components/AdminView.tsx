@@ -225,7 +225,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
     {
       label: 'AI Review',
       items: [
-        { id: 'cara_control' as TabId, label: 'Rosaly Control', icon: Sparkles, badge: caraOpsCount },
+        { id: 'cara_control' as TabId, label: 'RosalyCares Control', icon: Sparkles, badge: caraOpsCount },
       ],
     },
     {
@@ -241,7 +241,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
   const currentLabel = allNavItems.find(n => n.id === activeTab)?.label ?? '';
 
   // Tabs that fill the full content area without internal padding
-  const fullBleedTabs: TabId[] = ['clients', 'caregivers', 'verification', 'team', 'coordinators', 'appointments', 'reviews', 'disputes', 'messages', 'blog', 'cara_control', 'reports', 'human_queue', 'sessions'];
+  const fullBleedTabs: TabId[] = ['clients', 'caregivers', 'verification', 'team', 'coordinators', 'appointments', 'reviews', 'disputes', 'messages', 'blog', 'cara_control', 'reports', 'human_queue', 'sessions', 'emergencies'];
   const isFullBleed = fullBleedTabs.includes(activeTab);
 
   return (
@@ -255,7 +255,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
               <BloomMark className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="font-bold text-slate-900 text-sm leading-tight">Rosaly</p>
+              <p className="font-bold text-slate-900 text-sm leading-tight">RosalyCares</p>
               <p className="text-xs text-slate-400">Admin</p>
             </div>
           </div>

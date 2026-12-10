@@ -193,7 +193,7 @@ describe("missing CRUD tools", () => {
   // Past Bookings tab (2026-09-16).
   // My Calendar page (2026-09-16): visits in a date range with the site's
   // display status (overdue = scheduled, time passed) plus interviews.
-  describe("get_pending_tasks — the site's pending items, never a Rosaly-only queue", () => {
+  describe("get_pending_tasks — the site's pending items, never a RosalyCares-only queue", () => {
     it("returns the Requests tab, Needs Replacement / Review buttons, interview proposals, Care Plan banner and timesheets with waitingOn", async () => {
       hoisted.collState.set("booking_requests", [{ id: "br1", clientId: "c1", status: "pending", caregiverName: "Basra Yousuf", isResend: true }]);
       hoisted.collState.set("booking_amendments", [{ id: "am1", clientId: "c1", status: "pending", bookingRequestId: "br0", caregiverName: "Basra Yousuf", startDate: "2099-01-08" }]);

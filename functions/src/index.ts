@@ -368,7 +368,7 @@ export const createWebOnboardingSession = functions.https.onCall(async (data, co
   }
   // ALLOWLIST: remove before public launch
   if (!isPhoneAllowed(phone)) {
-    throw new functions.https.HttpsError("permission-denied", "Rosaly is currently in private testing. Your number is not on the access list.");
+    throw new functions.https.HttpsError("permission-denied", "RosalyCares is currently in private testing. Your number is not on the access list.");
   }
   if (referralId && !/^[A-Za-z0-9_-]{1,128}$/.test(referralId)) {
     throw new functions.https.HttpsError("invalid-argument", "Invalid referral link.");
@@ -529,7 +529,7 @@ export const createWebOnboardingSession = functions.https.onCall(async (data, co
   return {
     success:     true,
     linqPhone:   linqPhoneNumber,
-    smsBody:     "Hey Rosaly",
+    smsBody:     "Hey RosalyCares",
     expiresInMs: 30 * 60 * 1000,
   };
 });
@@ -571,7 +571,7 @@ export const chatWithCara = functions
       if (err instanceof AgentUnavailableError) {
         throw new functions.https.HttpsError(
           "internal",
-          "Rosaly is unavailable right now.",
+          "RosalyCares is unavailable right now.",
           { status: "error", ...(clientMessageId ? { clientMessageId } : {}) },
         );
       }

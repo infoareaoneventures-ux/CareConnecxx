@@ -13,13 +13,13 @@ export const TermsOfServicePage: React.FC = () => (
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">1. Agreement to Terms</h2>
-          <p>By accessing or using the Rosaly platform, website, and services (collectively, the "Services"), you agree to be bound by these Terms of Service. If you do not agree to these Terms, do not use our Services.</p>
+          <p>By accessing or using the RosalyCares platform, website, and services (collectively, the "Services"), you agree to be bound by these Terms of Service. If you do not agree to these Terms, do not use our Services.</p>
           <p className="mt-2 font-medium">These Terms include a mandatory arbitration agreement and class action waiver in Section 17. Please read carefully.</p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">2. Platform Nature</h2>
-          <p>Rosaly operates a technology platform that matches clients with care providers. <strong>Care providers are independent contractors, not employees of Rosaly.</strong> We facilitate connections but do not employ care providers, provide medical care, or guarantee the quality of care provided.</p>
+          <p>RosalyCares operates a technology platform that matches clients with care providers. <strong>Care providers are independent contractors, not employees of RosalyCares.</strong> We facilitate connections but do not employ care providers, provide medical care, or guarantee the quality of care provided.</p>
         </section>
 
         <section>
@@ -32,30 +32,30 @@ export const TermsOfServicePage: React.FC = () => (
           <h2 className="text-lg font-semibold text-ink-900 mb-2">4. Payments &amp; Fees</h2>
           <ul className="list-disc pl-5 space-y-1">
             <li>All payments are processed through Stripe. The client's card is charged after the client approves the care provider's submitted hours, or when the review window closes.</li>
-            <li>Care providers receive payment after the hours are approved. Rosaly adds a 9% service fee (minimum $1) to each visit's charge; the fee is shown before booking and on each timesheet.</li>
+            <li>Care providers receive payment after the hours are approved. RosalyCares adds a 9% service fee (minimum $1) to each visit's charge; the fee is shown before booking and on each timesheet.</li>
             <li><strong>Cancellation:</strong> a visit may be cancelled before it starts. A visit that did not take place is not charged.</li>
-            <li>Hours are reviewed before any charge: the client may approve, propose a correction, or let the review window close; the care provider may accept or counter; unresolved cases are settled by Rosaly.</li>
+            <li>Hours are reviewed before any charge: the client may approve, propose a correction, or let the review window close; the care provider may accept or counter; unresolved cases are settled by RosalyCares.</li>
           </ul>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">5. SMS &amp; Electronic Communications</h2>
-          <p>By providing your phone number and checking the SMS consent box during registration, you expressly consent to receive text messages (SMS/MMS) from Rosaly and its AI care assistant at the number provided. This includes appointment reminders, care updates, and service notifications. Message and data rates may apply. You may opt out at any time by replying STOP. Message frequency varies.</p>
+          <p>By providing your phone number and checking the SMS consent box during registration, you expressly consent to receive text messages (SMS/MMS) from RosalyCares and its AI care assistant at the number provided. This includes appointment reminders, care updates, and service notifications. Message and data rates may apply. You may opt out at any time by replying STOP. Message frequency varies.</p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">6. Privacy &amp; Health-Related Information</h2>
-          <p>Rosaly safeguards the information families and care providers share as described in our Privacy Policy. Rosaly is a non-medical care marketplace; it does not provide medical care and does not claim certification under HIPAA. By using our Services, you authorize Rosaly to share necessary information with matched care providers and to process information for payment and operations.</p>
+          <p>RosalyCares safeguards the information families and care providers share as described in our Privacy Policy. RosalyCares is a non-medical care marketplace; it does not provide medical care and does not claim certification under HIPAA. By using our Services, you authorize RosalyCares to share necessary information with matched care providers and to process information for payment and operations.</p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">7. Medical Disclaimer</h2>
-          <p>Information on the Platform is not medical advice. Rosaly does not provide clinical services or act as a healthcare provider. Always consult qualified healthcare professionals for medical decisions. For any medical emergency, call 911 immediately.</p>
+          <p>Information on the Platform is not medical advice. RosalyCares does not provide clinical services or act as a healthcare provider. Always consult qualified healthcare professionals for medical decisions. For any medical emergency, call 911 immediately.</p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">8. Limitation of Liability</h2>
-          <p>TO THE MAXIMUM EXTENT PERMITTED BY LAW: Rosaly is not liable for care provider actions, injuries during care, or property damage. Rosaly's total liability is limited to fees paid in the last 12 months. The Platform is provided "AS IS" without warranties of any kind.</p>
+          <p>TO THE MAXIMUM EXTENT PERMITTED BY LAW: RosalyCares is not liable for care provider actions, injuries during care, or property damage. RosalyCares' total liability is limited to fees paid in the last 12 months. The Platform is provided "AS IS" without warranties of any kind.</p>
         </section>
 
         <section>
@@ -75,10 +75,10 @@ export const TermsOfServicePage: React.FC = () => (
 
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">12. Contact</h2>
-          <p>Rosaly &nbsp;·&nbsp; message our team from your account (Message our team in the menu).</p>
+          <p>RosalyCares &nbsp;·&nbsp; message our team from your account (Message our team in the menu).</p>
         </section>
 
-        <p className="text-xs text-ink-400 pt-4 border-t hairline">BY USING ROSALY SERVICES, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THESE TERMS OF SERVICE.</p>
+        <p className="text-xs text-ink-400 pt-4 border-t hairline">BY USING ROSALYCARES SERVICES, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THESE TERMS OF SERVICE.</p>
       </div>
     </main>
     <Footer />

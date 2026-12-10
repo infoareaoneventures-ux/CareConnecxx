@@ -142,7 +142,7 @@ export async function maybeRollUpHistory(phone: string): Promise<boolean> {
     const transcript = toFold
       .map(
         (d) =>
-          `${d.data().role === "user" ? "Family" : "Rosaly"}: ${String(d.data().content ?? "").slice(0, 500)}`,
+          `${d.data().role === "user" ? "Family" : "RosalyCares"}: ${String(d.data().content ?? "").slice(0, 500)}`,
       )
       .join("\n");
 
@@ -151,7 +151,7 @@ export async function maybeRollUpHistory(phone: string): Promise<boolean> {
       // trusted context, so it must record only transcript facts and never
       // shed named entities — dropping pleasantries must not license
       // dropping a name, an amount, or a promise.
-      "You maintain a running summary of an ongoing SMS conversation between a family and Rosaly, a " +
+      "You maintain a running summary of an ongoing SMS conversation between a family and RosalyCares, a " +
         "caregiving assistant. Merge the existing summary with the new messages into ONE concise summary " +
         "(max 200 words). Record ONLY facts present in the existing summary or the new messages — never infer or invent. " +
         "Preserve durable facts, decisions, preferences, and open threads. " +

@@ -41,22 +41,22 @@ interface ActivityPolicy {
 // review/like/comment is not something "Evia did").
 export const ACTIVITY_FEED_EVENTS: Record<AuditEventType, ActivityPolicy> = {
   // ── included: family-facing agent actions ───────────────────────────────
-  message_sent:               { included: true,  description: "Rosaly sent a message to your care team." },
-  booking_created:            { included: true,  description: "Rosaly booked a visit." },
-  booking_cancelled:          { included: true,  description: "Rosaly cancelled a visit." },
-  caregiver_matched:          { included: true,  description: "Rosaly matched you with a care provider." },
-  interview_scheduled:        { included: true,  description: "Rosaly scheduled an interview." },
+  message_sent:               { included: true,  description: "RosalyCares sent a message to your care team." },
+  booking_created:            { included: true,  description: "RosalyCares booked a visit." },
+  booking_cancelled:          { included: true,  description: "RosalyCares cancelled a visit." },
+  caregiver_matched:          { included: true,  description: "RosalyCares matched you with a care provider." },
+  interview_scheduled:        { included: true,  description: "RosalyCares scheduled an interview." },
   // interview_responded is logged keyed to the CAREGIVER (mcp/server.ts), not the
   // family — it can never resolve to the family owner, so it is excluded (like the
   // already-excluded caregiver-side interview_feedback_submitted). The projector's
   // family-only gate would skip it anyway; excluding here is clearer.
   interview_responded:        { included: false },
-  appointment_rescheduled:    { included: true,  description: "Rosaly rescheduled a visit." },
-  recurring_schedule_updated: { included: true,  description: "Rosaly updated your recurring schedule." },
-  care_update_shared:         { included: true,  description: "Rosaly shared a care update with your family." },
-  care_plan_restored:         { included: true,  description: "Rosaly restored a previous care plan version." },
-  subscription_cancelled:     { included: true,  description: "Rosaly cancelled your subscription." },
-  subscription_reactivated:   { included: true,  description: "Rosaly reactivated your subscription." },
+  appointment_rescheduled:    { included: true,  description: "RosalyCares rescheduled a visit." },
+  recurring_schedule_updated: { included: true,  description: "RosalyCares updated your recurring schedule." },
+  care_update_shared:         { included: true,  description: "RosalyCares shared a care update with your family." },
+  care_plan_restored:         { included: true,  description: "RosalyCares restored a previous care plan version." },
+  subscription_cancelled:     { included: true,  description: "RosalyCares cancelled your subscription." },
+  subscription_reactivated:   { included: true,  description: "RosalyCares reactivated your subscription." },
 
   // ── excluded: sensitive / clinical ───────────────────────────────────────
   health_data_accessed:       { included: false },
@@ -177,17 +177,17 @@ export const ACTIVITY_FEED_EVENTS: Record<AuditEventType, ActivityPolicy> = {
   // Evia booking-pipeline parity (2026-08-30): family-initiated actions on
   // booking_requests/shifts/booking_amendments, mirroring the website's own
   // My Bookings / Calendar actions.
-  booking_request_cancelled:          { included: true,  description: "Rosaly cancelled your booking request." },
-  shift_cancelled:                    { included: true,  description: "Rosaly cancelled a visit." },
-  booking_resent:                     { included: true,  description: "Rosaly resent your booking request." },
-  amendment_requested:                { included: true,  description: "Rosaly requested a schedule change." },
-  amendment_cancelled:                { included: true,  description: "Rosaly cancelled your schedule change request." },
+  booking_request_cancelled:          { included: true,  description: "RosalyCares cancelled your booking request." },
+  shift_cancelled:                    { included: true,  description: "RosalyCares cancelled a visit." },
+  booking_resent:                     { included: true,  description: "RosalyCares resent your booking request." },
+  amendment_requested:                { included: true,  description: "RosalyCares requested a schedule change." },
+  amendment_cancelled:                { included: true,  description: "RosalyCares cancelled your schedule change request." },
   // amendment_declined/accepted are logged keyed to the CAREGIVER (their
   // response to the family's request), so — like booking_request_responded —
   // they can never resolve to the family owner and are excluded.
   amendment_declined:                 { included: false },
   amendment_accepted:                 { included: false },
-  interview_completed:                { included: true,  description: "Rosaly marked an interview as completed." },
+  interview_completed:                { included: true,  description: "RosalyCares marked an interview as completed." },
   // Admin assist (2026-10-22): the team's consent trail + sent links are for the admin audit tab, not the family feed;
   // user_notified is the notification itself, already shown to the person.
   admin_assist_requested:             { included: false },

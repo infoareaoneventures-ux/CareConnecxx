@@ -26,11 +26,11 @@ export const AdminHumanQueue: React.FC<Props> = ({ onOpen }) => {
   useEffect(() => { const t = setInterval(() => setTick((n) => n + 1), 30000); return () => clearInterval(t); }, []);
 
   return (
-    <div className="p-5 max-w-4xl">
+    <div className="h-full overflow-y-auto"><div className="p-5 max-w-4xl">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="font-bold text-slate-900 text-lg">Needs a human</h3>
-          <p className="text-sm text-slate-500">Everyone whose thread the team holds. Rosaly is not replying to them; answer from their Messages tab.</p>
+          <p className="text-sm text-slate-500">Everyone whose thread the team holds. RosalyCares is not replying to them; answer from their Messages tab.</p>
         </div>
         <span className="text-sm text-slate-500">{rows ? `${rows.length} waiting` : 'Loading…'}</span>
       </div>
@@ -51,13 +51,13 @@ export const AdminHumanQueue: React.FC<Props> = ({ onOpen }) => {
                   <span className="text-xs text-slate-500 inline-flex items-center gap-1 ml-auto"><Clock className="w-3 h-3" /> waiting {waiting(r.lastAt || r.since)}</span>
                 </div>
                 <p className="text-sm text-slate-700 truncate mt-1 inline-flex items-center gap-1.5"><MessageSquare className="w-3.5 h-3.5 text-slate-400 shrink-0" />{r.lastText || 'No text yet since the handoff'}</p>
-                <p className="text-xs text-slate-400 mt-0.5">{r.byName ? `Handed off by ${r.byName}` : 'Handed off'}{r.reason === 'low_confidence' ? " — Rosaly wasn't sure enough to answer" : r.reason === 'asked_for_human' ? ' — they asked for a person' : ''}{r.phone ? ` · ${r.phone}` : ''}</p>
+                <p className="text-xs text-slate-400 mt-0.5">{r.byName ? `Handed off by ${r.byName}` : 'Handed off'}{r.reason === 'low_confidence' ? " — RosalyCares wasn't sure enough to answer" : r.reason === 'asked_for_human' ? ' — they asked for a person' : ''}{r.phone ? ` · ${r.phone}` : ''}</p>
               </div>
             </button>
           </li>
         ))}
       </ul>
-    </div>
+    </div></div>
   );
 };
 

@@ -51,7 +51,7 @@ describe("buildCaregiverProfileMirror — the site's field names (C7)", () => {
     expect(out).not.toHaveProperty("jobType");
     expect(buildCaregiverProfileMirror({ jobType: "occasional" }).jobTypes).toEqual(["occasional"]);
   });
-  it("writes weeklyAvailability (the grid) and not Rosaly's own availability answer", () => {
+  it("writes weeklyAvailability (the grid) and not RosalyCares' own availability answer", () => {
     const out = buildCaregiverProfileMirror(FULL);
     expect(out.weeklyAvailability).toBeTruthy();
     expect(out).not.toHaveProperty("availability");

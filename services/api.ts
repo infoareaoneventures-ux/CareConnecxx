@@ -1207,7 +1207,7 @@ export const dbService = {
             return db.collection('threads').doc(`cara_${effectiveUid()}`).onSnapshot(
                 (snap) => onUpdate(snap.exists ? { id: snap.id, ...snap.data() } : null),
                 (error) => {
-                    if (error.code !== 'permission-denied') console.error('Rosaly thread subscription error:', error);
+                    if (error.code !== 'permission-denied') console.error('RosalyCares thread subscription error:', error);
                     onUpdate(null);
                 }
             );
@@ -2342,6 +2342,14 @@ export const shiftHoursService = {
         return res.data as { success: boolean; shiftId: string; totalHours: number };
     },
 
+    // Care provider changes hours already submitted, before the family responds (2026-12-10).
+    editSubmitted: async (appointmentId: string, startTime: string, endTime: string) => {
+        if (!isConfigured || !functions) throw new Error('Firebase not configured');
+        const fn = functions.httpsCallable('v1-editSubmittedShiftHours');
+        const res = await fn({ appointmentId, startTime, endTime, ...(actingContext ? { actingForUid: actingContext.uid } : {}) });
+        return res.data as { success: boolean; changed: boolean; totalHours: number; grossPay?: number; requiresExplicitApproval?: boolean };
+    },
+
     review: async (
         appointmentId: string,
         action: 'approve' | 'propose_correction' | 'accept_counter' | 'escalate',
@@ -2516,6 +2524,17 @@ export interface EviaThreadMessage {
     source?: string;
     createdAt: string;
 }
+export interface AdminNote {
+    id: string;
+    subjectUid: string;
+    subjectRole: 'caregiver' | 'client';
+    body: string;
+    authorUid: string;
+    authorName: string;
+    createdAt?: firebase.firestore.Timestamp | null;
+    updatedAt?: firebase.firestore.Timestamp | null;
+}
+
 export interface PersonAuditEntry {
     id: string;
     eventType: string;
@@ -2555,6 +2574,46 @@ export const adminService = {
     deleteReview: async (reviewId: string): Promise<void> => {
         if (!isConfigured || !db) throw new Error("Database not connected");
         await db.collection('reviews').doc(reviewId).delete();
+    },
+
+    // Internal notes on a person (2026-12-10): admins only, never shown to the person.
+    subscribeAdminNotes: (subjectUid: string, cb: (notes: AdminNote[]) => void, onError?: (e: Error) => void): (() => void) => {
+        if (!isConfigured || !db) { cb([]); return () => {}; }
+        return db.collection('adminNotes').where('subjectUid', '==', subjectUid).onSnapshot(
+            snap => cb(snap.docs
+                .map(d => ({ id: d.id, ...d.data() } as AdminNote))
+                .sort((a, b) => (b.createdAt?.toMillis?.() ?? Infinity) - (a.createdAt?.toMillis?.() ?? Infinity))),
+            err => { reportError(err, { where: 'subscribeAdminNotes' }); onError?.(err); },
+        );
+    },
+
+    addAdminNote: async (subjectUid: string, subjectRole: 'caregiver' | 'client', body: string, author: { uid: string; name: string }): Promise<void> => {
+        if (!isConfigured || !db) throw new Error("Database not connected");
+        if (actingContext) throw new Error('Stop acting for this person before adding a note.');
+        await db.collection('adminNotes').add({
+            subjectUid,
+            subjectRole,
+            body: body.trim(),
+            authorUid: author.uid,
+            authorName: author.name,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+    },
+
+    updateAdminNote: async (noteId: string, body: string): Promise<void> => {
+        if (!isConfigured || !db) throw new Error("Database not connected");
+        if (actingContext) throw new Error('Stop acting for this person before editing a note.');
+        await db.collection('adminNotes').doc(noteId).update({
+            body: body.trim(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+    },
+
+    deleteAdminNote: async (noteId: string): Promise<void> => {
+        if (!isConfigured || !db) throw new Error("Database not connected");
+        if (actingContext) throw new Error('Stop acting for this person before deleting a note.');
+        await db.collection('adminNotes').doc(noteId).delete();
     },
 
     unbanUser: async (uid: string): Promise<void> => {
@@ -2905,7 +2964,7 @@ export async function createJobPosting(uid: string, data: WizardJobPostingData):
         try {
             const geoRes = await fetch(
                 `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addrQuery)}&format=json&limit=1&countrycodes=us`,
-                { headers: { 'Accept-Language': 'en', 'User-Agent': 'Rosaly/1.0' } }
+                { headers: { 'Accept-Language': 'en', 'User-Agent': 'RosalyCares/1.0' } }
             );
             const geoData = await geoRes.json();
             if (geoData?.length) {

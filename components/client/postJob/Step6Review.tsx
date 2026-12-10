@@ -88,7 +88,7 @@ export const Step6Review: React.FC<Step6Props> = ({
           value={<>{data.careTypes.map(serviceLabel).join(', ') || '—'}{careLevelLabel && <> · <span className="text-slate-500">{careLevelLabel}</span></>}<br /><span className="text-xs text-slate-500">{[kindLabel, ...ageBits].join(' · ')}</span></>}
           onEdit={() => onEditStep(2)}
         />
-        <Row label="Rate & payment" value={`${rateSummary} · paid by card through Rosaly`} onEdit={() => onEditStep(3)} />
+        <Row label="Rate & payment" value={`${rateSummary} · paid by card through RosalyCares`} onEdit={() => onEditStep(3)} />
         <Row label="Details" value={data.description || '—'} onEdit={() => onEditStep(4)} />
       </div>
 

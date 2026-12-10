@@ -58,6 +58,7 @@ export const STATUS_HINT: Record<string, string> = {
 // HISTORY_ACTION_LABEL on the page (the correction timeline).
 export const HISTORY_ACTION_LABEL: Record<string, string> = {
   submitted: "Submitted by care provider",
+  hours_edited: "Care provider changed hours",
   proposed_correction: "Client proposed correction",
   counter_proposed: "Care Provider sent counter",
   accepted: "Accepted",

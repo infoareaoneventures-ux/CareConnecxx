@@ -43,8 +43,8 @@ export async function detectMatchRefilter(
   // search criteria. Give the model that prior turn so it doesn't misread a
   // scheduling/answer reply as a re-search request.
   const contextLine = lastAssistantMessage
-    ? `\nFor context, Rosaly's previous message to them was:\n"""${lastAssistantMessage.slice(0, 500)}"""\n` +
-      "If their reply is simply ANSWERING a question Rosaly just asked (for example Rosaly asked for a " +
+    ? `\nFor context, RosalyCares' previous message to them was:\n"""${lastAssistantMessage.slice(0, 500)}"""\n` +
+      "If their reply is simply ANSWERING a question RosalyCares just asked (for example RosalyCares asked for a " +
       "preferred interview date/time and they replied with a time like \"Today at 11am\" or \"Tuesday afternoon\"), " +
       "that is NOT a refilter — reply {\"isRefilter\": false}.\n"
     : "";
@@ -52,7 +52,7 @@ export async function detectMatchRefilter(
   let raw = "";
   try {
     raw = await quickComplete(
-      "Rosaly just showed a family member 3 care provider options. They replied — is their reply a request " +
+      "RosalyCares just showed a family member 3 care provider options. They replied — is their reply a request " +
       "to change the search criteria (e.g. \"cheaper\", \"any with dementia experience\", \"available Saturday\", " +
       "\"a woman\", \"Spanish-speaking\")?\n" +
       contextLine + "\n" +
@@ -66,7 +66,7 @@ export async function detectMatchRefilter(
       "  \"languages\": [\"spanish\", ...] | null,\n" +
       "  \"distance\": {\"direction\": \"closer\"|\"wider\"} | null,\n" +
       "  \"experienceYears\": {\"min\": <number>} | null,\n" +
-      "  \"summary\": \"one short phrase Rosaly can repeat back, e.g. 'cheaper ones with dementia experience'\"\n" +
+      "  \"summary\": \"one short phrase RosalyCares can repeat back, e.g. 'cheaper ones with dementia experience'\"\n" +
       "}\n\n" +
       "If NO (selection like \"1\", question, off-topic), reply with: {\"isRefilter\": false}\n" +
       "Only include fields the user explicitly mentioned. Use null for fields they didn't mention. " +

@@ -41,7 +41,7 @@ export const AdminOpenSessions: React.FC<Props> = ({ onOpen, onToast }) => {
   };
 
   return (
-    <div className="p-5 max-w-4xl">
+    <div className="h-full overflow-y-auto"><div className="p-5 max-w-4xl">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="font-bold text-slate-900 text-lg">Open sessions</h3>
@@ -80,7 +80,7 @@ export const AdminOpenSessions: React.FC<Props> = ({ onOpen, onToast }) => {
           </li>
         ))}
       </ul>
-    </div>
+    </div></div>
   );
 };
 

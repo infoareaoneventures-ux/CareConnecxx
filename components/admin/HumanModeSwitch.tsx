@@ -16,7 +16,7 @@ interface Props {
 }
 
 const fmt = (iso?: string) => iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-const REASONS: Record<string, string> = { admin: 'by the team', low_confidence: "Rosaly wasn't sure enough to answer", asked_for_human: 'they asked for a person' };
+const REASONS: Record<string, string> = { admin: 'by the team', low_confidence: "RosalyCares wasn't sure enough to answer", asked_for_human: 'they asked for a person' };
 
 export const HumanModeSwitch: React.FC<Props> = ({ uid, role, personName, onToast }) => {
   const { currentUser: ctxUser, adminUser } = useCareConnex();
@@ -40,7 +40,7 @@ export const HumanModeSwitch: React.FC<Props> = ({ uid, role, personName, onToas
       adminService.watchAdminAssistRequest(id, ({ error }) => {
         setBusy(false);
         if (error) onToast(error, 'error');
-        else onToast(next ? `Rosaly is quiet for ${first} — reply from the Messages tab` : `Rosaly is replying to ${first} again`, 'success');
+        else onToast(next ? `RosalyCares is quiet for ${first} — reply from the Messages tab` : `RosalyCares is replying to ${first} again`, 'success');
       });
     } catch {
       setBusy(false);
@@ -57,16 +57,16 @@ export const HumanModeSwitch: React.FC<Props> = ({ uid, role, personName, onToas
             <strong>Human mode</strong> since {fmt(fields?.humanModeSince)}{fields?.humanModeByName ? ` · ${fields.humanModeByName}` : ''}{fields?.humanModeReason ? ` · ${REASONS[fields.humanModeReason] ?? fields.humanModeReason}` : ''}
             {typeof fields?.humanModeUnread === 'number' && fields.humanModeUnread > 0 && <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded-full bg-rose-600 text-white">{fields.humanModeUnread} unanswered</span>}
           </span>
-          <span className="text-xs text-rose-700 hidden md:inline">Rosaly is not replying to {first}. Answer from the Messages tab.</span>
+          <span className="text-xs text-rose-700 hidden md:inline">RosalyCares is not replying to {first}. Answer from the Messages tab.</span>
           <button onClick={() => flip(false)} disabled={busy}
             className="ml-auto inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-lg border border-rose-300 bg-white text-rose-800 hover:bg-rose-100 disabled:opacity-50">
-            {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Bot className="w-3 h-3" />} Back to Rosaly
+            {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Bot className="w-3 h-3" />} Back to RosalyCares
           </button>
         </>
       ) : (
         <>
           <Bot className="w-4 h-4 text-slate-500 shrink-0" />
-          <span className="text-slate-700">Rosaly is replying to {first}.{fields?.humanModeEndedAt ? ` Last human session ended ${fmt(fields.humanModeEndedAt)}.` : ''}</span>
+          <span className="text-slate-700">RosalyCares is replying to {first}.{fields?.humanModeEndedAt ? ` Last human session ended ${fmt(fields.humanModeEndedAt)}.` : ''}</span>
           <button onClick={() => flip(true)} disabled={busy}
             className="ml-auto inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50">
             {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserRound className="w-3 h-3" />} Hand to human

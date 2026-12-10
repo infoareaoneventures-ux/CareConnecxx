@@ -54,7 +54,7 @@ const BANNED_PATTERNS: Array<{ pattern: RegExp; replacement: string }> = [
   { pattern: /\bhow can I help(?: you)?(?: today)?\??/gi, replacement: "What should I check first?" },
   { pattern: /\bwhat can I help you with\??/gi, replacement: "What should I check first?" },
   { pattern: /\b(?:an?\s+)?AI care assistant\b/gi, replacement: "care coordinator" },
-  { pattern: /\b(?:virtual assistant|chatbot|bot)\b/gi, replacement: "Rosaly" },
+  { pattern: /\b(?:virtual assistant|chatbot|bot)\b/gi, replacement: "RosalyCares" },
   { pattern: /\b(?:the support team|our team) will respond(?: within [^.?!]+)?[.?!]?/gi, replacement: "I opened this for review." },
   { pattern: /\bour team will follow up(?: within [^.?!]+)?[.?!]?/gi, replacement: "I flagged this for review." },
   { pattern: /\bour team will help resolve it[.?!]?/gi, replacement: "I flagged this for review." },

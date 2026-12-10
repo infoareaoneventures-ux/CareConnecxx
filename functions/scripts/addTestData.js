@@ -95,7 +95,7 @@ async function addTestData() {
   }
 
   console.log('\n✅ All test data added successfully!');
-  console.log('\nNow test Rosaly by sending "Find a caregiver" to your WhatsApp number.');
+  console.log('\nNow test RosalyCares by sending "Find a caregiver" to your WhatsApp number.');
   process.exit(0);
 }
 

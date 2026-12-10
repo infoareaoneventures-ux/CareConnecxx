@@ -55,7 +55,7 @@ export const AdminSendLinks: React.FC<Props> = ({ uid, role, onToast }) => {
           onToast(error, 'error');
         } else {
           setOutcomes((o) => ({ ...o, [kind]: { sentAt: new Date().toISOString() } }));
-          onToast('Link sent by Rosaly', 'success');
+          onToast('Link sent by RosalyCares', 'success');
         }
       });
     } catch {
@@ -67,7 +67,7 @@ export const AdminSendLinks: React.FC<Props> = ({ uid, role, onToast }) => {
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-5">
       <h3 className="font-semibold text-slate-900 mb-1">Send a link</h3>
-      <p className="text-xs text-slate-500 mb-3">These steps stay with the person. Rosaly texts the link to their phone, the same one she sends on her own.</p>
+      <p className="text-xs text-slate-500 mb-3">These steps stay with the person. RosalyCares texts the link to their phone, the same one she sends on her own.</p>
       <div className="space-y-2">
         {LINKS[role].map(({ kind, label }) => {
           const o = outcomes[kind] ?? {};

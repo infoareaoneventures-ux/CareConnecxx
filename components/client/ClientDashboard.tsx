@@ -46,7 +46,7 @@ async function geocodeLocation(query: string): Promise<{ lat: number; lng: numbe
     const timer = setTimeout(() => controller.abort(), 3000);
     const res = await fetch(
       `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=us`,
-      { headers: { 'Accept-Language': 'en', 'User-Agent': 'Rosaly/1.0' }, signal: controller.signal }
+      { headers: { 'Accept-Language': 'en', 'User-Agent': 'RosalyCares/1.0' }, signal: controller.signal }
     ).finally(() => clearTimeout(timer));
     const arr = await res.json();
     if (Array.isArray(arr) && arr[0]?.lat && arr[0]?.lon) {
@@ -169,7 +169,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ onNavigate }) 
   const [clientAllPosts, setClientAllPosts] = useState<any[]>([]);
   const [allInterviews, setAllInterviews] = useState<any[]>([]);
   const [careRequestTab, setCareRequestTab] = useState<'posts' | 'interviews'>('posts');
-  const [todayBookingTab, setTodayBookingTab] = useState<'active' | 'upcoming'>('upcoming');
+  // null until the user picks a tab: then Active when a visit is in progress, else Upcoming.
+  const [pickedTodayBookingTab, setTodayBookingTab] = useState<'active' | 'upcoming' | null>(null);
   const [ivFilter, setIvFilter] = useState<'pending' | 'accepted' | 'completed'>('pending');
   const [bookingTab, setBookingTab] = useState<'pending' | 'upcoming'>('pending');
   const currentUser = authService.getCurrentUser();
@@ -897,6 +898,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ onNavigate }) 
                 const upcomingTab = [...activeShifts]
                   .filter((s: any) => s.date === todayStr && s.status === 'scheduled')
                   .sort((a: any, b: any) => (a.startTime || '').localeCompare(b.startTime || ''));
+                const todayBookingTab = pickedTodayBookingTab ?? (activeTab.length > 0 ? 'active' : 'upcoming');
                 const tabShifts = todayBookingTab === 'active' ? activeTab : upcomingTab;
                 const renderShift = (shift: any) => {
                   const ds = shiftDisplayStatus(shift);

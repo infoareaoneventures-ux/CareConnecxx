@@ -291,7 +291,7 @@ describe("conversation quality detectors", () => {
 
   it.each([
     "Please contact support for that.",
-    "The Rosaly team will follow up.",
+    "The RosalyCares team will follow up.",
     "I'd recommend reaching out to our team.",
   ])("flags support deflection %p", (input) => {
     expect(detectSupportDeflection(input)).toBe(true);
@@ -469,7 +469,7 @@ describe("WARMTH_REFLECTION_OPENERS", () => {
 });
 
 describe("memory source priority prompt", () => {
-  it("instructs Rosaly to prefer fresh tool/user facts over stale long-term memory", () => {
+  it("instructs RosalyCares to prefer fresh tool/user facts over stale long-term memory", () => {
     const prompt = buildClientSystemPrompt(
       { name: "Anita", needs: ["companionship"] },
       [],
@@ -625,7 +625,7 @@ describe("buildCaregiverCoreContext", () => {
     expect(out).toContain("payout account connected");
   });
 
-  it("tells Rosaly the availability snapshot may be stale and which tools to use", () => {
+  it("tells RosalyCares the availability snapshot may be stale and which tools to use", () => {
     const out = buildCaregiverCoreContext(fullDoc);
     expect(out).toContain("get_caregiver_info");
     expect(out).toContain("update_caregiver_availability");
@@ -680,7 +680,7 @@ describe("buildClientCoreContext", () => {
     expect(out).not.toContain("subscription canceling");
   });
 
-  it("flags when there's no recovery email on file, so Rosaly knows before offering a phone/email change", async () => {
+  it("flags when there's no recovery email on file, so RosalyCares knows before offering a phone/email change", async () => {
     qaHarness.usersState.doc = { verified: true };
     const out = await buildClientCoreContext("client-1", null, {});
     expect(out).toContain("recovery email NOT on file");
@@ -1687,6 +1687,6 @@ describe("detectUnsentRelayClaim", () => {
 describe("detectSupportDeflection and the new name", () => {
   it("still catches a punt that uses the new name", async () => {
     const { detectSupportDeflection } = await import("./qaAgent");
-    expect(detectSupportDeflection("Please contact Rosaly about that.")).toBe(true);
+    expect(detectSupportDeflection("Please contact RosalyCares about that.")).toBe(true);
   });
 });

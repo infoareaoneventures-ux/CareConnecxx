@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Clock, X, Plus, Trash2 } from 'lucide-react';
 import { shiftHoursService } from '../../services/api';
 import { isOfflinePaymentMethod, paymentMethodLabel } from '../../types';
+import { ShiftTimesEditor, differsFromRecorded, fmtDuration, hoursBetween } from './ShiftTimesEditor';
 
 // ── types ─────────────────────────────────────────────────────────────────────
 
@@ -104,27 +105,20 @@ function scheduledWindowMs(shift: CompletedShift): { start: number; end: number 
   return { start: startMs, end: endMs };
 }
 
-function fmtDuration(hours: number): string {
-  const totalSecs = Math.round(hours * 3600);
-  const h = Math.floor(totalSecs / 3600);
-  const m = Math.floor((totalSecs % 3600) / 60);
-  const s = totalSecs % 60;
-  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
 // ── component ─────────────────────────────────────────────────────────────────
 
 export const SubmitShiftHoursModal: React.FC<Props> = ({ shift, onClose, onSubmitted, onError }) => {
-  const { startIso, endIso } = useMemo(() => defaultStartEnd(shift), [shift]);
+  // The visit's clock-in / clock-out are the starting point; the care provider can change them (2026-12-10).
+  // A visit logged by hand has no system record to compare against.
+  const recorded = useMemo(() => defaultStartEnd(shift), [shift]);
+  const hasRecord = !shift.loggedManually && !!recorded.startIso && !!recorded.endIso;
+  const [{ startIso, endIso }, setTimes] = useState(recorded);
   const [lineItems, setLineItems] = useState<LineItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
-  const totalHours = useMemo(() => {
-    const s = new Date(startIso).getTime();
-    const e = new Date(endIso).getTime();
-    if (!isFinite(s) || !isFinite(e) || e <= s) return 0;
-    return (e - s) / 3_600_000;
-  }, [startIso, endIso]);
+  const totalHours = hoursBetween(startIso, endIso);
+  const hoursEdited = hasRecord && differsFromRecorded(startIso, endIso, recorded.startIso, recorded.endIso);
+  const endsInFuture = new Date(endIso).getTime() > Date.now() + 60_000;
 
   const basePay = shift.rate ? totalHours * shift.rate : null;
   const lineItemsTotal = lineItems.reduce((sum, li) => sum + (Number(li.amount) || 0), 0);
@@ -148,8 +142,10 @@ export const SubmitShiftHoursModal: React.FC<Props> = ({ shift, onClose, onSubmi
   // Same threshold rule as the server (shiftBillingPolicy): gross total over $500
   // waits for the client even with no extra charges and on-time hours.
   const isOverThreshold = grandTotal != null && grandTotal > EXPLICIT_APPROVAL_THRESHOLD_DOLLARS;
-  const needsExplicitApproval = hasLineItems || isOutsideScheduledWindow || isOverThreshold;
-  const explicitApprovalReason = hasLineItems
+  const needsExplicitApproval = hoursEdited || hasLineItems || isOutsideScheduledWindow || isOverThreshold;
+  const explicitApprovalReason = hoursEdited
+    ? 'hours changed from what was recorded at the visit'
+    : hasLineItems
     ? 'submissions with extra charges'
     : isOutsideScheduledWindow
       ? "hours that don't match the scheduled time"
@@ -173,6 +169,7 @@ export const SubmitShiftHoursModal: React.FC<Props> = ({ shift, onClose, onSubmi
 
   const onConfirm = async () => {
     if (totalHours <= 0) { onError('End time must be after start time.'); return; }
+    if (endsInFuture) { onError("Hours can't end in the future."); return; }
     const missingType = lineItems.find(li => !li.type);
     if (missingType) { onError('Please select a type for each additional charge.'); return; }
     const missingAmount = lineItems.find(li => li.amount <= 0);
@@ -218,40 +215,16 @@ export const SubmitShiftHoursModal: React.FC<Props> = ({ shift, onClose, onSubmi
         </div>
 
         <div className="px-6 py-5 space-y-5">
-          {/* Times — read-only, sourced from actual clock-in/out */}
+          {/* Times — start from the visit's clock-in / clock-out, editable */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Hours worked</p>
-            </div>
-
-            <div className="bg-slate-50 rounded-xl px-4 py-3 space-y-2">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-slate-400 mb-0.5">Clock in</p>
-                  <p className="text-sm font-semibold text-slate-800">
-                    {new Date(startIso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    {new Date(startIso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-400 mb-0.5">Clock out</p>
-                  <p className="text-sm font-semibold text-slate-800">
-                    {new Date(endIso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    {new Date(endIso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </p>
-                </div>
-              </div>
-              <div className="border-t border-slate-200 pt-2 flex items-center justify-between">
-                <span className="text-sm text-slate-500">Duration</span>
-                <div className="text-right">
-                  <span className="text-lg font-bold text-slate-900">{fmtDuration(totalHours)}</span>
-                </div>
-              </div>
-            </div>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Hours worked</p>
+            <ShiftTimesEditor
+              startIso={startIso}
+              endIso={endIso}
+              recordedStartIso={hasRecord ? recorded.startIso : null}
+              recordedEndIso={hasRecord ? recorded.endIso : null}
+              onChange={setTimes}
+            />
           </div>
 
           {/* Line items */}
@@ -401,7 +374,7 @@ export const SubmitShiftHoursModal: React.FC<Props> = ({ shift, onClose, onSubmi
           </button>
           <button
             onClick={onConfirm}
-            disabled={submitting || totalHours <= 0 || lineItems.some(li => !li.type || li.amount <= 0 || (li.type === 'custom' && !li.label.trim()))}
+            disabled={submitting || totalHours <= 0 || endsInFuture || lineItems.some(li => !li.type || li.amount <= 0 || (li.type === 'custom' && !li.label.trim()))}
             className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white font-medium hover:bg-primary-700 disabled:opacity-50"
           >
             {submitting ? 'Submitting…' : 'Submit'}

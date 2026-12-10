@@ -176,11 +176,11 @@ describe("stripeConnectWebhook — payoutNotice (bell ⇄ text)", () => {
     const { payoutNotice } = await import("./stripeConnectWebhook");
     const r = await payoutNotice("cg-1", "evt_po_1", "po_1", "payout_paid", "Payout Arrived",
       "Your payout of $120.00 has been deposited to your bank account.",
-      "Rosaly: Your payout of $120.00 has been deposited to your bank account. It's under Payout history on your Payments page.");
+      "RosalyCares: Your payout of $120.00 has been deposited to your bank account. It's under Payout history on your Payments page.");
 
     expect(r).toEqual({ text: true, bell: true });
     expect(lockstep.order).toEqual(["text", "bell"]);
-    expect(lockstep.sends).toEqual([{ userId: "cg-1", text: expect.stringContaining("Rosaly: Your payout of $120.00") }]);
+    expect(lockstep.sends).toEqual([{ userId: "cg-1", text: expect.stringContaining("RosalyCares: Your payout of $120.00") }]);
     expect(lockstep.bells).toEqual([{
       sourcePath: "caregivers/cg-1", eventId: "evt_po_1", recipientId: "cg-1", transitionType: "payout_paid",
       type: "payout_paid", title: "Payout Arrived", body: "Your payout of $120.00 has been deposited to your bank account.", data: { payoutId: "po_1" },
@@ -192,7 +192,7 @@ describe("stripeConnectWebhook — payoutNotice (bell ⇄ text)", () => {
     const { payoutNotice } = await import("./stripeConnectWebhook");
     const r = await payoutNotice("cg-1", "evt_po_2", "po_2", "payout_failed", "Payout Failed",
       "Your payout of $120.00 could not be deposited. Please check your bank account details.",
-      "Rosaly: Your payout of $120.00 could not be deposited. Please check your bank account details. Reply SETUP for your Stripe link to update them.");
+      "RosalyCares: Your payout of $120.00 could not be deposited. Please check your bank account details. Reply SETUP for your Stripe link to update them.");
 
     expect(r).toEqual({ text: false, bell: false });
     expect(lockstep.sends).toHaveLength(1);
@@ -202,7 +202,7 @@ describe("stripeConnectWebhook — payoutNotice (bell ⇄ text)", () => {
   it("the one exception: a care provider who texted STOP keeps the bell — the site is her only channel", async () => {
     lockstep.smsResult = { success: false, error: "Recipient has opted out of SMS notifications" };
     const { payoutNotice } = await import("./stripeConnectWebhook");
-    const r = await payoutNotice("cg-1", "evt_po_3", "po_3", "payout_paid", "Payout Arrived", "Your payout of $50.00 has been deposited to your bank account.", "Rosaly: …");
+    const r = await payoutNotice("cg-1", "evt_po_3", "po_3", "payout_paid", "Payout Arrived", "Your payout of $50.00 has been deposited to your bank account.", "RosalyCares: …");
 
     expect(r).toEqual({ text: false, bell: true });
     expect(lockstep.bells).toHaveLength(1);

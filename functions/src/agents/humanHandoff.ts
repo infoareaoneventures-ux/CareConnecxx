@@ -35,7 +35,7 @@ export const HUMAN_HANDOFF_COPY =
 // 2026-09-27 (founder): the old note read "Evia wasn't confident enough to
 // answer this and told them a teammate would follow up. Their message: …".
 export function handoffRoomNote(userText: string): string {
-  return `Rosaly looped in a teammate to double-check this — they'll reply here. Your message: "${String(userText).slice(0, 500)}"`;
+  return `RosalyCares looped in a teammate to double-check this — they'll reply here. Your message: "${String(userText).slice(0, 500)}"`;
 }
 
 export const HUMAN_HANDOFF_HELD_COPY =

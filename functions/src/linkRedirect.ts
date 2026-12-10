@@ -23,12 +23,12 @@ const db = admin.firestore();
 
 const CARD_META: Record<string, { title: string; description: string }> = {
   verify: {
-    title:       "Quick identity check — Rosaly",
-    description: "A 30-second identity check keeps every family and care provider on Rosaly real and safe. Tap to continue securely.",
+    title:       "Quick identity check — RosalyCares",
+    description: "A 30-second identity check keeps every family and care provider on RosalyCares real and safe. Tap to continue securely.",
   },
   pay: {
-    title:       "Start your Rosaly membership",
-    description: "Activate your membership so Rosaly can start coordinating care — scheduling, updates, and your care team in one place.",
+    title:       "Start your RosalyCares membership",
+    description: "Activate your membership so RosalyCares can start coordinating care — scheduling, updates, and your care team in one place.",
   },
 };
 
@@ -71,7 +71,7 @@ export function buildRedirectHtml(
   </style>
 </head>
 <body>
-  <img class="logo" src="${escapeHtml(meta.image)}" alt="Rosaly" />
+  <img class="logo" src="${escapeHtml(meta.image)}" alt="RosalyCares" />
   <p>${d}</p>
   <p><a href="${u}">Continue&nbsp;→</a></p>
   <script>window.location.replace(${JSON.stringify(targetUrl)});</script>

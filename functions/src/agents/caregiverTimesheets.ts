@@ -59,6 +59,7 @@ export const STATUS_LABEL: Record<string, string> = {
 };
 const HISTORY_ACTION_LABEL: Record<string, string> = {
   submitted: "Submitted by care provider",
+  hours_edited: "Care provider changed hours",
   proposed_correction: "Client proposed correction",
   counter_proposed: "Care Provider sent counter",
   accepted: "Accepted",
@@ -428,7 +429,7 @@ export interface SubmitHoursFlowData {
 }
 // How every figure on the Timesheets page is worked out — briefed with any mid-flow question (live 2026-10-11:
 // "Is the base correct" was answered with guesses about mattresses).
-const MONEY_FACTS = "Base pay = the time between the start and end shown × the hourly rate (the page calls it Base pay). Additional charges (mileage, supplies, overtime, a custom item) are flat amounts the care provider entered and are added on top. The total = base pay + additional charges. The family's card is billed that total plus Rosaly's service fee; the care provider receives the total.";
+const MONEY_FACTS = "Base pay = the time between the start and end shown × the hourly rate (the page calls it Base pay). Additional charges (mileage, supplies, overtime, a custom item) are flat amounts the care provider entered and are added on top. The total = base pay + additional charges. The family's card is billed that total plus RosalyCares' service fee; the care provider receives the total.";
 const modalHeader = (d: SubmitHoursFlowData) => `Submit hours worked — ${d.clientName} · ${shortDate(Date.parse(d.startIso))}`;
 const basePayLine = (d: SubmitHoursFlowData) => `Base pay (${dur(d.totalHours)} @ $${d.rate}/hr) ${money(d.totalHours * d.rate)}`;
 const ITEMS_Q = (d: SubmitHoursFlowData) => [
@@ -503,7 +504,7 @@ const ENDTIME_Q = (d: SubmitHoursFlowData) =>
   `${d.scheduledEndMs ? ` (it was scheduled to end ${clock(d.scheduledEndMs)})` : ""}. What time did you actually finish on ${shortDate(Date.parse(d.startIso))}? For example 8:30 AM. (Say cancel to leave it under Unsubmitted.)`;
 /** "I left around 8:30" → "08:30" (24 h) or null when no clock time is in the text. */
 async function parseFinishTime(text: string): Promise<string | null> {
-  const raw = await parse('The care provider is telling Rosaly what time they actually finished a visit. Reply with ONLY the time as 24-hour HH:MM (for example 08:30 or 17:45). If there is no clock time in the message, reply NONE.', text);
+  const raw = await parse('The care provider is telling RosalyCares what time they actually finished a visit. Reply with ONLY the time as 24-hour HH:MM (for example 08:30 or 17:45). If there is no clock time in the message, reply NONE.', text);
   const m = raw.trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
   return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
 }
@@ -668,7 +669,7 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
       return true;
     })) return;
     else {
-      const v = await parse("Rosaly showed the care provider the hours summary and asked \"Want me to submit this?\". Classify: SUBMIT (yes / go ahead / send it / submit), CANCEL (no / hold off / never mind / cancel), or OTHER (a question / a change).", text);
+      const v = await parse("RosalyCares showed the care provider the hours summary and asked \"Want me to submit this?\". Classify: SUBMIT (yes / go ahead / send it / submit), CANCEL (no / hold off / never mind / cancel), or OTHER (a question / a change).", text);
       action = v.toUpperCase().startsWith("SUBMIT") ? "submit" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
     }
     if (action === "cancel") return cancelled();
@@ -826,7 +827,7 @@ export async function handleReviewCorrectionFlowStep(phone: string, chatId: stri
     else if (norm === "CANCEL") action = "cancel";
     else if (await isBackOutRequest(text, q)) action = "cancel";
     else {
-      const v = await parse("Rosaly showed the care provider the family's corrected hours and asked whether they want to accept them or send a counter. Classify: ACCEPT (yes / take it / that's fine / accept), COUNTER (no / counter / I want to send different hours), CANCEL (never mind / not now), or OTHER (a question).", text);
+      const v = await parse("RosalyCares showed the care provider the family's corrected hours and asked whether they want to accept them or send a counter. Classify: ACCEPT (yes / take it / that's fine / accept), COUNTER (no / counter / I want to send different hours), CANCEL (never mind / not now), or OTHER (a question).", text);
       action = v.toUpperCase().startsWith("ACCEPT") ? "accept" : v.toUpperCase().startsWith("COUNTER") ? "counter" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
     }
     if (action === "cancel") return cancelled();
@@ -897,7 +898,7 @@ export async function handleReviewCorrectionFlowStep(phone: string, chatId: stri
     // The note IS an objection ("I stayed to settle her for her nap"), so the generic isQuestionOrOther — which treats any
     // objection as "not an answer" — echoed it back and the next text became the note (live 2026-11-22). Classify the
     // reply as the note itself, a question to Evia, or a decline, like the log-hours note step does.
-    const kind = await parse(`A care provider disagreed with the family's proposed hours and was asked: "${C_NOTE_Q}" Classify their reply: NOTE if the message is the note itself (their reason or explanation, even if it pushes back), QUESTION if they are asking Rosaly something or it is unrelated, NONE if they are declining to add one ("nothing", "nope", "I'm good"). Reply with ONE word.`, text);
+    const kind = await parse(`A care provider disagreed with the family's proposed hours and was asked: "${C_NOTE_Q}" Classify their reply: NOTE if the message is the note itself (their reason or explanation, even if it pushes back), QUESTION if they are asking RosalyCares something or it is unrelated, NONE if they are declining to add one ("nothing", "nope", "I'm good"). Reply with ONE word.`, text);
     if (kind.toUpperCase().startsWith("NONE")) return next({}, "rc_confirm", C_CONFIRM_Q(data));
     if (kind.toUpperCase().startsWith("Q")) { await sendMessage(chatId, await answerMidFlow(text, C_NOTE_Q, { facts: `${REVIEW_FACTS(data)} The note goes to the family with the counter, in the care provider's own words.` })); return; }
     return next({ note: text.trim().slice(0, 500) }, "rc_confirm", C_CONFIRM_Q({ ...data, note: text.trim() }));
@@ -909,7 +910,7 @@ export async function handleReviewCorrectionFlowStep(phone: string, chatId: stri
     else if (norm === "CANCEL" || norm === "NO") action = "cancel";
     else if (await isBackOutRequest(text, q)) action = "cancel";
     else {
-      const v = await parse("Rosaly showed the care provider their counter and asked \"Want me to send this counter to the family?\". Classify: SEND (yes / go ahead / send it), CANCEL (no / hold off / never mind), or OTHER.", text);
+      const v = await parse("RosalyCares showed the care provider their counter and asked \"Want me to send this counter to the family?\". Classify: SEND (yes / go ahead / send it), CANCEL (no / hold off / never mind), or OTHER.", text);
       action = v.toUpperCase().startsWith("SEND") ? "send" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
     }
     if (action === "cancel") return cancelled();

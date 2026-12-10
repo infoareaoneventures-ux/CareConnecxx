@@ -378,7 +378,8 @@ export async function sendCaregiverTimesheets(phone: string, chatId: string, car
   await sendMessage(chatId, r.text);
   const list: LastTimesheetList = { at: new Date().toISOString(), chip, items: r.items, offset: from + r.shown, total: chip === "unsubmitted" ? tab.submittable.length : chip === "pending" ? tab.pending.length : tab.history.length };
   await db.collection("agent_sessions").doc(phone).set({ lastTimesheetList: list }, { merge: true }).catch(() => {});
-  return { sent: true, chip, count: r.shown, remaining: r.remaining, items: r.items, badge: tab.submittable.length + tab.corrections.length };
+  // Named counts, not the page's combined nav badge: a bare "badge: 2" (1 unsubmitted + 1 correction) reads as "2 unsubmitted".
+  return { sent: true, chip, count: r.shown, remaining: r.remaining, items: r.items, unsubmittedCount: tab.submittable.length, correctionsWaiting: tab.corrections.length };
 }
 
 /** SUBMIT n / REVIEW n / DETAILS n / VIEW n → the document the last texted list named. */

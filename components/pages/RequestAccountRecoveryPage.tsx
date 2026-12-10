@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { submitAccountAction } from '../../services/accountActionQueue';
 import { TaskPageBar } from '../auth/TaskPageBar';
+import { BrandWordmark } from '../ui/BrandWordmark';
 import { Footer } from '../landing/Footer';
 
 // "Trouble signing in?" destination — mounted at both /client/forgot-password
@@ -39,7 +40,7 @@ export default function RequestAccountRecoveryPage() {
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-16">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center space-y-2">
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">RosalyCares</div>
+          <BrandWordmark height={36} className="mx-auto" />
         </div>
 
         {sent ? (

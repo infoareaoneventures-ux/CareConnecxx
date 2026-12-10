@@ -7,7 +7,7 @@ import {
   Briefcase, X, MoreHorizontal, HelpCircle,
 } from 'lucide-react';
 import { NotificationDropdown } from '../ui/NotificationDropdown';
-import { BloomMark } from '../ui/BloomMark';
+import { BrandWordmark } from '../ui/BrandWordmark';
 
 const FIND_CARE_ROUTES = ['/client/find-care-providers', '/client/browse-caregivers', '/client/posts', '/client/post-job'];
 import { authService, dbService } from '../../services/api';
@@ -118,10 +118,7 @@ export const ClientNavigation: React.FC = () => {
 
           {/* Logo */}
           <div className="flex items-center cursor-pointer flex-shrink-0" onClick={() => navigate('/client/dashboard')}>
-            <div className="w-8 h-8 bg-ink-900 rounded-lg flex items-center justify-center mr-2">
-              <BloomMark className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-display font-bold text-ink-900">RosalyCares</span>
+            <BrandWordmark height={28} />
           </div>
 
           {/* Desktop nav */}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { submitAccountAction } from '../../services/accountActionQueue';
-import { BloomMark } from '../ui/BloomMark';
+import { BrandWordmark } from '../ui/BrandWordmark';
 
 // Destination of the link emailed by v1-requestPhoneChange. The email click
 // already proved account ownership — the OTP step here only catches a
@@ -69,10 +69,7 @@ export default function VerifyPhoneChangePage() {
     <div className="min-h-screen bg-paper-50 text-ink-900 flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-paper-100 border hairline flex items-center justify-center mx-auto">
-            <BloomMark className="w-6 h-6 text-ink-900" />
-          </div>
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">RosalyCares</div>
+          <BrandWordmark height={36} className="mx-auto" />
         </div>
 
         {step === 'expired' && (

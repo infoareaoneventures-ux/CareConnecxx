@@ -11,7 +11,7 @@ interface HeroSectionProps {
 // The landing page's first section. No claims: the headline and sub-line say
 // what the product does, the small line states the two memberships from
 // utils/pricing.ts (never a hand-typed amount). 2026-12-03: the text product
-// is SHOWN (TextPreview: Rosaly' real questions, replies labelled as
+// is SHOWN (TextPreview: RosalyCares' real questions, replies labelled as
 // examples) and families can start by texting (TextEviacaresLink); the care
 // provider door moved into the small line so the hero keeps one primary action.
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {

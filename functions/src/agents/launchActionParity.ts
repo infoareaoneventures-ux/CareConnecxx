@@ -190,7 +190,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: "get_upcoming_appointments",
     promptActor: "any",
     status: "shipped",
-    notes: "Used by Rosaly recipe discovery for next-visit briefing and visit confirmation context.",
+    notes: "Used by RosalyCares recipe discovery for next-visit briefing and visit confirmation context.",
   },
   {
     id: "client-view-care-team",
@@ -201,12 +201,12 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: "get_care_team",
     promptActor: "any",
     status: "shipped",
-    notes: "Used by Rosaly recipe discovery for next-visit and who-is-coming answers.",
+    notes: "Used by RosalyCares recipe discovery for next-visit and who-is-coming answers.",
   },
   {
     id: "client-review-cara-memory",
     actor: "client",
-    action: "Review what Rosaly remembers",
+    action: "Review what RosalyCares remembers",
     webSurface: "n/a",
     collection: "n/a",
     tool: "cara_knows",
@@ -217,7 +217,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
   {
     id: "client-update-cara-memory",
     actor: "client",
-    action: "Correct or update Rosaly memory",
+    action: "Correct or update RosalyCares memory",
     webSurface: "n/a",
     collection: "n/a",
     tool: "update_memory_file",
@@ -274,7 +274,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
   {
     id: "client-delete-memory-file",
     actor: "client",
-    action: "Delete a Rosaly memory file (content + search index)",
+    action: "Delete a RosalyCares memory file (content + search index)",
     webSurface: "n/a",
     collection: "n/a",
     tool: "delete_memory_file",
@@ -302,7 +302,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: "set_block_status",
     promptActor: "caregiver",
     status: "shipped",
-    notes: "Same tool as the family side (2026-09-30); like the page, not offered for a care-team contact or the Rosaly team thread.",
+    notes: "Same tool as the family side (2026-09-30); like the page, not offered for a care-team contact or the RosalyCares team thread.",
   },
 
   // ── Caregiver (R2) ────────────────────────────────────────────────────────
@@ -558,6 +558,17 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     notes: "2026-10-01: the modal as a scripted flow — clock in/out are the visit's own stamps (read-only on the page too), additional charges asked, the page's payment note, then SUBMIT runs shiftHours.ts submitShiftHoursAs (the callable's own body: validation, createValidatedShiftHours*, the approval outbox) and texts the page's toast.",
   },
   {
+    id: "caregiver-edit-submitted-hours",
+    actor: "caregiver",
+    action: "Change hours already submitted, before the family responds",
+    webSurface: "components/caregiver/CaregiverPaymentsPage.tsx",
+    collection: "shiftHours",
+    tool: null,
+    promptActor: null,
+    status: "blocker",
+    notes: "2026-12-10: site only for now — shiftHours.ts editSubmittedShiftHoursAs (pending_client_review only; history entry, fresh approval text, no auto-approve when the hours differ from the recorded clock-in/out). A text flow would call the same function; not built yet.",
+  },
+  {
     id: "caregiver-respond-hour-correction",
     actor: "caregiver",
     action: "Respond to a shift-hour correction (Review & Respond)",
@@ -790,7 +801,7 @@ export const LAUNCH_ACTION_PARITY: readonly LaunchAction[] = [
     tool: null,
     promptActor: null,
     status: "non-goal",
-    notes: "R7 — Rosaly avoids medical advice and routes emergencies to 911 guidance.",
+    notes: "R7 — RosalyCares avoids medical advice and routes emergencies to 911 guidance.",
   },
   {
     id: "nongoal-raw-card-capture",

@@ -252,7 +252,7 @@ describe("strict write adapters", () => {
     expect(h.addMessages.mock.calls[0][1].messages[0]).toMatchObject({
       uuid:      "det-uuid-assistant-1",
       role:      "assistant",
-      name:      "Rosaly",
+      name:      "RosalyCares",
       createdAt: "2026-07-17T10:00:05.000Z",
       metadata: { careconnecxxMessageKey: "det-uuid-assistant-1" },
     });

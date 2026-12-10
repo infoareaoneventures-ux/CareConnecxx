@@ -82,7 +82,7 @@ export async function readRecapEdit(deps: FamilyIntakeDeps, text: string, d: Dat
   const people = rosterFromData(d).map((p) => (p.relationship === "self" ? "the account holder (you)" : `${p.name || personPhrase(p)} (${p.relationship})`)).join("; ");
   const raw = await deps.parseWithClaude(
     `Today is ${t.weekday}, ${t.iso}. The family was shown a summary of their care request and is changing something. People on the request: ${people || "none yet"}. ` +
-      (hint ? `Rosaly just asked them: "${hint}" — their message is the answer to that question. ` : "") +
+      (hint ? `RosalyCares just asked them: "${hint}" — their message is the answer to that question. ` : "") +
       "Extract ONLY what they are changing, as raw JSON with any of: " +
       '{"careFrequency":"occasional|part_time|full_time","startDate":"YYYY-MM-DD or ASAP","ongoing":true,"endDate":"YYYY-MM-DD","selectedDays":["MON"],"daysFlexible":true,"timeOfDay":["morning"],' +
       '"homeStreet":"","homeZipCode":"","sameAsHomeAddress":true,"street":"","zipCode":"","rate":0,"caregiversNeeded":0,"petsInHome":true,"smokingHousehold":false,"email":"",' +

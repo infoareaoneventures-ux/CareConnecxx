@@ -10,11 +10,12 @@ import { db, functions } from '../../lib/firebase';
 import { AdminAssistStrip } from './AdminAssistStrip';
 import { AdminSendLinks } from './AdminSendLinks';
 import { PersonAuditLog } from './PersonAuditLog';
+import { PersonNotes } from './PersonNotes';
 import { PersonMessages } from './PersonMessages';
 import { HumanModeSwitch } from './HumanModeSwitch';
 import { NameReviewCard } from './NameReviewCard';
 
-type Panel = 'profile' | 'appointments' | 'messages' | 'audit';
+type Panel = 'profile' | 'appointments' | 'messages' | 'notes' | 'audit';
 
 interface ClientRow extends AdminUser {
   isSuspended?: boolean;
@@ -258,7 +259,7 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
     setSending(true);
     try {
       await dbService.sendNotification(selected.uid, {
-        type: 'admin_message', title: 'Message from Rosaly',
+        type: 'admin_message', title: 'Message from RosalyCares',
         body: notifyMsg, message: notifyMsg, userId: selected.uid, isRead: false,
       });
       setNotifyMsg('');
@@ -287,7 +288,7 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
         error: null,
       });
     } catch (err) {
-      console.warn(`adminAdvanceQueue write failed — Rosaly not notified:`, err);
+      console.warn(`adminAdvanceQueue write failed — RosalyCares not notified:`, err);
     }
   };
 
@@ -455,7 +456,7 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
 
           {/* Sub-tabs */}
           <div className="bg-white border-b border-slate-200 flex px-5">
-            {(['profile', 'appointments', 'messages', 'audit'] as Panel[]).map(p => (
+            {(['profile', 'appointments', 'messages', 'notes', 'audit'] as Panel[]).map(p => (
               <button key={p} onClick={() => handlePanelSwitch(p)}
                 className={`px-4 py-3 text-sm font-medium capitalize border-b-2 transition-colors ${panel === p ? 'border-primary-600 text-primary-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
                 {p}
@@ -748,6 +749,8 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
             )}
 
             {panel === 'messages' && <PersonMessages uid={selected.uid} role="client" personName={selected.name || (selected as any).firstName || 'this client'} onToast={showToast} />}
+
+            {panel === 'notes' && <PersonNotes uid={selected.uid} role="client" onToast={showToast} />}
 
             {panel === 'audit' && <PersonAuditLog uid={selected.uid} phone={(selected as any).phone} />}
 

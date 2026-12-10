@@ -118,7 +118,7 @@ describe("edits at the recap — anything but the account holder's name; care ty
     expect((await readRecapEdit(d, "can you fix the day", BASE))?.ask).toBe("selectedDays");
     const hinted = deps(['{"selectedDays":["WED"]}']);
     expect((await readRecapEdit(hinted, "Wednesday", BASE, "Sure — which day(s) should it be?"))?.selectedDays).toEqual(["WED"]);
-    expect(String((hinted.parseWithClaude as any).mock.calls[0][0])).toContain('Rosaly just asked them: "Sure — which day(s) should it be?"');
+    expect(String((hinted.parseWithClaude as any).mock.calls[0][0])).toContain('RosalyCares just asked them: "Sure — which day(s) should it be?"');
   });
 
   it("'meal' next to Meal Preparation is not reported as an unknown service", async () => {

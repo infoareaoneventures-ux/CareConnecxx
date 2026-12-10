@@ -6,7 +6,9 @@ import Stripe from 'stripe';
 import { isOfflinePaymentMethod } from './billing/paymentMethods';
 import { TIMESHEET_AUTO_APPROVE_HOURS } from './config/slaConstants';
 import { timesheetAutoApprovalEnabled } from './config/featureFlags';
-import { createValidatedShiftHours, createValidatedShiftHoursFromShift, ValidatedShiftHoursError } from './billing/createValidatedShiftHours';
+import { bookedWindowMillis, createValidatedShiftHours, createValidatedShiftHoursFromShift, SUBMISSION_GRACE_MS, ValidatedShiftHoursError } from './billing/createValidatedShiftHours';
+import { hoursEditedFromRecorded, recordedClockTimes, RecordedHours } from './billing/recordedHours';
+import { autoApproveAtIso } from './config/slaConstants';
 import { claimShiftPaymentOperation, shiftPaymentOperationKey, updateShiftPaymentOperation } from './billing/paymentOperation';
 import { resolveShiftBillableAmount, sanitizeShiftLineItems, ShiftLineItem, serviceFeeCentsFor } from './billing/shiftBillingAmounts';
 import { formatClockTime } from './utils/scheduledTime';
@@ -126,6 +128,7 @@ export async function submitShiftHoursAs(uid: string, data: Partial<SubmitShiftH
   if (!shiftId || !startTime || !endTime) {
     throw new functions.https.HttpsError('invalid-argument', 'shiftId, startTime and endTime are required');
   }
+  assertHoursNotInFuture(endTime);
 
   // Additional charges are allowed through now (Hamse, 2026-08-23) — they used
   // to be rejected outright here, discarding the base hours too. Server-side
@@ -194,6 +197,7 @@ export async function submitShiftHoursAs(uid: string, data: Partial<SubmitShiftH
         })
       : await createValidatedShiftHours({
           appointmentId,
+          clockShiftId: appointmentId !== shiftId ? shiftId : undefined,
           actorUid: uid,
           submittedStartTime: startTime,
           submittedEndTime: endTime,
@@ -226,6 +230,195 @@ export async function submitShiftHoursAs(uid: string, data: Partial<SubmitShiftH
     }
     throw error;
   }
+}
+
+// Hours are editable now (2026-12-10), so the end can't be later than "now" (a minute's slack for clock skew).
+function assertHoursNotInFuture(endTime: string): void {
+  const endMs = Date.parse(endTime);
+  if (Number.isFinite(endMs) && endMs > Date.now() + 60_000) {
+    throw new functions.https.HttpsError('invalid-argument', "Hours can't end in the future");
+  }
+}
+
+/**
+ * Care provider changes hours they already submitted (2026-12-10), while the family hasn't acted
+ * on them yet (pending_client_review). The family's review starts over: new amounts, a fresh
+ * approval text, and — when the hours differ from what the system recorded — no auto-approve.
+ */
+export const editSubmittedShiftHours = functions.https.onCall(async (data, context) => {
+  if (!context.auth) {
+    throw new functions.https.HttpsError('unauthenticated', 'Must be authenticated');
+  }
+  const { resolveActingCallerUid, recordActedByCallable } = await import("./agents/adminAssist");
+  const { uid, actingAdminUid } = await resolveActingCallerUid(context.auth.uid, data);
+  const result = await editSubmittedShiftHoursAs(uid, data ?? {});
+  if (actingAdminUid) {
+    const appointmentId = String((data ?? {}).appointmentId ?? "");
+    await recordActedByCallable({ uid, adminUid: actingAdminUid, kind: "hours_edited", summary: "changed your submitted hours for a visit", sourcePath: `shifts/${appointmentId}`, eventId: `hours_edit_${appointmentId}_${Date.now()}` })
+      .catch((err) => console.warn("editSubmittedShiftHours: acted record failed", err instanceof Error ? err.message : err));
+  }
+  return result;
+});
+
+export interface EditSubmittedShiftHoursInput { appointmentId: string; startTime: string; endTime: string }
+export async function editSubmittedShiftHoursAs(uid: string, data: Partial<EditSubmittedShiftHoursInput>) {
+  const { appointmentId, startTime, endTime } = data as EditSubmittedShiftHoursInput;
+  if (!appointmentId || !startTime || !endTime || !Number.isFinite(Date.parse(startTime)) || !Number.isFinite(Date.parse(endTime))) {
+    throw new functions.https.HttpsError('invalid-argument', 'appointmentId, startTime and endTime are required');
+  }
+  assertHoursNotInFuture(endTime);
+
+  const ref = db.collection('shiftHours').doc(appointmentId);
+  const outboxRef = db.collection('billingApprovalOutbox').doc(`${appointmentId}:approval-request:v1`);
+
+  const outcome = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new functions.https.HttpsError('not-found', 'Timesheet not found');
+    const sh = snap.data()!;
+    if (sh.caregiverId !== uid) throw new functions.https.HttpsError('permission-denied', 'Not your timesheet');
+    if (sh.status !== 'pending_client_review') {
+      throw new functions.https.HttpsError('failed-precondition', 'The family has already responded to these hours, so they can no longer be changed here.');
+    }
+    const visitId = typeof sh.shiftId === 'string' && sh.shiftId ? sh.shiftId : appointmentId;
+    const [shiftSnap, apptSnap] = await Promise.all([
+      tx.get(db.collection('shifts').doc(visitId)),
+      tx.get(db.collection('appointments').doc(appointmentId)),
+    ]);
+    const visit = (apptSnap.exists ? apptSnap.data() : null) ?? (shiftSnap.exists ? shiftSnap.data() : null) ?? {};
+
+    const sameInterval = Date.parse(String(sh.submittedStartTime ?? '')) === Date.parse(startTime)
+      && Date.parse(String(sh.submittedEndTime ?? '')) === Date.parse(endTime);
+    if (sameInterval) return { changed: false as const, sh };
+
+    // Timesheets from before 2026-12-10 carry no recorded times: read them from the visit.
+    const recorded: RecordedHours | null = typeof sh.recordedStartTime === 'string' && typeof sh.recordedEndTime === 'string'
+      ? { startIso: sh.recordedStartTime, endIso: sh.recordedEndTime, totalHours: Number(sh.recordedTotalHours ?? 0) }
+      : recordedClockTimes(apptSnap.exists ? apptSnap.data() : null) ?? (shiftSnap.exists ? recordedClockTimes(shiftSnap.data()) : null);
+    const hoursEdited = hoursEditedFromRecorded(recorded, startTime, endTime);
+
+    const amount = resolveBillableOrHttpsError({
+      startTime,
+      endTime,
+      bookedRateDollars: Number(sh.payRate),
+      lineItems: sh.lineItems,
+    });
+    const bookedWindow = bookedWindowMillis(visit);
+    const startMs = Date.parse(startTime);
+    const endMs = Date.parse(endTime);
+    const outsideScheduledWindow = !bookedWindow
+      || startMs < bookedWindow.start - SUBMISSION_GRACE_MS
+      || endMs > bookedWindow.end + SUBMISSION_GRACE_MS;
+    const requiresExplicitApproval = amount.requiresExplicitApproval || outsideScheduledWindow || hoursEdited;
+    const autoApproveAt = requiresExplicitApproval ? null : autoApproveAtIso();
+    const now = nowIso();
+    const hasHistory = Array.isArray(sh.correctionHistory) && sh.correctionHistory.length > 0;
+
+    tx.update(ref, {
+      submittedStartTime: startTime,
+      submittedEndTime: endTime,
+      submittedTotalHours: amount.totalHours,
+      recordedStartTime: recorded?.startIso ?? null,
+      recordedEndTime: recorded?.endIso ?? null,
+      recordedTotalHours: recorded?.totalHours ?? null,
+      hoursEdited,
+      lineItems: amount.lineItems,
+      lineItemsTotal: amount.lineItemsTotal,
+      basePay: amount.basePay,
+      grossPay: amount.grossPay,
+      amountCents: amount.grossPayCents,
+      serviceFeeCents: amount.serviceFeeCents,
+      totalChargeCents: amount.totalChargeCents,
+      requiresExplicitApproval,
+      autoApproveAt,
+      approvalNoticeState: 'pending',
+      lastEditedAt: now,
+      updatedAt: now,
+      // The first edit also records what was originally submitted, so the history reads in order.
+      correctionHistory: admin.firestore.FieldValue.arrayUnion(
+        ...(hasHistory ? [] : [{
+          by: 'caregiver',
+          action: 'submitted',
+          at: String(sh.submittedAt ?? now),
+          startTime: sh.submittedStartTime ?? null,
+          endTime: sh.submittedEndTime ?? null,
+          hours: Number(sh.submittedTotalHours ?? 0),
+          basePay: Number(sh.basePay ?? 0),
+          lineItems: Array.isArray(sh.lineItems) ? sh.lineItems : [],
+          lineItemsTotal: Number(sh.lineItemsTotal ?? 0),
+          grossPay: Number(sh.grossPay ?? 0),
+        }]),
+        {
+          by: 'caregiver',
+          action: 'hours_edited',
+          at: now,
+          startTime,
+          endTime,
+          hours: amount.totalHours,
+          basePay: amount.basePay,
+          lineItems: amount.lineItems,
+          lineItemsTotal: amount.lineItemsTotal,
+          grossPay: amount.grossPay,
+        },
+      ),
+    });
+
+    // A changed timesheet is a fresh request to the family: overwrite the approval text, back to pending.
+    tx.set(outboxRef, {
+      operationKey: `${appointmentId}:approval-request:v1`,
+      appointmentId,
+      recipientUid: sh.clientId,
+      templateVersion: 'shift-approval-v1',
+      payloadSnapshot: {
+        caregiverName: sh.caregiverName ?? 'Caregiver',
+        date: visit.date ?? null,
+        timeZone: careZoneOf(visit),
+        totalHours: amount.totalHours,
+        bookedRate: Number(sh.payRate),
+        lineItems: amount.lineItems,
+        grossPayCents: amount.grossPayCents,
+        basePayCents: Math.round(amount.basePay * 100),
+        lineItemsTotalCents: Math.round(amount.lineItemsTotal * 100),
+        submittedStartTime: startTime,
+        submittedEndTime: endTime,
+        scheduledStartMs: bookedWindow?.start ?? null,
+        scheduledEndMs: bookedWindow?.end ?? null,
+        requiresExplicitApproval,
+        outsideScheduledWindow,
+        hoursEdited,
+        recordedStartTime: recorded?.startIso ?? null,
+        recordedEndTime: recorded?.endIso ?? null,
+        resubmitted: true,
+        autoApproveAt,
+      },
+      state: 'pending',
+      attemptCount: 0,
+      nextAttemptAt: now,
+      leaseOwner: null,
+      leaseExpiresAt: null,
+      providerMessageId: null,
+      providerOperationId: null,
+      providerStatus: null,
+      completedAt: null,
+      createdAt: now,
+      updatedAt: now,
+      lastErrorCode: null,
+    });
+
+    return { changed: true as const, sh, totalHours: amount.totalHours, grossPay: amount.grossPay, requiresExplicitApproval };
+  });
+
+  if (!outcome.changed) {
+    return { success: true, changed: false, totalHours: Number(outcome.sh.submittedTotalHours ?? 0) };
+  }
+  // The family's bell; their text comes from the approval outbox above (the full receipt).
+  await pushNotification(
+    outcome.sh.clientId,
+    'shift_hours_edited',
+    'Care Provider changed their hours',
+    `${outcome.sh.caregiverName ?? 'Your care provider'} changed the hours they submitted to ${fmtHours(outcome.totalHours)}. Please review them.`,
+    { appointmentId },
+  ).catch((err) => console.warn('editSubmittedShiftHours: family bell failed', err instanceof Error ? err.message : err));
+  return { success: true, changed: true, totalHours: outcome.totalHours, grossPay: outcome.grossPay, requiresExplicitApproval: outcome.requiresExplicitApproval };
 }
 
 /**
@@ -1089,7 +1282,7 @@ export async function processShiftPayment(appointmentId: string, inputShift: any
         payment_method: typeof defaultPm === 'string' ? defaultPm : defaultPm.id,
         confirm: true,
         off_session: true,
-        description: `Rosaly shift ${appointmentId}`,
+        description: `RosalyCares shift ${appointmentId}`,
         metadata: { appointmentId, shiftHoursId: appointmentId, paymentGeneration: String(generation), grossCents: String(grossCents), serviceFeeCents: String(feeCents) },
       }, {
         // Key on (appointment, attempt) ALWAYS. `attempt` is derived from the
@@ -1233,11 +1426,11 @@ export async function processShiftPayment(appointmentId: string, inputShift: any
       );
       const capCause = classifyPaymentFailure(errorMessage);
       await Promise.all([
-        pushNotification(shift.clientId, 'shift_hours_payment_failed', 'Payment needs review', 'We could not complete this visit payment. Rosaly support is reviewing it.', { appointmentId }),
+        pushNotification(shift.clientId, 'shift_hours_payment_failed', 'Payment needs review', 'We could not complete this visit payment. RosalyCares support is reviewing it.', { appointmentId }),
         textClient(shift.clientId, capCause === 'payout'
           ? `We couldn't finish the payment for ${shift.caregiverName ?? 'your care provider'}'s visit, and it's on our side, not your card. Our team is on it and you don't need to do anything.`
           : `We couldn't complete the payment for ${shift.caregiverName ?? 'your care provider'}'s visit. Please check the card on file (say "update my card" and I'll send the link), then tell me to retry the payment.`),
-        tellCaregiver(shift.caregiverId, 'shift_hours_payment_failed', 'Payment needs review', 'This visit payment could not be completed automatically. Rosaly support is reviewing it.',
+        tellCaregiver(shift.caregiverId, 'shift_hours_payment_failed', 'Payment needs review', 'This visit payment could not be completed automatically. RosalyCares support is reviewing it.',
           `The payment for your visit${fmtDay(shift.finalStartTime ?? shift.submittedStartTime, careZoneOf(shift)) ? ` on ${fmtDay(shift.finalStartTime ?? shift.submittedStartTime, careZoneOf(shift))}` : ''} with ${shift.clientName ?? 'the family'} couldn't be completed automatically. Our team is reviewing it; we'll text you when it's resolved.`,
           { appointmentId }),
       ]);

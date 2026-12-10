@@ -52,7 +52,7 @@ vi.mock("firebase-functions/v1", () => {
 const sendSMSToUser = vi.fn().mockResolvedValue({ success: true });
 vi.mock("../sms", () => ({
   sendSMSToUser: (...a: unknown[]) => sendSMSToUser(...a),
-  SMS_TEMPLATES: { newMessage: (name: string, text?: string) => text ? `Rosaly: New message from ${name}: "${text}" — reply here and I'll pass it along.` : `Rosaly: New message from ${name}. Open the app to reply.` },
+  SMS_TEMPLATES: { newMessage: (name: string, text?: string) => text ? `RosalyCares: New message from ${name}: "${text}" — reply here and I'll pass it along.` : `RosalyCares: New message from ${name}. Open the app to reply.` },
 }));
 
 import { onMessageSent } from "../notifications";
@@ -88,7 +88,7 @@ describe("onMessageSent (Messages/Inbox parity — reads chatRooms, not threads)
     expect(notifSet?.data).toMatchObject({ type: "message", title: expect.stringContaining("Sarah") });
   });
 
-  it("texts a message Rosaly posted on someone's behalf too — one path for every chatRooms message (2026-09-17)", async () => {
+  it("texts a message RosalyCares posted on someone's behalf too — one path for every chatRooms message (2026-09-17)", async () => {
     hoisted.docState.set(`chatRooms/${ROOM_ID}`, { participants: [CAREGIVER, CLIENT].sort() });
     const message = { senderId: CAREGIVER, senderName: "Alice", text: "on my way", type: "text" };
     await (onMessageSent as any)(snap(message), { params: { chatRoomId: ROOM_ID, messageId: "m1" } });

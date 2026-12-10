@@ -376,7 +376,7 @@ export async function handleLogHoursFlowStep(phone: string, chatId: string, text
     else if (norm === "CANCEL" || norm === "NO") action = "cancel";
     else if (await isBackOutRequest(text, q)) action = "cancel";
     else {
-      const v = await parse("Rosaly showed the care provider the hours, tasks and note for a visit and asked \"Want me to save that?\". Classify: LOG (save — yes, go ahead, save it, log it), CANCEL (don't — no, hold off, never mind), or OTHER (a question / a change).", text);
+      const v = await parse("RosalyCares showed the care provider the hours, tasks and note for a visit and asked \"Want me to save that?\". Classify: LOG (save — yes, go ahead, save it, log it), CANCEL (don't — no, hold off, never mind), or OTHER (a question / a change).", text);
       action = v.toUpperCase().startsWith("LOG") ? "log" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
     }
     if (action === "cancel") return cancelled();

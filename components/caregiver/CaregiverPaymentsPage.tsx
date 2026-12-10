@@ -13,6 +13,7 @@ import { CaregiverTopNav } from './CaregiverTopNav';
 import { ConnectBankButton } from '../ui/ConnectBankButton';
 import { InstantPayoutModal } from './InstantPayoutModal';
 import { CompletedShift, SubmitShiftHoursModal } from '../payroll/SubmitShiftHoursModal';
+import { EditShiftHoursModal } from '../payroll/EditShiftHoursModal';
 import { useCareConnex } from '../../context/CareConnexContext';
 import { shiftHoursService, dbService } from '../../services/api';
 import { checkOnboardingStatus, requestInstantPayout, getPayoutBalance } from '../../services/stripeService';
@@ -56,6 +57,10 @@ interface ShiftRow {
   submittedStartTime?: string;
   submittedEndTime?: string;
   submittedTotalHours?: number;
+  recordedStartTime?: string | null;
+  recordedEndTime?: string | null;
+  recordedTotalHours?: number | null;
+  hoursEdited?: boolean;
   finalStartTime?: string;
   finalEndTime?: string;
   finalTotalHours?: number;
@@ -119,6 +124,7 @@ function toDateTimeLocal(iso: string): string {
 
 const HISTORY_ACTION_LABEL: Record<string, string> = {
   submitted:          'Submitted by care provider',
+  hours_edited:       'Care provider changed hours',
   proposed_correction:'Client proposed correction',
   counter_proposed:   'Care provider sent counter',
   accepted:           'Accepted',
@@ -432,9 +438,11 @@ const ReviewRespondModal: React.FC<{
 const PendingShiftRow: React.FC<{
   row: ShiftRow;
   onRespond: (action: 'accept' | 'counter_propose', counter?: { startTime: string; endTime: string; note?: string; lineItems?: LineItem[] }) => void;
-}> = ({ row, onRespond }) => {
+  onToast: (msg: string, type: 'success' | 'error') => void;
+}> = ({ row, onRespond, onToast }) => {
   // All hooks must be declared before any early returns
   const [pendingOpen,       setPendingOpen]       = React.useState(false);
+  const [editOpen,          setEditOpen]          = React.useState(false);
   const [reviewOpen,        setReviewOpen]        = React.useState(false);
   const [showDetailModal,   setShowDetailModal]   = React.useState(false);
 
@@ -746,9 +754,17 @@ const PendingShiftRow: React.FC<{
             )}
             {dispStart && dispEnd && (
               <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-slate-400">Clock in / out</span>
+                <span className="text-slate-400">{row.hoursEdited ? 'Submitted in / out' : 'Clock in / out'}</span>
                 <span className="font-medium text-slate-700">
                   {fmtDateTime(dispStart)} – {fmtDateTime(dispEnd)}
+                </span>
+              </div>
+            )}
+            {row.hoursEdited && row.recordedStartTime && row.recordedEndTime && (
+              <div className="flex items-center justify-between px-3 py-2">
+                <span className="text-slate-400">Recorded at the visit</span>
+                <span className="font-medium text-slate-500">
+                  {fmtDateTime(new Date(row.recordedStartTime))} – {fmtDateTime(new Date(row.recordedEndTime))}
                 </span>
               </div>
             )}
@@ -799,16 +815,44 @@ const PendingShiftRow: React.FC<{
           {row.correctionHistory && row.correctionHistory.some(e => realCorrection(e.action)) && (
             <CorrectionTimeline history={row.correctionHistory} payRate={row.payRate} submittedLineItems={row.lineItems} submittedBasePay={row.basePay} submittedGrossPay={row.grossPay} />
           )}
-          <button
-            onClick={() => setShowDetailModal(true)}
-            className="w-full py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors"
-          >
-            View shift
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setShowDetailModal(true)}
+              className="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors"
+            >
+              View shift
+            </button>
+            {/* Hours can change until the family responds (2026-12-10). */}
+            {row.status === 'pending_client_review' && row.submittedStartTime && row.submittedEndTime && (
+              <button
+                onClick={() => setEditOpen(true)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+              >
+                Edit hours
+              </button>
+            )}
+          </div>
         </div>
       )}
       {showDetailModal && (
         <ShiftDetailModal shiftId={row.appointmentId} onClose={() => setShowDetailModal(false)} />
+      )}
+      {editOpen && row.submittedStartTime && row.submittedEndTime && (
+        <EditShiftHoursModal
+          row={{
+            appointmentId: row.appointmentId,
+            clientName: row.clientName,
+            submittedStartTime: row.submittedStartTime,
+            submittedEndTime: row.submittedEndTime,
+            recordedStartTime: row.recordedStartTime,
+            recordedEndTime: row.recordedEndTime,
+            payRate: row.payRate,
+            lineItemsTotal: row.lineItemsTotal,
+          }}
+          onClose={() => setEditOpen(false)}
+          onSaved={() => { setEditOpen(false); onToast('Hours updated. The family will review them.', 'success'); }}
+          onError={(msg) => onToast(msg, 'error')}
+        />
       )}
     </div>
   );
@@ -886,9 +930,17 @@ const HistoryShiftRow: React.FC<{ row: ShiftRow }> = ({ row }) => {
             )}
             {dispStart && dispEnd && (
               <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-slate-400">Clock in / out</span>
+                <span className="text-slate-400">{row.hoursEdited ? 'Submitted in / out' : 'Clock in / out'}</span>
                 <span className="font-medium text-slate-700">
                   {fmtDateTime(dispStart)} – {fmtDateTime(dispEnd)}
+                </span>
+              </div>
+            )}
+            {row.hoursEdited && row.recordedStartTime && row.recordedEndTime && (
+              <div className="flex items-center justify-between px-3 py-2">
+                <span className="text-slate-400">Recorded at the visit</span>
+                <span className="font-medium text-slate-500">
+                  {fmtDateTime(new Date(row.recordedStartTime))} – {fmtDateTime(new Date(row.recordedEndTime))}
                 </span>
               </div>
             )}
@@ -1842,6 +1894,7 @@ export const CaregiverPaymentsPage: React.FC = () => {
                         {visible.map(row => (
                           <PendingShiftRow key={row.id} row={row}
                             onRespond={(action, counter) => handleRespondToCorrection(row, action, counter)}
+                            onToast={addToast}
                           />
                         ))}
                         {hidden > 0 && !isExpanded && <button onClick={() => toggleGroup(gkey)} className="w-full text-xs text-primary-600 hover:text-primary-800 font-medium py-1.5 text-center">Show more</button>}

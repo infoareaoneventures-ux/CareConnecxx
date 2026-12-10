@@ -69,8 +69,8 @@ export const t = {
   // addendum). Counsel to revisit.
   otp_greeting: (code: string, lang: Language): string =>
     lang === "es"
-      ? `Hola — soy Rosaly, tu coordinadora de cuidado.\n\nPrimero un control de seguridad: por favor responde con el código ${code} para confirmar que eres tú en este número.`
-      : `Hi — I'm Rosaly, your care coordinator.\n\nQuick security check first: please reply with the code ${code} so I know it's really you on this number.`,
+      ? `Hola — soy RosalyCares, tu coordinadora de cuidado.\n\nPrimero un control de seguridad: por favor responde con el código ${code} para confirmar que eres tú en este número.`
+      : `Hi — I'm RosalyCares, your care coordinator.\n\nQuick security check first: please reply with the code ${code} so I know it's really you on this number.`,
 
   otp_verified_role_question: (lang: Language): string =>
     lang === "es"
@@ -142,13 +142,13 @@ export const t = {
 
   opt_out_confirmation: (lang: Language): string =>
     lang === "es"
-      ? "Te has dado de baja de los mensajes de Rosaly. Responde START en cualquier momento para reactivarlos."
-      : "You've been unsubscribed from Rosaly messages. Reply START anytime to reactivate.",
+      ? "Te has dado de baja de los mensajes de RosalyCares. Responde START en cualquier momento para reactivarlos."
+      : "You've been unsubscribed from RosalyCares messages. Reply START anytime to reactivate.",
 
   opt_in_welcome_back: (lang: Language): string =>
     lang === "es"
-      ? "Bienvenido de nuevo — he reactivado los mensajes de Rosaly para este número. Responde STOP en cualquier momento para volver a darte de baja."
-      : "Welcome back — I've reactivated Rosaly messages for this number. Reply STOP anytime to opt out again.",
+      ? "Bienvenido de nuevo — he reactivado los mensajes de RosalyCares para este número. Responde STOP en cualquier momento para volver a darte de baja."
+      : "Welcome back — I've reactivated RosalyCares messages for this number. Reply STOP anytime to opt out again.",
 };
 
 // Map of localized "flow labels" used by session_timeout_flow.

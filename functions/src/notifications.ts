@@ -158,7 +158,7 @@ export async function notifyAdminNewCaregiverSignup(params: {
     });
     await sendAdminEmail(
         `New care provider signup: ${params.name}`,
-        `<p>A new care provider just signed up via Rosaly iMessage.</p>` +
+        `<p>A new care provider just signed up via RosalyCares iMessage.</p>` +
         `<p><strong>Name:</strong> ${params.name}<br>` +
         `<strong>Phone:</strong> ${params.phone}<br>` +
         `<strong>City:</strong> ${params.city}</p>`
@@ -181,7 +181,7 @@ export async function notifyAdminNewClientSignup(params: {
     });
     await sendAdminEmail(
         `New client signup: ${params.firstName}`,
-        `<p>A new family just joined via Rosaly iMessage.</p>` +
+        `<p>A new family just joined via RosalyCares iMessage.</p>` +
         `<p><strong>Name:</strong> ${params.firstName}<br>` +
         `<strong>Senior:</strong> ${params.seniorName}<br>` +
         `<strong>Phone:</strong> ${params.phone}<br>` +
@@ -204,7 +204,7 @@ export async function notifyAdminInterviewScheduled(params: {
     });
     await sendAdminEmail(
         `Interview scheduled: ${params.caregiverName}`,
-        `<p>An interview was scheduled via Rosaly.</p>` +
+        `<p>An interview was scheduled via RosalyCares.</p>` +
         `<p><strong>Care Provider:</strong> ${params.caregiverName}<br>` +
         `<strong>Time:</strong> ${params.scheduledTime}</p>`
     );
@@ -226,7 +226,7 @@ export async function notifyAdminBookingConfirmed(params: {
     });
     await sendAdminEmail(
         `Booking confirmed: ${params.appointmentCount} appts with ${params.caregiverName}`,
-        `<p>A booking was confirmed via Rosaly.</p>` +
+        `<p>A booking was confirmed via RosalyCares.</p>` +
         `<p><strong>Care Provider:</strong> ${params.caregiverName}<br>` +
         `<strong>Appointments:</strong> ${params.appointmentCount}<br>` +
         `<strong>Total:</strong> $${params.totalCost.toFixed(2)}</p>`
@@ -251,7 +251,7 @@ export async function notifyAdminHealthFlag(params: {
         `<p><strong>Alert:</strong> ${params.signal}</p>` +
         `<p>Senior: ${params.seniorName} (clientId: ${params.clientId})</p>`
     );
-    await textAdmin(`[Rosaly] Health alert for ${params.seniorName}: ${params.signal}`);
+    await textAdmin(`[RosalyCares] Health alert for ${params.seniorName}: ${params.signal}`);
 }
 
 export async function notifyAdminCaregiverIssue(params: {
@@ -273,5 +273,5 @@ export async function notifyAdminCaregiverIssue(params: {
         `<p>Care Provider: ${params.caregiverName} (${params.caregiverId})<br>` +
         `Appointment: ${params.appointmentId}</p>`
     );
-    await textAdmin(`[Rosaly] Issue from care provider ${params.caregiverName}: ${params.description}`);
+    await textAdmin(`[RosalyCares] Issue from care provider ${params.caregiverName}: ${params.description}`);
 }

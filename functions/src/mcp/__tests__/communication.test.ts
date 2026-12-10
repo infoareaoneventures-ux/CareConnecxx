@@ -368,7 +368,7 @@ describe("communication tools", () => {
       expect(r.unreadTotal).toBe(0);
     });
 
-    it("ignores the unrelated `threads` (Rosaly-assistant) collection entirely", async () => {
+    it("ignores the unrelated `threads` (RosalyCares-assistant) collection entirely", async () => {
       hoisted.docState.set("threads/cara_c1", { participants: ["c1", "cara"], updatedAt: "2026-08-31" });
       const r = await handleToolCall("get_recent_messages", { userId: "c1" }) as any;
       expect(r.rooms).toEqual([]);
@@ -378,7 +378,7 @@ describe("communication tools", () => {
       hoisted.collState.set("chatRooms", [
         { id: roomId, participants: ["c1", "cg1"], participantNames: ["Sarah", "Alice"], lastMessage: "she napped well", lastMessageTime: "2026-09-16T20:00:00.000Z", unreadCount: { c1: 2, cg1: 0 } },
         { id: "c1_cg2", participants: ["c1", "cg2"], participantNames: ["Sarah", "Bob"], lastMessage: "", lastMessageTime: "", unreadCount: { c1: 0, cg2: 0 } },
-        { id: "c1_support", participants: ["c1", "careconnex-support"], participantNames: ["Sarah", "Rosaly Support"], isSupport: true, lastMessage: "How can we help?", unreadCount: { c1: 1 } },
+        { id: "c1_support", participants: ["c1", "careconnex-support"], participantNames: ["Sarah", "RosalyCares Support"], isSupport: true, lastMessage: "How can we help?", unreadCount: { c1: 1 } },
         { id: "c1_cg3", participants: ["c1", "cg3"], participantNames: ["Sarah", "Blocked Guy"], lastMessage: "hey", unreadCount: { c1: 5 } },
         { id: "c1_cg4", participants: ["c1", "cg4"], participantNames: ["Sarah", "Gone"], lastMessage: "bye", deletedAt: { c1: "2026-09-01T00:00:00.000Z" }, unreadCount: { c1: 1 } },
       ]);
@@ -487,7 +487,7 @@ describe("communication tools", () => {
       expect(hoisted.sets.some((s) => s.path === `chatRooms/${["c1", "cg1"].sort().join("_")}`)).toBe(false); // no second room
     });
 
-    it("the ⋮ menu rule: no delete / block / report for a care-team family or the Rosaly team thread", async () => {
+    it("the ⋮ menu rule: no delete / block / report for a care-team family or the RosalyCares team thread", async () => {
       hoisted.docState.set("chatRooms/c1_cg1", { participants: ["c1", "cg1"] });
       hoisted.collState.set("booking_requests", [{ id: "br1", clientId: "c1", caregiverId: "cg1", status: "accepted" }]);
       const del = await handleToolCall("delete_conversation", { userId: "cg1", counterpartId: "c1" }) as any;
@@ -500,7 +500,7 @@ describe("communication tools", () => {
       hoisted.docState.set("pending_actions/test", { toolName: "set_block_status", status: "executing", expiresAt: "2999-01-01T00:00:00.000Z" }); 
       const report = await handleToolCall("set_block_status", { userId: "cg1", targetUserId: "careconnex-support", action: "report", category: "other", description: "x", _confirmedActionId: "test" }) as any;
       expect(report._toolError).toBe(true);
-      expect(JSON.stringify(report)).toMatch(/Rosaly team thread/);
+      expect(JSON.stringify(report)).toMatch(/RosalyCares team thread/);
       // Someone NOT on the care team can still be blocked, like the page.
       hoisted.collState.set("booking_requests", []);
       hoisted.docState.set("users/c9", { name: "Stranger" });

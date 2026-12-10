@@ -169,7 +169,7 @@ describe("requestVideoInterview", () => {
     expect(result.notes).toBe("Ask about weekend availability");
   });
 
-  it("links applicationId to job_applications (Rosaly's job-application-accept flow) without touching the site's clientName/caregiverName resolution", async () => {
+  it("links applicationId to job_applications (RosalyCares' job-application-accept flow) without touching the site's clientName/caregiverName resolution", async () => {
     hoisted.docState.set("job_applications/app_1", { status: "pending" });
     const result = await requestVideoInterview({
       clientId: CLIENT, caregiverId: CAREGIVER, scheduledTime: FUTURE_ISO,

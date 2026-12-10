@@ -27,7 +27,7 @@ export async function answerHumanQuestionOnly(opts: {
 }): Promise<string> {
   const audience = opts.audience ?? "family";
   const answer = await quickComplete(
-    CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator texting in a live care workflow. " +
+    CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator texting in a live care workflow. " +
       `Audience: ${audience === "caregiver" ? "care provider" : audience}. Situation: ${opts.situation}. ` +
       "Answer the user's question briefly and honestly in 1-2 sentences. Plain text only: no markdown, no bold, and never write command words in capitals (say accept, not ACCEPT). " +
       "Do not use generic assistant phrasing. Do not say you will come back later. " +

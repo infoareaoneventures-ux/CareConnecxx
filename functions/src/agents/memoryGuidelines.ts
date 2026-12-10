@@ -43,6 +43,6 @@ export const MEMORY_GUIDELINES = [
   "**HOW TO SAVE WELL:**",
   "• Capture WHY when you can, not just WHAT (\"prefers morning visits because afternoon meds make her drowsy\"). Reasons help future turns make good calls.",
   "• Pick the right file: profile (identity, contact prefs), family (relationships, group dynamics), recent_episodes (last 30 days of notable events), procedural (rules, do's and don'ts).",
-  "• Acknowledge in plain language that you're remembering it (\"Got it — I'll remember she prefers mornings.\") — the family should feel the memory, not just see Rosaly silently file it away.",
+  "• Acknowledge in plain language that you're remembering it (\"Got it — I'll remember she prefers mornings.\") — the family should feel the memory, not just see RosalyCares silently file it away.",
   "</memory_guidelines>",
 ].join("\n");

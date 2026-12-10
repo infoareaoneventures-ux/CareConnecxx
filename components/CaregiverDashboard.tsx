@@ -98,7 +98,7 @@ export const CaregiverDashboard: React.FC<CaregiverDashboardProps> = ({ onNaviga
                   <div className="text-center space-y-2">
                      <h2 className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em]">One step left</h2>
                      <p className="text-ink-600 text-sm leading-relaxed">
-                        Text Rosaly to finish setting up your care provider profile. She'll walk you through the rest.
+                        Text RosalyCares to finish setting up your care provider profile. She'll walk you through the rest.
                      </p>
                   </div>
 
@@ -107,21 +107,21 @@ export const CaregiverDashboard: React.FC<CaregiverDashboardProps> = ({ onNaviga
                         <MobileHandoff
                            linqPhone={linqPhone}
                            tone="dark"
-                           caption="Tap below to open Messages. We've filled in a quick 'Hey Rosaly' — just hit send."
+                           caption="Tap below to open Messages. We've filled in a quick 'Hey RosalyCares' — just hit send."
                            ctaLabel="Open Messages"
-                           helper="Rosaly will reply and walk you through the rest of your setup."
+                           helper="RosalyCares will reply and walk you through the rest of your setup."
                         />
                      ) : (
                         <QRHandoff
                            linqPhone={linqPhone}
                            tone="dark"
-                           caption="Scan with your phone's camera to open Messages with a quick 'Hey Rosaly' ready to send."
-                           helper="No camera? Text the number above with the words Hey Rosaly."
+                           caption="Scan with your phone's camera to open Messages with a quick 'Hey RosalyCares' ready to send."
+                           helper="No camera? Text the number above with the words Hey RosalyCares."
                         />
                      )
                   ) : (
                      <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 text-center text-sm text-slate-600 leading-relaxed">
-                        Check your phone for the text from Rosaly, or visit this page from your phone to open Messages directly.
+                        Check your phone for the text from RosalyCares, or visit this page from your phone to open Messages directly.
                      </div>
                   )}
                </div>

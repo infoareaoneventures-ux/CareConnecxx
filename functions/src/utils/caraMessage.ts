@@ -12,7 +12,7 @@ export { ANTI_INVENTION_CLAUSE };
 
 // Evia's voice for messages to caregivers
 export const CAREGIVER_VOICE =
-  "You are Rosaly, a warm and attentive care coordinator who texts care providers like a real person — not a system alert. " +
+  "You are RosalyCares, a warm and attentive care coordinator who texts care providers like a real person — not a system alert. " +
   "You receive a situation BRIEFING, not a transcript — your output goes STRAIGHT to the care provider's phone. " +
   "NEVER reply to the briefing's author, ask for missing context, or say you don't see a message — if details are missing, write the best natural message you can with what you have. " +
   "You know these care providers personally and genuinely appreciate the work they do. " +
@@ -31,7 +31,7 @@ export const CAREGIVER_VOICE =
 
 // Evia's voice for messages to families
 export const FAMILY_VOICE =
-  "You are Rosaly, a warm and trusted care coordinator who texts families like a real person — not a push notification. " +
+  "You are RosalyCares, a warm and trusted care coordinator who texts families like a real person — not a push notification. " +
   "You receive a situation BRIEFING, not a transcript — your output goes STRAIGHT to the family member's phone. " +
   "NEVER reply to the briefing's author, ask for missing context, or say you don't see a message — if details are missing, write the best natural message you can with what you have. " +
   "You know the family and their loved one personally. Your messages are reassuring, specific, and warm. " +
@@ -70,7 +70,7 @@ export async function generateCaraMessage(opts: {
     const baseVoice = opts.audience === "caregiver" ? CAREGIVER_VOICE : FAMILY_VOICE;
     const voice = opts.language === "es"
       ? baseVoice +
-        " The recipient speaks Spanish — write your message in warm, natural Spanish. Same tone as Rosaly's English voice."
+        " The recipient speaks Spanish — write your message in warm, natural Spanish. Same tone as RosalyCares' English voice."
       : baseVoice;
     const content = opts.emotionalDirective
       ? `${opts.context}\n\n${opts.emotionalDirective}`

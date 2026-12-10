@@ -71,7 +71,7 @@ export type ReviewPromptReply = { kind: "start"; rating: number | null } | { kin
 /** LLM classification of the reply to the prompt (never regex on meaning). Exposed for tests via `complete`. */
 export async function classifyReviewPromptReply(text: string, complete: (system: string, user: string) => Promise<string> = (s, u) => quickComplete(s, u, { maxTokens: 60 })): Promise<ReviewPromptReply> {
   const raw = await complete(
-    'Rosaly just asked a family: "want to leave a review? Reply with 1 to 5 stars to start." Classify their reply. Return ONLY JSON: ' +
+    'RosalyCares just asked a family: "want to leave a review? Reply with 1 to 5 stars to start." Classify their reply. Return ONLY JSON: ' +
     '{"action": "start" | "decline" | "other", "rating": integer 1-5 or null}. "start" = a star count ("5", "4 stars", "⭐⭐⭐⭐⭐", "5/5") or a clear yes/"sure"/"review"/"let\'s do it" (rating null unless stated). ' +
     '"decline" = ONLY a reply about the review itself: no / not now / maybe later / no thanks, naming nobody and asking for nothing else. ' +
     '"other" = anything else — a question, a different topic, a message about a shift or bill, or ANY reply that names a person or asks to decline, cancel, book, interview or change something ' +

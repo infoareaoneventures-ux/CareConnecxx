@@ -24,7 +24,7 @@ function locationString(job: FirebaseFirestore.DocumentData): string | null {
 export function jobApplicationSnapshot(job: FirebaseFirestore.DocumentData): Record<string, unknown> {
   return {
     jobTitle:      job.title ?? "Care needed",
-    clientName:    job.clientName ?? "A Rosaly family",
+    clientName:    job.clientName ?? "A RosalyCares family",
     jobRate:       job.rate ?? null,
     jobRateFlexible: !!job.rateFlexible,
     jobLocation:   locationString(job),

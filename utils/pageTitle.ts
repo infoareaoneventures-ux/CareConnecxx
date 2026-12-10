@@ -1,6 +1,6 @@
 // The browser-tab title for a route ("Calendar · Evia"), so several open tabs can be told apart.
 // The home page keeps the title in index.html (it is the one that search engines read).
-export const DEFAULT_PAGE_TITLE = "Rosaly";
+export const DEFAULT_PAGE_TITLE = "RosalyCares";
 
 const TITLES: Array<[prefix: string, title: string]> = [
   ["/client/dashboard", "Dashboard"],
@@ -46,7 +46,7 @@ export function pageTitleFor(pathname: string): string | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return null;
   for (const [prefix, title] of TITLES) {
-    if (prefix.endsWith("/") ? path.startsWith(prefix) : path === prefix || path.startsWith(`${prefix}/`)) return `${title} · Rosaly`;
+    if (prefix.endsWith("/") ? path.startsWith(prefix) : path === prefix || path.startsWith(`${prefix}/`)) return `${title} · RosalyCares`;
   }
   return DEFAULT_PAGE_TITLE;
 }

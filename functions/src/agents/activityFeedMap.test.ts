@@ -9,9 +9,9 @@ import type { AuditEventType } from "../observability/auditLog";
 
 describe("activity feed allow-list (security-critical)", () => {
   it("projects allow-listed family events with a static description", () => {
-    expect(describeForFeed("message_sent")).toMatch(/Rosaly/);
-    expect(describeForFeed("booking_created")).toMatch(/Rosaly/);
-    expect(describeForFeed("caregiver_matched")).toMatch(/Rosaly/);
+    expect(describeForFeed("message_sent")).toMatch(/RosalyCares/);
+    expect(describeForFeed("booking_created")).toMatch(/RosalyCares/);
+    expect(describeForFeed("caregiver_matched")).toMatch(/RosalyCares/);
   });
 
   it("EXCLUDES sensitive / clinical events", () => {
@@ -20,7 +20,7 @@ describe("activity feed allow-list (security-critical)", () => {
     expect(describeForFeed("safety_violation")).toBeNull();
   });
 
-  it("EXCLUDES caregiver-only and user-relayed events (not 'what Rosaly did for the family')", () => {
+  it("EXCLUDES caregiver-only and user-relayed events (not 'what RosalyCares did for the family')", () => {
     expect(describeForFeed("caregiver_sent_message")).toBeNull();
     expect(describeForFeed("instant_payout_requested")).toBeNull();
     expect(describeForFeed("review_submitted")).toBeNull();

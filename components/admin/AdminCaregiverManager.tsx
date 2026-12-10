@@ -11,13 +11,14 @@ import { db, functions } from '../../lib/firebase';
 import { AdminAssistStrip } from './AdminAssistStrip';
 import { AdminSendLinks } from './AdminSendLinks';
 import { PersonAuditLog } from './PersonAuditLog';
+import { PersonNotes } from './PersonNotes';
 import { PersonMessages } from './PersonMessages';
 import { HumanModeSwitch } from './HumanModeSwitch';
 import { NameReviewCard } from './NameReviewCard';
 import { Caregiver, Appointment } from '../../types';
 import { adminMvrLineApplies, adminMvrStatusFor, adminMvrTone, adminTransportationLine, adminMvrReportId, checkrReportUrl } from '../../utils/drivingRecordAdmin';
 
-type Panel = 'profile' | 'appointments' | 'verification' | 'messages' | 'audit';
+type Panel = 'profile' | 'appointments' | 'verification' | 'messages' | 'notes' | 'audit';
 type ModerationAction = 'ban' | 'unban' | 'suspend' | 'unsuspend' | 'notify' | 'reset' | null;
 type ToastState = { msg: string; type: 'success' | 'error' } | null;
 
@@ -117,7 +118,7 @@ export const AdminCaregiverManager: React.FC<{ initialUid?: string; initialPanel
         error: null,
       });
     } catch (err) {
-      console.warn(`adminAdvanceQueue write failed — Rosaly not notified:`, err);
+      console.warn(`adminAdvanceQueue write failed — RosalyCares not notified:`, err);
     }
   };
 
@@ -336,7 +337,7 @@ export const AdminCaregiverManager: React.FC<{ initialUid?: string; initialPanel
     setModerating(true);
     try {
       await dbService.sendNotification(selected.uid, {
-        type: 'admin_message', title: 'Message from Rosaly',
+        type: 'admin_message', title: 'Message from RosalyCares',
         body: notifyMessage, message: notifyMessage,
         userId: selected.uid, isRead: false,
       });
@@ -467,7 +468,7 @@ export const AdminCaregiverManager: React.FC<{ initialUid?: string; initialPanel
 
           {/* Tabs */}
           <div className="flex border-b border-slate-200 px-6">
-            {(['profile', 'appointments', 'verification', 'messages', 'audit'] as Panel[]).map(p => (
+            {(['profile', 'appointments', 'verification', 'messages', 'notes', 'audit'] as Panel[]).map(p => (
               <button key={p} onClick={() => handlePanelSwitch(p)} className={`px-4 py-3 text-sm font-medium capitalize border-b-2 transition-colors ${panel === p ? 'border-primary-600 text-primary-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>{p}</button>
             ))}
           </div>
@@ -706,6 +707,8 @@ export const AdminCaregiverManager: React.FC<{ initialUid?: string; initialPanel
 
             {/* APPOINTMENTS */}
             {panel === 'messages' && <PersonMessages uid={selected.uid} role="caregiver" personName={selected.name || 'this care provider'} onToast={showToast} />}
+
+            {panel === 'notes' && <PersonNotes uid={selected.uid} role="caregiver" onToast={showToast} />}
 
             {panel === 'audit' && <PersonAuditLog uid={selected.uid} phone={(selected as any).phone} />}
 

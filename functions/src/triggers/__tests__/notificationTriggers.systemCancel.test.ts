@@ -124,7 +124,7 @@ describe("C11 — bell ⇄ text in lockstep on the booking pipeline", () => {
     expect(bellsFor(CAREGIVER)).toHaveLength(0);
   });
 
-  it("a legacy Rosaly-pipeline request (agentTaskId) gets no text and therefore no bell", async () => {
+  it("a legacy RosalyCares-pipeline request (agentTaskId) gets no text and therefore no bell", async () => {
     const after = { status: "pending", clientId: CLIENT, caregiverId: CAREGIVER, clientName: "A Family", agentTaskId: "task1" };
     await (onBookingRequestWrite as any)(change(null, "br1", after), ctx());
     expect(sendViaInteractionAgent).not.toHaveBeenCalled();
@@ -173,6 +173,6 @@ describe("C11 — bell ⇄ text in lockstep on the booking pipeline", () => {
     const before = { status: "requested", caregiverId: CAREGIVER, clientId: CLIENT, caregiverName: "Alice", scheduledTime: "2026-11-10T17:00:00.000Z" };
     const { onVideoInterviewWrite } = await import("../notificationTriggers");
     await (onVideoInterviewWrite as any)(change(before, "iv7", { ...before, status: "accepted" }), { params: { interviewId: "iv7" }, eventId: "evt-7" });
-    expect(bellsFor(CLIENT)[0]).toMatchObject({ type: "interview_accepted", body: "Alice accepted your interview request for Tue, Nov 10, 12:00 PM ET. Rosaly will text you the call link before it starts." });
+    expect(bellsFor(CLIENT)[0]).toMatchObject({ type: "interview_accepted", body: "Alice accepted your interview request for Tue, Nov 10, 12:00 PM ET. RosalyCares will text you the call link before it starts." });
   });
 });

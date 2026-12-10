@@ -129,7 +129,7 @@ describe("shouldNudgeInterviewFeedback", () => {
     })).toBe(true);
   });
 
-  it("reads completedAt however it was written: the site's server timestamp, Rosaly's old ISO string, or nothing", () => {
+  it("reads completedAt however it was written: the site's server timestamp, RosalyCares' old ISO string, or nothing", () => {
     const ms = NOW - 5000;
     expect(completedAtMs({ toMillis: () => ms })).toBe(ms);                 // admin SDK Timestamp
     expect(completedAtMs({ seconds: Math.floor(ms / 1000), nanoseconds: 0 })).toBe(Math.floor(ms / 1000) * 1000);
@@ -239,7 +239,7 @@ describe("sendInterviewFeedbackNudges — only counts a nudge when it actually s
   // 2026-09-27 live: booking sent AND accepted, family still nudged every 48h.
   // Before 2026-09-27 the job parsed completedAt as text, so an interview the
   // family completed on the SITE (server timestamp) was never nudged at all.
-  it("nudges an interview completed on the site (timestamp completedAt), not only one completed through Rosaly", async () => {
+  it("nudges an interview completed on the site (timestamp completedAt), not only one completed through RosalyCares", async () => {
     seedInterview("iv-site", { completedAt: { toMillis: () => Date.now() - NUDGE_DELAY_MS - 1000 } });
     seedSession("+15550000012");
     await (sendInterviewFeedbackNudges as any)();

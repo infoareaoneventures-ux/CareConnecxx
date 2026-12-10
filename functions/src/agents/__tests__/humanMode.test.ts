@@ -53,7 +53,7 @@ describe("human mode (2026-10-22): one flag per person, the team holds the threa
     expect(audits[0]).toMatchObject({ eventType: "human_mode_on", userId: "cg1", data: { adminName: "Hamse", reason: "admin" } });
   });
 
-  it("Back to Rosaly: flag off everywhere, audit entry", async () => {
+  it("Back to RosalyCares: flag off everywhere, audit entry", async () => {
     store.set("users/fam1", { userType: "client", phone: PHONE, firstName: "Anahi" });
     store.set(`agent_sessions/${PHONE}`, { userId: "fam1", humanMode: { on: true } });
     await setHumanMode({ uid: "fam1", on: false, reason: "admin", by: { uid: "adm1", name: "Hamse" } });
@@ -62,13 +62,13 @@ describe("human mode (2026-10-22): one flag per person, the team holds the threa
     expect(audits[0].eventType).toBe("human_mode_off");
   });
 
-  it("Rosaly's own handoff flips the same flag (by 'evia')", async () => {
+  it("RosalyCares' own handoff flips the same flag (by 'evia')", async () => {
     store.set("users/fam1", { userType: "client", phone: PHONE });
     await setHumanMode({ uid: "fam1", on: true, reason: "low_confidence", by: "evia" });
-    expect(store.get("users/fam1")).toMatchObject({ humanModeOn: true, humanModeReason: "low_confidence", humanModeByName: "Rosaly" });
+    expect(store.get("users/fam1")).toMatchObject({ humanModeOn: true, humanModeReason: "low_confidence", humanModeByName: "RosalyCares" });
   });
 
-  it("a text while the team holds the thread: Rosaly stays quiet, counters move, the team is alerted; STOP is never swallowed", async () => {
+  it("a text while the team holds the thread: RosalyCares stays quiet, counters move, the team is alerted; STOP is never swallowed", async () => {
     store.set("users/fam1", { userType: "client", firstName: "Anahi", humanModeUnread: 1 });
     const session = { userId: "fam1", chatId: "c1" } as any;
     expect(await handleInboundWhileHuman({ phone: PHONE, session, text: "STOP" })).toBe(false);
@@ -80,10 +80,10 @@ describe("human mode (2026-10-22): one flag per person, the team holds the threa
     expect(sent).toHaveLength(0);
   });
 
-  it("the team's reply goes from Rosaly's number into the same thread (source team), clears unread, audit entry", async () => {
+  it("the team's reply goes from RosalyCares' number into the same thread (source team), clears unread, audit entry", async () => {
     store.set("users/fam1", { userType: "client", phone: PHONE, humanModeUnread: 3 });
-    await sendTeamText({ uid: "fam1", text: "Hi Anahi, this is Hamse from Rosaly.", adminUid: "adm1", adminName: "Hamse" });
-    expect(sent[0]).toEqual({ to: PHONE, text: "Hi Anahi, this is Hamse from Rosaly.", opts: { mirrorSource: "team" } });
+    await sendTeamText({ uid: "fam1", text: "Hi Anahi, this is Hamse from RosalyCares.", adminUid: "adm1", adminName: "Hamse" });
+    expect(sent[0]).toEqual({ to: PHONE, text: "Hi Anahi, this is Hamse from RosalyCares.", opts: { mirrorSource: "team" } });
     expect(store.get("users/fam1")?.humanModeUnread).toBe(0);
     expect(audits[0]).toMatchObject({ eventType: "team_text_sent", userId: "fam1", data: { adminName: "Hamse" } });
     await expect(sendTeamText({ uid: "fam1", text: "   ", adminUid: "adm1", adminName: "Hamse" })).rejects.toThrow("Nothing to send");

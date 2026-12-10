@@ -479,7 +479,7 @@ async function isFollowUpStillOwed(c: PendingCommitment): Promise<boolean> {
       .map((m) => `${m.role}: ${String(m.content ?? "").slice(0, 200)}`)
       .join("\n");
     const verdict = await quickComplete(
-      "Rosaly (a care assistant) promised to get back to a user about something and has not confirmed doing so.\n" +
+      "RosalyCares (a care assistant) promised to get back to a user about something and has not confirmed doing so.\n" +
         "Given the conversation since that promise, decide if the user STILL needs the follow-up.\n" +
         "Reply YES if the question/task was never actually addressed. Reply NO only if the conversation shows it was fully answered or is now moot.\n" +
         "One word: YES or NO.",

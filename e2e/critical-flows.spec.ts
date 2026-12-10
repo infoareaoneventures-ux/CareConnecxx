@@ -7,13 +7,13 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.TEST_URL || 'https://careconnex-d4c8b.web.app';
 
-test.describe('Rosaly Smoke Tests', () => {
+test.describe('RosalyCares Smoke Tests', () => {
   
   test('Landing page loads', async ({ page }) => {
     await page.goto(BASE_URL);
     
     // Just check page title loads
-    await expect(page).toHaveTitle(/Rosaly|Senior Care/i, { timeout: 15000 });
+    await expect(page).toHaveTitle(/RosalyCares|Senior Care/i, { timeout: 15000 });
     
     console.log('✅ Landing page loads');
   });

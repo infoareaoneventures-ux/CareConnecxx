@@ -388,7 +388,7 @@ describe("replay — never the same question twice, and the model is told today'
   });
   const outbound = () => sendMessage.mock.calls.map((c: any[]) => String(c[1]));
 
-  it("a reply the date step can't read is re-asked once, then a simpler way, then Rosaly stops asking", async () => {
+  it("a reply the date step can't read is re-asked once, then a simpler way, then RosalyCares stops asking", async () => {
     seedDateStep();
     for (const text of ["hmm", "I dunno", "whenever"]) {
       modelReplies("NO", '{"date": null}');

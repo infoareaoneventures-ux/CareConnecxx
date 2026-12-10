@@ -92,7 +92,8 @@ export const CaregiverHomeDashboard: React.FC<CaregiverHomeDashboardProps> = ({
   const [jobsLoaded, setJobsLoaded] = useState(false);
   const [allShifts, setAllShifts] = useState<any[]>([]);
   const [shiftHours, setShiftHours] = useState<any[]>([]);
-  const [scheduleTab, setScheduleTab] = useState<'active' | 'upcoming'>('upcoming');
+  // null until the user picks a tab: then Active when a visit is in progress, else Upcoming.
+  const [pickedScheduleTab, setScheduleTab] = useState<'active' | 'upcoming' | null>(null);
   const [startingShift, setStartingShift] = useState<string | null>(null);
   const [endingShift, setEndingShift] = useState<string | null>(null);
   const [endNote, setEndNote] = useState('');
@@ -203,6 +204,7 @@ export const CaregiverHomeDashboard: React.FC<CaregiverHomeDashboardProps> = ({
   // Include in-progress shifts from any date — caregiver may have started a shift yesterday and not ended it
   const activeShifts = allShifts.filter(s => s.status === 'in-progress').sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
   const upcomingTodayShifts = todayShifts.filter(s => s.status === 'scheduled').sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+  const scheduleTab = pickedScheduleTab ?? (activeShifts.length > 0 ? 'active' : 'upcoming');
   // Unsubmitted: completed shifts with no shiftHours entry yet
   const submittedShiftIds = new Set(shiftHours.map((h: any) => h.shiftId || h.appointmentId));
   const unsubmittedShifts = allShifts

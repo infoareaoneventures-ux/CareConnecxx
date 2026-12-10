@@ -107,7 +107,7 @@ describe("sendEmailConfirmation (first entry)", () => {
     const req = hoisted.docs.get(`email_change_requests/${token}`);
     expect(req).toMatchObject({ uid: UID, role: "client", newEmail: "new@example.com", kind: "initial", stage: "awaiting_new_confirm", status: "pending" });
     expect(hoisted.docs.get(`users/${UID}`)).toMatchObject({ emailConfirmSentFor: "new@example.com", emailVerified: false });
-    expect(hoisted.emails[0]).toMatchObject({ to: "new@example.com", subject: "Confirm your Rosaly recovery email", html: `confirm:https://app.test/verify-email-change?token=${token}` });
+    expect(hoisted.emails[0]).toMatchObject({ to: "new@example.com", subject: "Confirm your RosalyCares recovery email", html: `confirm:https://app.test/verify-email-change?token=${token}` });
     expect(hoisted.sms[0].to).toBe(PHONE);
     expect(hoisted.sms[0].message).toContain("confirmation link to ne***@example.com");
   });
@@ -138,7 +138,7 @@ describe("requestEmailChangeSelf — approval from the confirmed address first",
     const r = await requestEmailChangeSelf(UID, "new@example.com");
     expect(r.stage).toBe("awaiting_old_approval");
     expect(r.sentTo).toBe("old@example.com");
-    expect(hoisted.emails[0]).toMatchObject({ to: "old@example.com", subject: "Approve a change to your Rosaly recovery email", html: `approve:ne***@example.com:https://app.test/approve-email-change?token=${r.token}` });
+    expect(hoisted.emails[0]).toMatchObject({ to: "old@example.com", subject: "Approve a change to your RosalyCares recovery email", html: `approve:ne***@example.com:https://app.test/approve-email-change?token=${r.token}` });
     expect(hoisted.sms[0].message).toContain("Reply APPROVE");
     expect(hoisted.sms[0].message).toContain("Reply NO");
     expect(hoisted.docs.get(`agent_sessions/${PHONE}`)).toMatchObject({ pendingEmailChangeToken: r.token });
@@ -158,11 +158,11 @@ describe("requestEmailChangeSelf — approval from the confirmed address first",
     expect(hoisted.docs.get(`agent_sessions/${PHONE}`).pendingEmailChangeToken).toBeUndefined();
     const second = tokenDocs().find((t) => t.stage === "awaiting_new_confirm" && t.status === "pending");
     expect(second).toMatchObject({ newEmail: "new@example.com", oldEmail: "old@example.com", kind: "change" });
-    expect(hoisted.emails[0]).toMatchObject({ to: "new@example.com", subject: "Confirm your new Rosaly email address" });
+    expect(hoisted.emails[0]).toMatchObject({ to: "new@example.com", subject: "Confirm your new RosalyCares email address" });
     hoisted.emails.length = 0; hoisted.sms.length = 0;
     await confirmEmailChange(second!.token);
     expect(hoisted.docs.get(`users/${UID}`)).toMatchObject({ email: "new@example.com", emailVerified: true, emailVerifiedFor: "new@example.com" });
-    expect(hoisted.emails[0]).toMatchObject({ to: "old@example.com", subject: "Your Rosaly recovery email was changed" });
+    expect(hoisted.emails[0]).toMatchObject({ to: "old@example.com", subject: "Your RosalyCares recovery email was changed" });
     expect(hoisted.sms[0].message).toContain("your recovery email is now ne***@example.com");
   });
 
@@ -190,7 +190,7 @@ describe("requestEmailChangeSelf — approval from the confirmed address first",
     const ok = await confirmEmailChangeFallback(r.token, "246810");
     expect(ok.sentTo).toBe("new@example.com");
     expect(hoisted.docs.get(`email_change_requests/${r.token}`)).toMatchObject({ status: "consumed", approvedVia: "phone_code" });
-    expect(hoisted.emails[0]).toMatchObject({ to: "new@example.com", subject: "Confirm your new Rosaly email address" });
+    expect(hoisted.emails[0]).toMatchObject({ to: "new@example.com", subject: "Confirm your new RosalyCares email address" });
   });
 
   it("cancel leaves everything as it was", async () => {
@@ -234,7 +234,7 @@ describe("requestPhoneChangeByEmail — the gate", () => {
     hoisted.reset();
     confirmedClient();
     await requestPhoneChangeByEmail("old@example.com");
-    expect(hoisted.emails[0]).toMatchObject({ to: "old@example.com", subject: "Verify it's you — change your Rosaly phone number" });
+    expect(hoisted.emails[0]).toMatchObject({ to: "old@example.com", subject: "Verify it's you — change your RosalyCares phone number" });
     expect([...hoisted.docs.keys()].some((k) => k.startsWith("phone_change_requests/"))).toBe(true);
   });
 });

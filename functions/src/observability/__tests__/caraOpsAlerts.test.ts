@@ -239,7 +239,7 @@ describe("createCaraOpsAlert grounding/handoff redaction (U7, R21)", () => {
       phone: "+15551234567",
       userId: "user-1",
       source: "qaAgent",
-      message: "Rosaly handed a thread to a teammate: an unbacked confident claim fell below the confidence bar.",
+      message: "RosalyCares handed a thread to a teammate: an unbacked confident claim fell below the confidence bar.",
       context: {
         // R21-forbidden raw content a (future) call site might try to pass:
         question: "does my mom have Parkinson's?",

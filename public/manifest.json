@@ -1,6 +1,6 @@
 {
-    "name": "Rosaly - Senior Care Marketplace",
-    "short_name": "Rosaly",
+    "name": "RosalyCares - Senior Care Marketplace",
+    "short_name": "RosalyCares",
     "description": "Connect with local care providers who have completed a background check. Non-medical help at home, coordinated by text.",
     "start_url": "/",
     "display": "standalone",

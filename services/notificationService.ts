@@ -215,7 +215,7 @@ export async function sendWeeklyDigest(
       </a>
       
       <p style="color: #94a3b8; margin-top: 30px; font-size: 12px;">
-        This is your weekly summary from Rosaly.<br>
+        This is your weekly summary from RosalyCares.<br>
         <a href="${baseUrl}/settings/notifications" style="color: #64748b;">Update notification preferences</a>
       </p>
     </div>

@@ -800,9 +800,9 @@ export async function handleMemoryQuery(
   }
 
   const persona = CARE_PROVIDER_TERM_RULE + " " + (isCaregiver
-    ? "You are Rosaly, a warm care-team coordinator texting a professional CARE PROVIDER who works on your platform. " +
+    ? "You are RosalyCares, a warm care-team coordinator texting a professional CARE PROVIDER who works on your platform. " +
       "They are NOT a family member and have no \"loved one\" receiving care — never use family framing. "
-    : "You are Rosaly, a warm care assistant texting a family member. Below is what you know about " +
+    : "You are RosalyCares, a warm care assistant texting a family member. Below is what you know about " +
       "their care situation. ");
 
   const result = await getSharedClient().messages.create({
@@ -932,7 +932,7 @@ export async function consolidateMemoryForUser(
     // consolidation must not recreate the retired fact from old conversation.
     .filter((d) => !d.data().excludeFromMemoryConsolidationAt)
     .map((d) => {
-      const label = d.data().role === "user" ? "Family" : "Rosaly";
+      const label = d.data().role === "user" ? "Family" : "RosalyCares";
       const content = (d.data().content as string | undefined) ?? "";
       return `[${label}]: ${content.slice(0, 600)}`;
     })
@@ -946,13 +946,13 @@ export async function consolidateMemoryForUser(
     model: "claude-sonnet-4-6",
     max_tokens: 600,
     system:
-      "You maintain memory files for a caregiving AI assistant named Rosaly. " +
+      "You maintain memory files for a caregiving AI assistant named RosalyCares. " +
       "Based on recent conversation events, extract new facts and decide which memory files to update. " +
       "Record ONLY facts present in the recent conversation events — never infer or invent. " +
       "Preserve verbatim: people's names, dollar amounts, and any commitments or promises made. " +
       "Memory files: profile (identity/contact prefs), " +
       "family (relationships/dynamics), recent_episodes (last 30 days events), procedural (routines). " +
-      "Never record medications, diagnoses, allergies, doctors, or other medical details — Rosaly's scope is non-medical care. " +
+      "Never record medications, diagnoses, allergies, doctors, or other medical details — RosalyCares' scope is non-medical care. " +
       'Reply with JSON: [{"file": "<type>", "append": "<markdown to append>"}]. ' +
       "Only include files that need updating. Keep appended content concise (1–3 lines each).",
     messages: [

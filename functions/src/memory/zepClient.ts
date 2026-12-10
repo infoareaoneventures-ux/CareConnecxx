@@ -186,7 +186,7 @@ export async function createCaraContextTemplate(): Promise<void> {
     templateId: CARA_TEMPLATE_ID,
     template:   CARA_TEMPLATE_BODY,
   });
-  console.log("Rosaly context template created in Zep.");
+  console.log("RosalyCares context template created in Zep.");
 }
 
 // Called automatically on Cloud Function cold-start. Checks whether the template
@@ -349,7 +349,7 @@ export async function addAssistantMessageToZepStrict(params: {
       ? { [CARECONNECXX_MESSAGE_KEY]: params.uuid }
       : undefined,
     createdAt: (params.sentAt ?? new Date()).toISOString(),
-    name: "Rosaly",
+    name: "RosalyCares",
     role: "assistant",
     content: params.content,
   };

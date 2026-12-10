@@ -182,9 +182,9 @@ export async function buildActionPreview(toolName: string, toolInput: Record<str
       return `Schedule an interview with ${name}${when ? ` for ${when}` : ""}`;
     }
     case "set_subscription_status":
-      return toolInput.action === "reactivate" ? `Reactivate Rosaly subscription` : `Cancel Rosaly subscription`;
+      return toolInput.action === "reactivate" ? `Reactivate RosalyCares subscription` : `Cancel RosalyCares subscription`;
     case "delete_account":
-      return `Permanently delete this Rosaly account`;
+      return `Permanently delete this RosalyCares account`;
     case "set_block_status": {
       const who = await resolvePersonNameForPreview(toolInput.targetUserId);
       if (toolInput.action === "unblock") return `Unblock ${who}`;

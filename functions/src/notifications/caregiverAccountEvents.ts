@@ -109,7 +109,7 @@ export function caregiverAccountEventCopy(kind: CaregiverAccountEventKind, ctx: 
         // amount from the invoice, never a hard-coded price. Caregivers are annual-only
         // since 2026-09-25; legacy monthly subscriptions still bill, and were told nothing (B8).
         const next = ctx.date ? ` Next billing date: ${ctx.date}.` : "";
-        const line = `Your Rosaly membership renewed${ctx.amount ? ` — $${ctx.amount} was charged to your card on file` : ""}.${next}`;
+        const line = `Your RosalyCares membership renewed${ctx.amount ? ` — $${ctx.amount} was charged to your card on file` : ""}.${next}`;
         return { title: "Membership renewed", body: `${line} ${membership}`, text: line };
       }
       return {
@@ -124,38 +124,38 @@ export function caregiverAccountEventCopy(kind: CaregiverAccountEventKind, ctx: 
       if (ctx.finalAttempt) {
         return {
           title: "Membership payment failed",
-          body: `We weren't able to process your Rosaly membership payment after several tries, so your membership is now at risk of being canceled. To keep your access, please update your payment method at ${membership} today.`,
-          text: `We weren't able to process your Rosaly membership payment after several tries, so your membership is now at risk of being canceled. To keep your access, update your payment method today — ${manage}.`,
+          body: `We weren't able to process your RosalyCares membership payment after several tries, so your membership is now at risk of being canceled. To keep your access, please update your payment method at ${membership} today.`,
+          text: `We weren't able to process your RosalyCares membership payment after several tries, so your membership is now at risk of being canceled. To keep your access, update your payment method today — ${manage}.`,
         };
       }
       const retry = ctx.nextRetry ? ` We'll retry on ${ctx.nextRetry}.` : "";
       if ((ctx.attempt ?? 1) <= 1) {
         return {
           title: "Membership payment failed",
-          body: `Heads up — we couldn't process your Rosaly membership payment. No action needed if your card just needs a moment, but you can update billing anytime at ${membership}.${retry}`,
-          text: `Heads up — we couldn't process your Rosaly membership payment. No action needed if your card just needs a moment; to update your card, ${manage}.${retry}`,
+          body: `Heads up — we couldn't process your RosalyCares membership payment. No action needed if your card just needs a moment, but you can update billing anytime at ${membership}.${retry}`,
+          text: `Heads up — we couldn't process your RosalyCares membership payment. No action needed if your card just needs a moment; to update your card, ${manage}.${retry}`,
         };
       }
       const next = ctx.nextRetry ? ` Next retry: ${ctx.nextRetry}.` : "";
       return {
         title: "Membership payment failed",
-        body: `We still haven't been able to process your Rosaly membership payment. Please update your payment method at ${membership} to avoid an interruption.${next}`,
-        text: `We still haven't been able to process your Rosaly membership payment. To avoid an interruption, update your payment method — ${manage}.${next}`,
+        body: `We still haven't been able to process your RosalyCares membership payment. Please update your payment method at ${membership} to avoid an interruption.${next}`,
+        text: `We still haven't been able to process your RosalyCares membership payment. To avoid an interruption, update your payment method — ${manage}.${next}`,
       };
     }
     case "membership_cancel_scheduled":
       return {
         title: "Membership ending",
-        body: `Your Rosaly membership is set to end on ${ctx.date ?? "your renewal date"}. You keep everything until then, and you can reactivate anytime from the Membership page: ${membership}`,
-        text: `Your Rosaly membership is set to end on ${ctx.date ?? "your renewal date"}. You keep everything until then, and you can reactivate anytime. Say manage membership and I'll send your Stripe billing link.`,
+        body: `Your RosalyCares membership is set to end on ${ctx.date ?? "your renewal date"}. You keep everything until then, and you can reactivate anytime from the Membership page: ${membership}`,
+        text: `Your RosalyCares membership is set to end on ${ctx.date ?? "your renewal date"}. You keep everything until then, and you can reactivate anytime. Say manage membership and I'll send your Stripe billing link.`,
       };
     case "membership_reactivated":
-      return { title: "Membership reactivated", body: `Your Rosaly membership is active again.${ctx.date ? ` Next billing date: ${ctx.date}.` : ""}` };
+      return { title: "Membership reactivated", body: `Your RosalyCares membership is active again.${ctx.date ? ` Next billing date: ${ctx.date}.` : ""}` };
     case "membership_cancelled":
       return {
         title: "Membership cancelled",
-        body: `Your Rosaly membership has been cancelled. You can reactivate anytime from the Membership page: ${membership}`,
-        text: "Your Rosaly membership has been cancelled. You can reactivate anytime. Say activate and I'll send your membership link.",
+        body: `Your RosalyCares membership has been cancelled. You can reactivate anytime from the Membership page: ${membership}`,
+        text: "Your RosalyCares membership has been cancelled. You can reactivate anytime. Say activate and I'll send your membership link.",
       };
     case "membership_revoked":
       return {
@@ -168,8 +168,8 @@ export function caregiverAccountEventCopy(kind: CaregiverAccountEventKind, ctx: 
       return {
         title: ctx.renewal ? "Background check refresh started" : "Background check started",
         body: ctx.renewal
-          ? `Thanks — here's this year's background check refresh. It usually takes about 5 minutes, and your SSN and date of birth go directly to Checkr, never to Rosaly: ${ctx.url ?? dash}`
-          : `Thanks for authorizing! Here's your background check link — it usually takes about 5 minutes, and your SSN and date of birth go directly to Checkr, never to Rosaly: ${ctx.url ?? dash}`,
+          ? `Thanks — here's this year's background check refresh. It usually takes about 5 minutes, and your SSN and date of birth go directly to Checkr, never to RosalyCares: ${ctx.url ?? dash}`
+          : `Thanks for authorizing! Here's your background check link — it usually takes about 5 minutes, and your SSN and date of birth go directly to Checkr, never to RosalyCares: ${ctx.url ?? dash}`,
       };
     case "bgcheck_clear":
       return { title: "Background check complete", body: "Great news — your background check came back clear." };
@@ -190,7 +190,7 @@ export function caregiverAccountEventCopy(kind: CaregiverAccountEventKind, ctx: 
     case "bgcheck_link_expired":
       return {
         title: "Verification link expired",
-        body: `Your background check link expired. Get a new one from your dashboard — or reply here and Rosaly will text you a fresh one. ${dash}`,
+        body: `Your background check link expired. Get a new one from your dashboard — or reply here and RosalyCares will text you a fresh one. ${dash}`,
         text: `Your background check link expired. Authorize again and a fresh one comes right back — it takes about 2 minutes: ${ctx.consentUrl ?? dash}`,
       };
     case "bgcheck_revoked":
@@ -208,8 +208,8 @@ export function caregiverAccountEventCopy(kind: CaregiverAccountEventKind, ctx: 
       // 7 days before the anniversary — caregivers only (founder, 2026-10-06). Nothing to click if the card is fine.
       return {
         title: "Your membership renews soon",
-        body: `Your Rosaly membership renews on ${ctx.date ?? "your renewal date"} for ${ctx.amount ?? caregiverAnnualDisplay()}. If your card has changed, update it under Manage. ${membership}`,
-        text: `Your Rosaly membership renews on ${ctx.date ?? "your renewal date"} for ${ctx.amount ?? caregiverAnnualDisplay()}. If your card has changed, say manage membership and I'll send your Stripe billing link.`,
+        body: `Your RosalyCares membership renews on ${ctx.date ?? "your renewal date"} for ${ctx.amount ?? caregiverAnnualDisplay()}. If your card has changed, update it under Manage. ${membership}`,
+        text: `Your RosalyCares membership renews on ${ctx.date ?? "your renewal date"} for ${ctx.amount ?? caregiverAnnualDisplay()}. If your card has changed, say manage membership and I'll send your Stripe billing link.`,
       };
     case "renewal_refresh_reminder":
       return {

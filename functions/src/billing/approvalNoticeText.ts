@@ -32,6 +32,12 @@ export interface ApprovalNoticePayload {
   requiresExplicitApproval?: boolean;
   outsideScheduledWindow?: boolean;
   autoApproveAt?: string | null;
+  /** The care provider's hours differ from the clock-in / clock-out the system recorded (2026-12-10). */
+  hoursEdited?: boolean;
+  recordedStartTime?: string | null;
+  recordedEndTime?: string | null;
+  /** The care provider changed hours they had already submitted. */
+  resubmitted?: boolean;
   /** The visit's care-location zone (2026-11-09); the clock times in the notice are shown in it. Absent = Pacific. */
   timeZone?: string | null;
 }
@@ -57,10 +63,17 @@ export function buildApprovalNoticeText(p: ApprovalNoticePayload): string {
   const total = (Number(p.grossPayCents ?? 0) / 100).toFixed(2);
 
   const tz = careZoneOf({ timeZone: p.timeZone });
-  const lines: string[] = [`${caregiverName} submitted hours for ${dateLabel}:`];
+  const lines: string[] = [p.resubmitted
+    ? `${caregiverName} changed the hours they submitted for ${dateLabel}:`
+    : `${caregiverName} submitted hours for ${dateLabel}:`];
   lines.push(Number.isFinite(startMs) && Number.isFinite(endMs)
     ? `• Clock in ${formatClockTime(startMs, tz)} → clock out ${formatClockTime(endMs, tz)}${zoneSuffix({ timeZone: p.timeZone }, endMs)} (${fmtDuration(hours)})`
     : `• ${fmtDuration(hours)} worked`);
+  const recStartMs = p.recordedStartTime ? Date.parse(p.recordedStartTime) : NaN;
+  const recEndMs = p.recordedEndTime ? Date.parse(p.recordedEndTime) : NaN;
+  if (p.hoursEdited && Number.isFinite(recStartMs) && Number.isFinite(recEndMs)) {
+    lines.push(`• Recorded at the visit: clock in ${formatClockTime(recStartMs, tz)} → clock out ${formatClockTime(recEndMs, tz)}${zoneSuffix({ timeZone: p.timeZone }, recEndMs)} (${fmtDuration((recEndMs - recStartMs) / 3_600_000)})`);
+  }
   if (p.scheduledStartMs && p.scheduledEndMs) {
     lines.push(`• Scheduled ${formatClockTime(p.scheduledStartMs, tz)}–${formatClockTime(p.scheduledEndMs, tz)}${zoneSuffix({ timeZone: p.timeZone }, p.scheduledEndMs)}`);
   }
@@ -83,7 +96,9 @@ export function buildApprovalNoticeText(p: ApprovalNoticePayload): string {
       : "Auto-approves in 24 hours unless you review it first.");
   } else {
     // The page hides "Auto-approves" on these; the caregiver's modal says why.
-    const reason = lineItems.length
+    const reason = p.hoursEdited
+      ? "because the hours were changed from what was recorded at the visit"
+      : lineItems.length
       ? "because of the additional charges"
       : p.outsideScheduledWindow
         ? "because the hours fall outside the scheduled visit"

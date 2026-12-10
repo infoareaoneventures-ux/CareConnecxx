@@ -29,7 +29,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
       <div className="flex flex-col min-h-screen bg-paper-50 font-sans">
          <SEO
             title="Find a Care Provider in Santa Clara County"
-            description="Rosaly connects families in Santa Clara County with local care providers who have completed a background check. Non-medical help at home — start by text or on the site."
+            description="RosalyCares connects families in Santa Clara County with local care providers who have completed a background check. Non-medical help at home — start by text or on the site."
             keywords="senior care, child care, care provider, elderly care, in-home care, companionship, personal care, dementia care, Santa Clara County"
             schema={{
               '@context': 'https://schema.org',
@@ -38,7 +38,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
                 generateServiceSchema(),
                 {
                   '@type': 'WebPage',
-                  name: 'Rosaly - Senior and Child Care Marketplace',
+                  name: 'RosalyCares - Senior and Child Care Marketplace',
                   description: 'Connect with local care providers who have completed a background check. Matching by your care needs, schedule and distance.',
                   url: 'https://www.eviacares.com/'
                 }

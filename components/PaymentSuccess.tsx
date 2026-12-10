@@ -30,7 +30,7 @@ export const PaymentSuccess: React.FC<PaymentSuccessProps> = ({ onNavigate }) =>
           <>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">All done!</h1>
             <p className="text-slate-500 mb-8">
-              Rosaly is ready for you. Head back to continue setting up your care.
+              RosalyCares is ready for you. Head back to continue setting up your care.
             </p>
           </>
         ) : (

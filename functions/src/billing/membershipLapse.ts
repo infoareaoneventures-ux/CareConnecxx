@@ -44,10 +44,10 @@ const onDate = (d: string | null) => (d ? ` through ${formatDateWithWeekday(d)}`
 
 export function freezeFamilyText(caregiverName: unknown, lastVisit: string | null): string {
   const cg = first(caregiverName, "Your care provider");
-  return `Your Rosaly membership isn't active. ${cg}'s visits already on the calendar still happen${onDate(lastVisit)}. After that, no new visits are added until you reactivate — one tap here and the schedule keeps going: ${appLink("/client/membership")}`;
+  return `Your RosalyCares membership isn't active. ${cg}'s visits already on the calendar still happen${onDate(lastVisit)}. After that, no new visits are added until you reactivate — one tap here and the schedule keeps going: ${appLink("/client/membership")}`;
 }
 export function freezeCaregiverText(clientName: unknown, lastVisit: string | null): string {
-  return `${first(clientName, "The family")}'s Rosaly membership has lapsed. Your visits with them${onDate(lastVisit)} still happen as scheduled; nothing new is being added for now. I'll let you know if it resumes.`;
+  return `${first(clientName, "The family")}'s RosalyCares membership has lapsed. Your visits with them${onDate(lastVisit)} still happen as scheduled; nothing new is being added for now. I'll let you know if it resumes.`;
 }
 export function reminderFamilyText(caregiverName: unknown, lastVisit: string): string {
   return `Heads up — your last scheduled visit with ${first(caregiverName, "your care provider")} is ${formatDateWithWeekday(lastVisit)}. Reactivate your membership to keep the schedule going: ${appLink("/client/membership")}`;

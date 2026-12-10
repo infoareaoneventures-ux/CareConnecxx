@@ -90,7 +90,7 @@ export async function geocodeStreetAddress(
   try {
     const resp = await axios.get("https://nominatim.openstreetmap.org/search", {
       params: { q: query, format: "json", limit: 1, countrycodes: "us" },
-      headers: { "Accept-Language": "en", "User-Agent": "Rosaly/1.0 (eviacares.com)" },
+      headers: { "Accept-Language": "en", "User-Agent": "RosalyCares/1.0 (eviacares.com)" },
       timeout: 6000,
     });
     const data = resp.data;

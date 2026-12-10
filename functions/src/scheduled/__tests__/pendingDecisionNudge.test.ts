@@ -147,7 +147,7 @@ describe("runPendingDecisionNudges", () => {
     expect(hoisted.updates[0].data.decisionNudgeCount).toBe(1);
   });
 
-  it("no Rosaly session (never texted Rosaly) → no text, no bell, nothing stamped", async () => {
+  it("no RosalyCares session (never texted RosalyCares) → no text, no bell, nothing stamped", async () => {
     hoisted.docs.set("booking_requests/br1", { status: "pending", caregiverId: "cg2", clientName: "Fam", createdAt: ago(NUDGE_DELAY_MS + 1) });
     const r = await runPendingDecisionNudges(NOW);
     expect(r).toEqual({ nudged: 0, bellKeptOptedOut: 0, dropped: 1, skipped: 0 });

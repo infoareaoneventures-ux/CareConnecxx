@@ -49,8 +49,8 @@ const bannedRuntimePhrases = [
   "I'll get back to you",
 ];
 
-describe("Rosaly runtime voice contract", () => {
-  it("keeps known chatbot/support-punt phrases out of Rosaly-owned runtime replies", () => {
+describe("RosalyCares runtime voice contract", () => {
+  it("keeps known chatbot/support-punt phrases out of RosalyCares-owned runtime replies", () => {
     const offenders: string[] = [];
 
     for (const relative of runtimeFiles) {

@@ -160,7 +160,7 @@ export function bgCardText(tab: MembershipTab): string {
     case "consent":
       return b.renewal
         ? "Background check: Renew your background check. Your annual membership renewed. Authorize this year's background check within 7 days to stay bookable. Say authorize and I'll send the link."
-        : "Background check: Start your background check. Authorize your background check, it takes about 2 minutes. Your SSN and date of birth go directly to Checkr, never to Rosaly. Say authorize and I'll send the link.";
+        : "Background check: Start your background check. Authorize your background check, it takes about 2 minutes. Your SSN and date of birth go directly to Checkr, never to RosalyCares. Say authorize and I'll send the link.";
     case "cleared":
       return `Background check: Cleared${b.clearedOn ? ` ${b.clearedOn}` : ""}${b.refreshRunning ? ", this year's refresh is running" : ""}${renewal}`;
     case "in_progress":
@@ -197,7 +197,7 @@ export function membershipSectionLines(tab: MembershipTab): string[] {
     );
   } else {
     const label = STATUS_LABEL[tab.status ?? ""] ?? tab.status ?? "";
-    lines.push(`${label} · Rosaly Membership: Annual plan`);
+    lines.push(`${label} · RosalyCares Membership: Annual plan`);
     if (tab.cancelAtPeriodEnd) lines.push(`⚠ Cancels on ${tab.periodEnd ? longDate(tab.periodEnd) : "the end of your term"}`);
     else if (tab.periodEnd) lines.push(`Renews ${longDate(tab.periodEnd)}`);
     lines.push("What's included:", ...WHATS_INCLUDED.map((l) => `✓ ${l}`));

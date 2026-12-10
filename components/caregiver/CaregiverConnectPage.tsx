@@ -80,16 +80,16 @@ export const CaregiverConnectPage: React.FC = () => {
             <BloomMark className="w-6 h-6 text-ink-900" />
           </div>
           <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">One last step</div>
-          <p className="text-ink-600 text-sm">Text Rosaly to finish setting up your care provider profile</p>
+          <p className="text-ink-600 text-sm">Text RosalyCares to finish setting up your care provider profile</p>
         </div>
 
         {device === 'mobile' ? (
           <MobileHandoff
             linqPhone={linqPhone}
             tone="light"
-            caption={<>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey Rosaly&rdquo; — just hit send.</>}
-            ctaLabel="Send to Rosaly"
-            helper={<>Rosaly will reply and walk you through the rest of your setup.</>}
+            caption={<>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey RosalyCares&rdquo; — just hit send.</>}
+            ctaLabel="Send to RosalyCares"
+            helper={<>RosalyCares will reply and walk you through the rest of your setup.</>}
           />
         ) : (
           <QRHandoff
@@ -98,15 +98,15 @@ export const CaregiverConnectPage: React.FC = () => {
             caption={
               <>
                 <p className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em] mb-1">Scan to start your conversation</p>
-                <p>Point your phone&rsquo;s camera at the code. Your Messages app will open with a note to Rosaly — just press send.</p>
+                <p>Point your phone&rsquo;s camera at the code. Your Messages app will open with a note to RosalyCares — just press send.</p>
               </>
             }
-            helper={<>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey Rosaly</span>.</>}
+            helper={<>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey RosalyCares</span>.</>}
           />
         )}
 
         <p className="text-ink-400 text-xs text-center">
-          You&rsquo;ll be able to access the site as soon as Rosaly receives your message.
+          You&rsquo;ll be able to access the site as soon as RosalyCares receives your message.
         </p>
       </div>
     </div>

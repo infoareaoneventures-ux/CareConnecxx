@@ -74,7 +74,7 @@ describe("computeVoiceProfile", () => {
 
   it("detects Spanish-speaking families", () => {
     const profile = computeVoiceProfile(mixed([
-      "Hola Rosaly, necesito ayuda con la cita de mamá mañana.",
+      "Hola RosalyCares, necesito ayuda con la cita de mamá mañana.",
       "Gracias, ¿puedes confirmar la hora por favor?",
       "Sí, mamá está bien hoy, gracias.",
       "Buenos días, necesito cambiar la cita del doctor.",
@@ -160,7 +160,7 @@ describe("buildVoiceDirective", () => {
 
   it("emits longer-reply guidance for verbose writers", () => {
     const profile = computeVoiceProfile(mixed([
-      "Good morning Rosaly. I wanted to ask about Mom's medication schedule. We're trying to figure out the new dosing.",
+      "Good morning RosalyCares. I wanted to ask about Mom's medication schedule. We're trying to figure out the new dosing.",
       "Could you please check whether Maria has updated the care notes from last Tuesday's visit. Thanks.",
       "Hello, would you mind confirming the appointment time for Thursday and letting me know if anything has changed.",
       "Thank you for all your help. I'd like to discuss the care plan in more detail when you have a moment.",

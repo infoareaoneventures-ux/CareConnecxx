@@ -28,6 +28,6 @@ describe('job text', () => {
     expect(jobRateText(null)).toBe('Flexible');
   });
   it('payment is one plain label, never "via cash"', () => {
-    expect(JOB_PAYMENT_TEXT).toBe('Paid by card through Rosaly');
+    expect(JOB_PAYMENT_TEXT).toBe('Paid by card through RosalyCares');
   });
 });

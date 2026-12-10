@@ -61,11 +61,11 @@ describe("lintPreservingLayout", () => {
     );
   });
 
-  it("rewrites chatbot framing into Rosaly's care-coordinator voice", () => {
-    expect(lintPreservingLayout("I'm Rosaly, an AI care assistant for Mom.")).toBe(
-      "I'm Rosaly, care coordinator for Mom.",
+  it("rewrites chatbot framing into RosalyCares' care-coordinator voice", () => {
+    expect(lintPreservingLayout("I'm RosalyCares, an AI care assistant for Mom.")).toBe(
+      "I'm RosalyCares, care coordinator for Mom.",
     );
-    expect(lintPreservingLayout("This chatbot can help.")).toBe("This Rosaly can help.");
+    expect(lintPreservingLayout("This chatbot can help.")).toBe("This RosalyCares can help.");
   });
 
   it("rewrites generic helper and support-punt copy", () => {

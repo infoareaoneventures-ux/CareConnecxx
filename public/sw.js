@@ -157,7 +157,7 @@ self.addEventListener('push', (event) => {
     };
 
     event.waitUntil(
-        self.registration.showNotification('Rosaly', options)
+        self.registration.showNotification('RosalyCares', options)
     );
 });
 

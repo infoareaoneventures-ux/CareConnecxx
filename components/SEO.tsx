@@ -25,7 +25,7 @@ export const SEO: React.FC<SEOProps> = ({
 }) => {
   useEffect(() => {
     // Update Title
-    document.title = `${title} | Rosaly`;
+    document.title = `${title} | RosalyCares`;
 
     // Helper to update or create meta tags
     const updateMeta = (name: string, content: string, attribute = 'name') => {
@@ -64,7 +64,7 @@ export const SEO: React.FC<SEOProps> = ({
     updateMeta('og:description', description, 'property');
     updateMeta('og:image', image, 'property');
     updateMeta('og:url', canonical, 'property');
-    updateMeta('og:site_name', 'Rosaly', 'property');
+    updateMeta('og:site_name', 'RosalyCares', 'property');
     updateMeta('og:locale', 'en_US', 'property');
 
     // Twitter
@@ -98,7 +98,7 @@ export const SEO: React.FC<SEOProps> = ({
 export const generateOrganizationSchema = () => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Rosaly',
+  name: 'RosalyCares',
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
   description: 'Connect with local care providers who have completed a background check. Matching by your care needs, schedule and distance.',
@@ -115,7 +115,7 @@ export const generateOrganizationSchema = () => ({
 export const generateLocalBusinessSchema = () => ({
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
-  name: 'Rosaly',
+  name: 'RosalyCares',
   image: `${SITE_URL}/icon-512.png`,
   url: SITE_URL,
   telephone: '',
@@ -130,7 +130,7 @@ export const generateServiceSchema = () => ({
   name: 'Senior and Child Care Matching',
   provider: {
     '@type': 'Organization',
-    name: 'Rosaly'
+    name: 'RosalyCares'
   },
   description: 'Care provider matching for non-medical in-home senior and child care',
   serviceType: 'Non-medical in-home care'

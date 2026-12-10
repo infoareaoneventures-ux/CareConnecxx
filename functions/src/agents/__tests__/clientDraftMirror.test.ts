@@ -30,7 +30,7 @@ describe("buildClientDraftMirror", () => {
     expect(out.rateFlexible).toBe(false);
   });
 
-  it("round-trips back into Rosaly's own field names through the existing reader", () => {
+  it("round-trips back into RosalyCares' own field names through the existing reader", () => {
     const draft = buildClientDraftMirror("u1", "+1", { seniorName: "Samira M", relationship: "parent", careNeeds: ["Bathing"], emergencyContactName: "Imran Mohammed", emergencyContactPhone: "4085551234" });
     const back = mapJobPostingsDocToOnboardingData({ ...draft, clientId: "u1" });
     expect(back).toMatchObject({ seniorName: "Samira M", relationship: "parent", careNeeds: ["Bathing"], emergencyContactName: "Imran Mohammed", emergencyContactPhone: "(408) 555-1234" });
@@ -43,7 +43,7 @@ describe("buildClientDraftMirror", () => {
 });
 
 describe("buildClientDraftMirror — wizard home address + care-need details (2026-09-20)", () => {
-  it("fills the wizard's own home-address draft fields from Rosaly's home* fields", () => {
+  it("fills the wizard's own home-address draft fields from RosalyCares' home* fields", () => {
     const out = buildClientDraftMirror("u1", "+1", { homeStreet: "4746 Campbell Ave", homeZipCode: "95130", homeCity: "San Jose", homeState: "CA", sameAsHomeAddress: true, street: "4746 Campbell Ave", zipCode: "95130", city: "San Jose", state: "CA" });
     expect(out._homeAddress).toEqual({ street: "4746 Campbell Ave", zipCode: "95130", city: "San Jose", state: "CA" });
     expect(out._customAddressOpen).toBe(false);
@@ -53,7 +53,7 @@ describe("buildClientDraftMirror — wizard home address + care-need details (20
     expect(buildClientDraftMirror("u1", "+1", { sameAsHomeAddress: false, street: "1 Main St" })._customAddressOpen).toBe(true);
     expect(buildClientDraftMirror("u1", "+1", { street: "1 Main St" })).not.toHaveProperty("_homeAddress");
   });
-  it("never mirrors sub-tasks (gone 2026-10-04) and reads the wizard's home address back into Rosaly's fields", () => {
+  it("never mirrors sub-tasks (gone 2026-10-04) and reads the wizard's home address back into RosalyCares' fields", () => {
     const out = buildClientDraftMirror("u1", "+1", { careNeeds: ["Personal Care"], careNeedDetails: { "Personal Care": ["Bathing"] } });
     expect(out).not.toHaveProperty("careNeedDetails");
     const back = mapJobPostingsDocToOnboardingData({ clientId: "u1", _homeAddress: { street: "9 Elm", zipCode: "95134", city: "San Jose", state: "CA" }, _customAddressOpen: false, careNeedDetails: { "Personal Care": ["Bathing"] } });

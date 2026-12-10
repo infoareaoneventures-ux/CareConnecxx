@@ -13,7 +13,7 @@ describe('resumeStepForDraft', () => {
   it('care frequency answered by text → the home-address step, not step 2', () => {
     expect(resumeStepForDraft({ careFrequency: 'ongoing' })).toBe(3);
   });
-  it("Rosaly's mirrored home address satisfies the address step and the care-address step when care is at home", () => {
+  it("RosalyCares' mirrored home address satisfies the address step and the care-address step when care is at home", () => {
     expect(resumeStepForDraft({ careFrequency: 'ongoing', _homeAddress: home, _customAddressOpen: false })).toBe(5);
   });
   it('a custom care address outside the service area holds the wizard at step 4', () => {

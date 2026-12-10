@@ -300,7 +300,7 @@ export async function mirrorToWebThread(params: {
       await threadRef.set({
         id:            threadId,
         participants:  [userId, CARA_SENDER_ID],
-        contactName:   "Rosaly",
+        contactName:   "RosalyCares",
         contactAvatar: CARA_AVATAR,
         isCaraThread:  true,
         lastMessage:   preview,

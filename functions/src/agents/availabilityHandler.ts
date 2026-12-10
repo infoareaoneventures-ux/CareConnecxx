@@ -131,7 +131,7 @@ export async function handleAvailabilityUpdate(
     if (norm === "SAVE" || norm === "YES" || norm === "CONFIRM" || norm === "SAVE AVAILABILITY") decision = "save";
     else if (norm === "CANCEL" || norm === "NO") decision = "cancel";
     else {
-      const v = await parseWithClaude("Rosaly showed the care provider their new availability grid and asked \"Want me to save that?\". Classify the reply: SAVE (yes / go ahead / save it), CANCEL (no / never mind / leave it), or OTHER (a question or a change).", text, 5).catch(() => "OTHER");
+      const v = await parseWithClaude("RosalyCares showed the care provider their new availability grid and asked \"Want me to save that?\". Classify the reply: SAVE (yes / go ahead / save it), CANCEL (no / never mind / leave it), or OTHER (a question or a change).", text, 5).catch(() => "OTHER");
       decision = v.toUpperCase().startsWith("SAVE") ? "save" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";
     }
     if (decision === "other") { await sendMessage(`Your availability would be:\n${gridText(proposed)}\n\n${CONFIRM_LINE}`); return; }

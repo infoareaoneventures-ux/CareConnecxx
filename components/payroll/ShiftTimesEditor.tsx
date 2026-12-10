@@ -50,6 +50,29 @@ export const fmtClock = (iso: string) =>
 export const fmtDay = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
+// The input keeps its own text while the person types: a half-typed time is not a valid value yet, and
+// forcing the last valid value back into the input mid-typing threw the keystrokes away.
+const DateTimeField: React.FC<{ iso: string; onChange: (iso: string) => void; invalid?: boolean; label: string }> = ({ iso, onChange, invalid, label }) => {
+  const [text, setText] = React.useState(() => toLocalInputValue(iso));
+  React.useEffect(() => {
+    // Follow changes from outside (e.g. "Use recorded"), not our own edits.
+    const current = fromLocalInputValue(text);
+    if (!current || Math.abs(new Date(current).getTime() - new Date(iso).getTime()) >= 60_000) setText(toLocalInputValue(iso));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [iso]);
+  return (
+    <label className="block">
+      <span className="block text-xs text-slate-500 mb-1">{label}</span>
+      <input
+        type="datetime-local"
+        value={text}
+        onChange={e => { setText(e.target.value); const v = fromLocalInputValue(e.target.value); if (v) onChange(v); }}
+        className={`w-full px-2 py-1.5 border rounded-lg text-sm bg-white ${invalid ? 'border-red-400' : 'border-slate-200'}`}
+      />
+    </label>
+  );
+};
+
 interface Props {
   startIso: string;
   endIso: string;
@@ -67,25 +90,9 @@ export const ShiftTimesEditor: React.FC<Props> = ({ startIso, endIso, recordedSt
 
   return (
     <div className="bg-slate-50 rounded-xl px-4 py-3 space-y-3">
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block">
-          <span className="block text-xs text-slate-500 mb-1">Start</span>
-          <input
-            type="datetime-local"
-            value={toLocalInputValue(startIso)}
-            onChange={e => { const v = fromLocalInputValue(e.target.value); if (v) onChange({ startIso: v, endIso }); }}
-            className="w-full px-2 py-1.5 border border-slate-200 rounded-lg text-sm bg-white"
-          />
-        </label>
-        <label className="block">
-          <span className="block text-xs text-slate-500 mb-1">End</span>
-          <input
-            type="datetime-local"
-            value={toLocalInputValue(endIso)}
-            onChange={e => { const v = fromLocalInputValue(e.target.value); if (v) onChange({ startIso, endIso: v }); }}
-            className={`w-full px-2 py-1.5 border rounded-lg text-sm bg-white ${invalid || inFuture ? 'border-red-400' : 'border-slate-200'}`}
-          />
-        </label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <DateTimeField label="Start" iso={startIso} onChange={v => onChange({ startIso: v, endIso })} />
+        <DateTimeField label="End" iso={endIso} onChange={v => onChange({ startIso, endIso: v })} invalid={invalid || inFuture} />
       </div>
       {invalid && <p className="text-xs text-red-600">End time must be after start time.</p>}
       {!invalid && inFuture && <p className="text-xs text-red-600">Hours can't end in the future.</p>}

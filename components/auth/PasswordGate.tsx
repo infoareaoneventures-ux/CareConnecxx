@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { dbService } from '../../services/api';
+import { BrandWordmark } from '../ui/BrandWordmark';
 
 // The access code's hash lives in Firestore (config/sitePassword — hash+salt
 // only, never the plaintext) instead of being compiled into the JS bundle.
@@ -68,7 +69,7 @@ export const PasswordGate: React.FC<{ children: React.ReactNode }> = ({ children
       <div className="w-full max-w-sm space-y-8">
 
         <div className="text-center space-y-2">
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">RosalyCares</div>
+          <BrandWordmark height={36} className="mx-auto" />
           <p className="text-ink-500 text-sm">Enter access code to continue</p>
         </div>
 

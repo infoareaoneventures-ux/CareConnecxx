@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { BloomMark } from '../ui/BloomMark';
+import { BrandWordmark } from '../ui/BrandWordmark';
 import { Button } from '../ui/Button';
 
 // The ONE public header (founder, 2026-10-12): the mark + "Evia" (home),
@@ -18,8 +18,7 @@ export const SiteHeader: React.FC = () => {
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-16">
                     <Link to="/" className="flex items-center space-x-2" aria-label="RosalyCares home">
-                        <BloomMark className="text-ink-900 w-5 h-5" />
-                        <span className="font-display text-[22px] font-semibold text-ink-900 tracking-tight">RosalyCares</span>
+                        <BrandWordmark height={28} />
                     </Link>
 
                     <div className="hidden md:flex items-center space-x-6">

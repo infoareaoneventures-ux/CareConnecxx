@@ -12,6 +12,7 @@ import { sanitizeName } from '../../../utils/sanitize';
 import { friendlyAuthMessage } from '../../../utils/authMessages';
 import { reportAuthError, withAuthCode } from '../../../utils/authErrorDetail';
 import { TaskPageBar } from '../TaskPageBar';
+import { BrandWordmark } from '../../ui/BrandWordmark';
 import { Footer } from '../../landing/Footer';
 
 export type OnboardingRole = 'client' | 'caregiver';
@@ -276,7 +277,7 @@ const CaregiverShell: React.FC<{ children: React.ReactNode }> = ({ children }) =
     <div className="flex-1 flex flex-col items-center justify-center px-6 py-10">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center space-y-2">
-          <div className="text-2xl font-display font-semibold text-ink-900 tracking-[-0.02em]">RosalyCares</div>
+          <BrandWordmark height={36} className="mx-auto" />
           <p className="text-ink-600 text-sm">Your care coordinator</p>
           {/* LAUNCH: wording pending counsel review (R15) */}
           <p className="text-ink-400 text-xs">RosalyCares is an automated coordinator backed by our care team.</p>

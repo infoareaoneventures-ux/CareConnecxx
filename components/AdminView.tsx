@@ -6,7 +6,7 @@ import {
   Heart, Users, Phone, Filter, Download, Shield,
   Star, BookOpen, ShieldCheck, BellRing, Sparkles, Flag,
 } from 'lucide-react';
-import { BloomMark } from './ui/BloomMark';
+import { BrandWordmark } from './ui/BrandWordmark';
 import { AdminUser, JobPost, Caregiver, ClientIntakeData } from '../types';
 import { dbService, EMERGENCY_ALERT_TYPES } from '../services/api';
 import { AdminShiftHoursMediation } from './payroll/AdminShiftHoursMediation';
@@ -250,15 +250,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
       <aside className="w-60 bg-white border-r border-slate-200 flex flex-col shrink-0">
         {/* Logo */}
         <div className="px-5 py-5 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center shrink-0">
-              <BloomMark className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <p className="font-bold text-slate-900 text-sm leading-tight">RosalyCares</p>
-              <p className="text-xs text-slate-400">Admin</p>
-            </div>
-          </div>
+          <BrandWordmark height={24} />
+          <p className="text-xs text-slate-400 mt-1">Admin</p>
         </div>
 
         {/* Nav */}

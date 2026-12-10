@@ -13,7 +13,8 @@
 // careconnex-v3 cache on every existing installation.
 // evia-v5 (2026-07-13): icon-192/512 replaced with the new Bloom brand mark —
 // bump forces precached old icons out of existing installs.
-const CACHE_NAME = 'evia-v5';
+// evia-v6 (2026-12-11): RosalyCares flower icons replace the Bloom icons.
+const CACHE_NAME = 'evia-v6';
 const urlsToCache = [
     '/offline.html',
     '/manifest.json',

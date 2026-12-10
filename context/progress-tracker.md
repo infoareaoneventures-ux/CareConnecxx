@@ -2,6 +2,14 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-11 — New RosalyCares logo, favicon and app icons; timesheet time-entry fixes (NOT YET COMMITTED / DEPLOYED; hosting only)
+
+- **Logo.** The founder's artwork (the four `rosaly*.png` files in the repo root) is now the brand. `public/brand/rosalycares-wordmark.png` (flower as the "o", brand-ink letters #1A1F2B, transparent; made from the transparent version with the navy letters recoloured, matching the "evia colors" version) replaces the old mark + "RosalyCares" text in the landing header and footer, the family and care provider top navs, the public care provider profile, the admin sidebar, the `/start`, password gate, account recovery and email/phone change pages. New `components/ui/BrandWordmark.tsx` sizes it by an inline `height` (index.css has an unlayered `img { height: auto }` that beats Tailwind `h-*`). A navy copy is kept at `rosalycares-wordmark-navy.png`, unused.
+- **Flower mark.** `BloomMark` (name kept) now renders `public/brand/rosalycares-flower.png` instead of the one-colour daisy SVG; it no longer takes a colour from text-* classes, so its dark/blue tiles were changed to light ones (chat header).
+- **Icons.** favicon-16/32/48, `icon.svg` (embeds the flower PNG), apple-touch-icon and the PWA icon-192/512 (flower on paper #FCFAF6 with maskable padding) regenerated from the flower. Favicon links cache-busted `?v=20261211`; service-worker cache bumped to `evia-v6` so installed apps drop the old icons. `og-image.png` re-rendered with the wordmark (`?v=20261211`).
+- **Timesheet editor fixes (found in browser testing).** Typing a time into the Start/End boxes lost keystrokes (the half-typed value was forced back to the last valid one, e.g. end jumped to 1:00 PM); each box now keeps its own text until the value is complete. On phones the two boxes now stack instead of cutting the time off. `components/payroll/ShiftTimesEditor.tsx`.
+- Checked: tsc clean, 488 files / 6,099 tests passing, build OK; landing, `/start` and footer checked in Chrome on laptop and at 390px.
+
 ## 2026-12-10 — Dashboard tab default, RosalyCares, editable hours, admin notes (NOT YET COMMITTED / DEPLOYED; deploy = hosting + functions + firestore rules)
 
 Founders' list of 2026-12-10.

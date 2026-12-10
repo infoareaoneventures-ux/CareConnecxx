@@ -29,6 +29,14 @@ describe("formatCaregiverSnapshot", () => {
   it("returns empty string when nothing needs attention", () => {
     expect(cg()).toBe("");
   });
+  // Live 2026-12-10: no timesheet line → "you have 2 unsubmitted timesheets" (the tab showed 1).
+  it("states the Timesheets tab's exact unsubmitted count, and none when there are none", () => {
+    expect(cg({ hoursToSubmit: 1 })).toContain("exactly 1 completed visit waiting for you to submit hours");
+    expect(cg({ hoursToSubmit: 3 })).toContain("exactly 3 completed visits waiting");
+    expect(cg({ hoursToSubmit: 0 })).toContain("no completed visits waiting for hours to be submitted");
+    expect(cg({ hoursToSubmit: 0, correctionsWaiting: 1 })).toContain("1 family correction to your hours waiting");
+    expect(cg()).not.toContain("Timesheets");
+  });
 
 
   it("pluralizes applications correctly", () => {

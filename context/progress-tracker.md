@@ -2,6 +2,12 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-11 — Wrong unsubmitted-timesheet count over text (NOT YET COMMITTED / DEPLOYED; functions only)
+
+- **Bug (live 2026-12-10).** A care provider asked "Do I have timesheet to submit"; RosalyCares said 2 and "say submit 1". The Unsubmitted tab had 1. It then texted the real list "Unsubmitted (1)" and still repeated 2. The agent's caregiver situation summary had no timesheet facts, so it answered without the tool and guessed — most likely from the two upcoming visits it had just named. Prod data not inspected (read blocked); the count path has no other source.
+- **Fix.** `situationSnapshot.ts` `buildCaregiverSnapshot` now reads the Timesheets tab itself (`loadTimesheetsTab`) and states "Timesheets: exactly N completed visit(s) waiting for you to submit hours" (or none) and any family corrections waiting. `show_timesheets` returns `unsubmittedCount` + `correctionsWaiting` instead of the combined `badge` (unsubmitted + corrections, which could read as "2 unsubmitted"). The caregiver prompt's show_timesheets line: counts come only from that line or the tool's list — never upcoming visits, reminder texts or earlier replies; if it said a different number, the list is right and it says so.
+- Checked: functions build clean, 488 files / 6,100 tests passing (new snapshot test).
+
 ## 2026-12-11 — New RosalyCares logo, favicon and app icons; timesheet time-entry fixes (NOT YET COMMITTED / DEPLOYED; hosting only)
 
 - **Logo.** The founder's artwork (the four `rosaly*.png` files in the repo root) is now the brand. `public/brand/rosalycares-wordmark.png` (flower as the "o", brand-ink letters #1A1F2B, transparent; made from the transparent version with the navy letters recoloured, matching the "evia colors" version) replaces the old mark + "RosalyCares" text in the landing header and footer, the family and care provider top navs, the public care provider profile, the admin sidebar, the `/start`, password gate, account recovery and email/phone change pages. New `components/ui/BrandWordmark.tsx` sizes it by an inline `height` (index.css has an unlayered `img { height: auto }` that beats Tailwind `h-*`). A navy copy is kept at `rosalycares-wordmark-navy.png`, unused.

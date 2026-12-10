@@ -165,7 +165,7 @@ describe("the tab — the page's reads and chips", () => {
   it("sends a chip and stores the numbered list; MORE pages History from the stored offset", async () => {
     shift("s1");
     const r = await sendCaregiverTimesheets("+1", "chat", "cg1", "unsubmitted");
-    expect(r.badge).toBe(1);
+    expect(r.unsubmittedCount).toBe(1); expect(r.correctionsWaiting).toBe(0);
     const list = hoisted.docs.get("agent_sessions/+1").lastTimesheetList;
     expect(list.chip).toBe("unsubmitted"); expect(list.items).toEqual([{ number: 1, kind: "shift", id: "s1" }]);
     expect(resolveTimesheetRef(session(), { number: 1 })).toEqual({ number: 1, kind: "shift", id: "s1" });

@@ -28,6 +28,11 @@ export interface CaregiverSnapshotInput {
   pendingApplications: number;
   upcomingVisits:     number;
   nextVisit:          { date: string; startTime?: string } | null;
+  // The Payments › Timesheets tab's own counts (loadTimesheetsTab): completed visits
+  // with no hours submitted, and family corrections waiting on them. Live 2026-12-10:
+  // with nothing here, "do I have timesheets to submit?" was answered "2" (one waiting).
+  hoursToSubmit?:      number;
+  correctionsWaiting?: number;
 }
 
 export interface ClientSnapshotInput {
@@ -63,6 +68,13 @@ export function formatCaregiverSnapshot(s: CaregiverSnapshotInput): string {
   }
   if (s.pendingApplications > 0)
     lines.push(`- ${s.pendingApplications} job application${s.pendingApplications === 1 ? "" : "s"} still pending a decision.`);
+  if (s.hoursToSubmit !== undefined) {
+    lines.push(s.hoursToSubmit > 0
+      ? `- Timesheets: exactly ${s.hoursToSubmit} completed visit${s.hoursToSubmit === 1 ? "" : "s"} waiting for you to submit hours (Unsubmitted tab — show_timesheets lists ${s.hoursToSubmit === 1 ? "it" : "them"}).`
+      : "- Timesheets: no completed visits waiting for hours to be submitted.");
+  }
+  if (s.correctionsWaiting)
+    lines.push(`- ${s.correctionsWaiting} family correction${s.correctionsWaiting === 1 ? "" : "s"} to your hours waiting for your answer.`);
   if (lines.length === 0) return "";
   return `${SNAPSHOT_HEADER}\n${lines.join("\n")}`;
 }
@@ -104,7 +116,7 @@ export async function buildCaregiverSnapshot(
     const weekAheadD = new Date(`${today}T12:00:00Z`);
     weekAheadD.setUTCDate(weekAheadD.getUTCDate() + 7);
     const weekAhead = weekAheadD.toISOString().slice(0, 10);
-    const [appSnap, visitSnap] = await Promise.all([
+    const [appSnap, visitSnap, tab] = await Promise.all([
       db.collection("job_applications")
         .where("caregiverId", "==", caregiverId)
         .orderBy("appliedAt", "desc")
@@ -118,6 +130,8 @@ export async function buildCaregiverSnapshot(
         .where("status", "in", ["scheduled", "in-progress"])
         .orderBy("date", "asc")
         .limit(6).get().catch(() => null),
+      // The Timesheets tab's own read, so the count is the page's count.
+      import("./caregiverTimesheets").then((m) => m.loadTimesheetsTab(caregiverId)).catch(() => null),
     ]);
 
     const pendingApplications = (appSnap?.docs ?? [])
@@ -133,6 +147,7 @@ export async function buildCaregiverSnapshot(
       pendingApplications,
       upcomingVisits:      visitDocs.length,
       nextVisit,
+      ...(tab ? { hoursToSubmit: tab.submittable.length, correctionsWaiting: tab.corrections.length } : {}),
     });
   } catch {
     return "";

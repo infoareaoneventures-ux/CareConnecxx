@@ -26,6 +26,7 @@
 //     text the send layer dropped, still gets it on the site.
 import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { blockedIdsOf } from "../utils/contactBlocks";
 import { sendViaInteractionAgent } from "../agents/caraAgent";
 import { writeUserNotification } from "../notifications/userNotification";
 import { findCaregiverSession, jobRequiresTransport } from "../agents/caregiverAccessGate";
@@ -55,12 +56,14 @@ export async function sendNewJobNotices(jobId: string, rawJob: Record<string, un
   const job = normalizeJobPost({ id: jobId, ...rawJob });
   if (job.status !== "open" || job.clientActive === false) return result;
 
+  // A care provider this family blocked can't apply, so they aren't invited to.
+  const blockedByFamily = await blockedIdsOf(String(job.clientId ?? "")).catch(() => new Set<string>());
   const nowIso = new Date().toISOString();
   const cgSnap = await db.collection("caregivers").where("onboardingStatus", "==", "profile_complete").get();
 
   for (const doc of cgSnap.docs) {
     const cg: Record<string, unknown> = { id: doc.id, ...(doc.data() as Record<string, unknown>) };
-    if (cg.optedOut === true) { result.skipped++; continue; }
+    if (cg.optedOut === true || blockedByFamily.has(doc.id)) { result.skipped++; continue; }
     if (typeof cg.pausedUntil === "string" && cg.pausedUntil > nowIso) { result.skipped++; continue; }
     // A Not approved driving record: she is not told about driving jobs (same rule as her lists).
     if (drivingJobsHiddenFor(cg) && jobRequiresTransport(job)) { result.skipped++; continue; }

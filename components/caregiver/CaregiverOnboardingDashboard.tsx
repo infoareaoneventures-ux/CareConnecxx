@@ -1,3 +1,4 @@
+import { CONTACT_UNAVAILABLE_TEXT, isPermissionDenied } from '../../utils/contactUnavailable';
 import { safeErrorMessage } from '../../utils/safeErrorMessage';
 import { formatDay } from '../../utils/dateFormat';
 import { isPastJob, jobRateText, JOB_PAYMENT_TEXT } from '../../utils/jobDisplay';
@@ -363,9 +364,12 @@ export const CaregiverOnboardingDashboard: React.FC<CaregiverOnboardingDashboard
       setApplyingJob(null);
       setCoverLetter('');
     } catch (err: unknown) {
-      if ((err as { code?: string })?.code === 'permission-denied') {
+      if (isPermissionDenied(err)) {
         setApplyingJob(null);
         if (!(await gateFresh({ transport: needsDriver }))) return;
+        // The gate passes, so it isn't the applicant: the family can't be reached.
+        onShowToast?.(`${CONTACT_UNAVAILABLE_TEXT} Your application wasn't sent.`, 'error');
+        return;
       }
       console.error('applyToJob failed:', err);
       onShowToast?.(safeErrorMessage(err, 'Failed to submit application. Please try again.'), 'error');

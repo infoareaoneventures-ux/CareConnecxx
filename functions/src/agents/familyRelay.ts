@@ -22,6 +22,7 @@
 import * as admin from "firebase-admin";
 import { sendMessage } from "../linq/client";
 import { relayIntoSharedChatThread } from "../utils/chatThread";
+import { ContactUnavailableError, CONTACT_UNAVAILABLE_TEXT } from "../utils/contactBlocks";
 import { businessTodayStr } from "../utils/scheduledTime";
 import { isQuestionOrOther, answerMidFlow } from "./stepHandler";
 import { isCaregiverMembershipActive } from "./caregiverAccessGate";
@@ -94,7 +95,7 @@ export async function familyForCaregiver(caregiverId: string): Promise<FamilyRef
 
 export type RelayResult =
   | { ok: true; clientId: string; clientName: string }
-  | { ok: false; reason: "no_family" | "membership" | "empty"; message: string }
+  | { ok: false; reason: "no_family" | "membership" | "empty" | "unavailable"; message: string }
   | { ok: false; reason: "ambiguous"; message: string; candidates: FamilyRef[] };
 
 export const whichFamilyPrompt = (candidates: FamilyRef[]) =>
@@ -115,12 +116,17 @@ export async function relayCaregiverMessageToFamily(caregiverId: string, text: u
     fam = found.pick;
   }
   if (!fam) return { ok: false, reason: "no_family", message: "I don't see a visit on your schedule, so I'm not sure which family to message." };
-  await relayIntoSharedChatThread({
-    clientId: fam.clientId, clientName: fam.clientName,
-    caregiverId, caregiverName: String(cg.name ?? "Your care provider"),
-    senderId: caregiverId, senderName: String(cg.name ?? "Your care provider"),
-    text: body,
-  });
+  try {
+    await relayIntoSharedChatThread({
+      clientId: fam.clientId, clientName: fam.clientName,
+      caregiverId, caregiverName: String(cg.name ?? "Your care provider"),
+      senderId: caregiverId, senderName: String(cg.name ?? "Your care provider"),
+      text: body,
+    });
+  } catch (err) {
+    if (err instanceof ContactUnavailableError) return { ok: false, reason: "unavailable", message: `${CONTACT_UNAVAILABLE_TEXT} Your message wasn't sent.` };
+    throw err;
+  }
   return { ok: true, clientId: fam.clientId, clientName: fam.clientName };
 }
 

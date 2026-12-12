@@ -96,6 +96,12 @@ beforeEach(() => {
 });
 
 describe("sendBookingRequest — the site's handleSendBooking write", () => {
+  it("sends nothing to a care provider who has blocked the family (2026-12-12)", async () => {
+    hoisted.docState.set("users/cg1", { blockedUsers: ["c1"] });
+    expect(await sendBookingRequest(baseInput(), { source: "bookingFlow" })).toEqual({ ok: false, reason: "unavailable" });
+    expect(hoisted.adds).toEqual([]);
+  });
+
   it("adds ONE booking_requests doc in the site's exact shape (status pending, isResend false, createdAt), no agent_tasks, no shift_offers", async () => {
     const res = await sendBookingRequest(baseInput(), { source: "bookingFlow" });
     expect(res).toEqual({ ok: true, bookingRequestId: "booking_requests-1" });

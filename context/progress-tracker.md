@@ -2,6 +2,14 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-12 — Blocking stops contact (NOT DEPLOYED — needs rules + functions + hosting)
+
+- **Gap.** A block only hid the conversation from the person who blocked. The other side could still write, and the message was still texted to them; interviews, bookings and applications were not checked either.
+- **One rule:** if the recipient has the sender in `users/{recipient}.blockedUsers`, nothing is created or sent. Server: `functions/src/utils/contactBlocks.ts`, used by `relayIntoSharedChatThread` (both message tools and the LATE relay), `requestVideoInterview` (site and text), `sendBookingRequest` and the text resend, `submitJobApplication`. Site writes: `firestore.rules notBlockedBy` on a new chat room, a new message, an application, and a booking request or resend. `onMessageSent`, the push trigger and the new-job notice also skip a blocked sender / provider.
+- **What the blocked person sees:** "This person isn't available." Never that they were blocked.
+- **Unchanged:** requests and visits that already exist stay until cancelled (the Block confirmation now says so); the Block menu is still hidden for anyone with an accepted booking, ended ones included; the person who blocked can still write to the person they blocked by text or from a profile.
+- Checked: typechecks and build clean, 489 files / 6,109 tests passing; the rules run through Firebase's rules simulator with made-up users (18 cases, incl. that marking read, cancelling, declining and the support chat still work). Not tried with two live accounts.
+
 ## 2026-12-12 — "Show my jobs" handed to a teammate, re-sent confirmation email, profile on phones (NOT DEPLOYED)
 
 - **"Show me my jobs" got "looping in a teammate" (live 2026-12-11, 6:29 PM Pacific).** Function log: `list_client_jobs` worked, the reply was flagged `money_payment` only, the fact-check said unsupported, and an unsupported money claim always holds the thread for a person. Two causes fixed: `list_client_jobs` now returns `billedHourlyRate` (rate + 9%), which the reply is told to quote but was nowhere in the result; and an hourly rate (`rateOnly` in `groundingClaims.ts`) is no longer treated as a payment claim: an unbacked one is rewritten from the evidence and re-checked, no hold. Amounts, charges, refunds and health claims still hold.

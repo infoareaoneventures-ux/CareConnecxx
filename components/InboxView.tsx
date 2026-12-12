@@ -1,3 +1,4 @@
+import { CONTACT_UNAVAILABLE_TEXT, isPermissionDenied } from '../utils/contactUnavailable';
 import React, { useState, useEffect, useRef } from 'react';
 import { askConfirm } from '../utils/confirmDialog';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
@@ -118,7 +119,7 @@ export const InboxView: React.FC<InboxViewProps> = ({
     if (!fdb) return;
     // Blocking is one click in a menu — ask first (2026-11-09). The conversation is hidden, not deleted:
     // unblocking in Settings brings it back. (Becomes the shared ConfirmDialog in the design-system wave.)
-    if (!await askConfirm(`Block ${contactName}? You won't see their messages or conversation. You can unblock them in Settings and the conversation comes back.`)) return;
+    if (!await askConfirm(`Block ${contactName}? They can't message you or send you new requests, and they aren't told. Anything already scheduled with them stays until you cancel it. You can unblock them in Settings and the conversation comes back.`)) return;
     try {
       await fdb.collection('users').doc(currentUid).update({
         blockedUsers: firebase.firestore.FieldValue.arrayUnion(contactId),
@@ -337,9 +338,9 @@ export const InboxView: React.FC<InboxViewProps> = ({
       // FCM trigger + the inbox unread badge BY DESIGN — the in-app bell filters
       // out type 'message' anyway (useNotifications), so a bell doc would be
       // invisible. (onMessageSent covers the separate threads/* SMS-mirror path.)
-    } catch {
+    } catch (err) {
       setInputText(text);
-      onShowToast?.('Failed to send message. Please try again.', 'error');
+      onShowToast?.(isPermissionDenied(err) ? `${CONTACT_UNAVAILABLE_TEXT} Your message wasn't sent.` : 'Failed to send message. Please try again.', 'error');
     } finally {
       setSending(false);
     }

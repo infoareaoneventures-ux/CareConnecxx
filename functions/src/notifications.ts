@@ -5,6 +5,7 @@ import { Resend } from "resend";
 import { sendSMSToUser, SMS_TEMPLATES } from "./sms";
 import { resolveSupportRouting, alertTeamAboutSupportMessage, SUPPORT_AGENT_NAME } from "./utils/supportRoom";
 import { externalOperationDocId } from "./operations/externalSideEffect";
+import { alertIsFromBlocked } from "./utils/contactBlocks";
 
 // Initialize Firebase Admin if not already done
 if (!admin.apps.length) {
@@ -79,6 +80,9 @@ export const onMessageSent = functions.firestore
             if (chatRoom && chatRoom.participants && Array.isArray(chatRoom.participants)) {
                 // Find the recipient (not the sender) — in a support room, the person.
                 const recipient = routing.kind === 'relay_to_user' ? routing.userId : chatRoom.participants.find((p: string) => p !== message.senderId);
+
+                // Written before the block rule, or in the moment it was set: the person who blocked hears nothing of it.
+                if (recipient && routing.kind !== 'relay_to_user' && await alertIsFromBlocked(recipient, message.senderId)) return;
 
                 if (recipient) {
                     const senderName = routing.kind === 'relay_to_user' ? SUPPORT_AGENT_NAME : (message.senderName || 'Someone');

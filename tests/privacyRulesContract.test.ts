@@ -49,3 +49,19 @@ describe("caregivers create (fix plan 2026-11-14)", () => {
     }
   });
 });
+
+// Behaviour checked in Firebase's rules simulator on 2026-12-12; this pins the checks in place.
+describe("blocking stops contact", () => {
+  it("a new message, room, application, booking request or resend is refused when the recipient blocked the sender", () => {
+    expect(rules).toMatch(/function notBlockedBy\(recipient, sender\)[\s\S]*?get\('blockedUsers', \[\]\)/);
+    const room = block("chatRooms/{roomId}");
+    expect(room.match(/allow create:[\s\S]*?;\n/)?.[0]).toContain("notBlockedBy(otherParticipant(request.resource.data.participants), request.auth.uid)");
+    const message = rules.slice(rules.indexOf("match /chatRooms/{roomId}")).match(/match \/messages\/\{messageId\} \{[\s\S]*?\n      \}/)![0];
+    expect(message).not.toMatch(/allow write:/);
+    expect(message.match(/allow create:[\s\S]*?;\n/)?.[0]).toContain("notBlockedBy(otherParticipant(");
+    expect(block("job_applications/{applicationId}").match(/allow create:[\s\S]*?;\n/)?.[0]).toContain("notBlockedBy(request.resource.data.clientId, request.resource.data.caregiverId)");
+    const booking = block("booking_requests/{requestId}");
+    expect(booking.match(/allow create:[\s\S]*?;\n/)?.[0]).toContain("notBlockedBy(request.resource.data.caregiverId, request.resource.data.clientId)");
+    expect(booking.match(/allow update:[\s\S]*?;\n/)?.[0]).toContain("notBlockedBy(request.resource.data.caregiverId, request.auth.uid)");
+  });
+});

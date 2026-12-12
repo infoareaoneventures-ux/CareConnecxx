@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { hasBlocked, CONTACT_UNAVAILABLE_TEXT } from "../utils/contactBlocks";
 import { logAudit } from "../observability/auditLog";
 
 const db = admin.firestore();
@@ -197,6 +198,7 @@ export async function requestVideoInterview(
   const notes = (params.notes ?? "").slice(0, 2000);
 
   const { resolvedCaregiverId, caregiverName, caregiverPhoto } = await resolveCaregiverForInterview(caregiverId, phone);
+  if (await hasBlocked(resolvedCaregiverId, clientId)) throw new VideoInterviewRequestError("failed-precondition", CONTACT_UNAVAILABLE_TEXT);
 
   const clientSnap = await db.collection("users").doc(clientId).get();
   const cl = clientSnap.data() ?? {};

@@ -4340,12 +4340,18 @@ async function executeToolCall(
         const clientName = (clientSnap.data()?.name as string | undefined)
           ?? (clientSnap.data()?.firstName as string | undefined) ?? "";
         const { relayIntoSharedChatThread } = await import("../utils/chatThread");
-        await relayIntoSharedChatThread({
-          clientId: clientId as string, clientName,
-          caregiverId: caregiverId as string, caregiverName,
-          senderId: clientId as string, senderName: clientName,
-          text: message as string,
-        });
+        const { ContactUnavailableError, CONTACT_UNAVAILABLE_TOOL_TEXT } = await import("../utils/contactBlocks");
+        try {
+          await relayIntoSharedChatThread({
+            clientId: clientId as string, clientName,
+            caregiverId: caregiverId as string, caregiverName,
+            senderId: clientId as string, senderName: clientName,
+            text: message as string,
+          });
+        } catch (err) {
+          if (err instanceof ContactUnavailableError) return toolError("UNAVAILABLE", CONTACT_UNAVAILABLE_TOOL_TEXT);
+          throw err;
+        }
         logAudit({ eventType: "health_data_accessed", userId: clientId as string, data: { source: "mcp:send_caregiver_message", caregiverId } }).catch(() => {});
         return {
           success: true, sent: true, caregiverName,
@@ -5966,12 +5972,18 @@ async function executeToolCall(
       const clientName = (clientSnap.data()?.name as string | undefined)
         ?? (clientSnap.data()?.firstName as string | undefined) ?? "";
       const { relayIntoSharedChatThread } = await import("../utils/chatThread");
-      await relayIntoSharedChatThread({
-        clientId: resolvedClientId, clientName,
-        caregiverId: caregiverId as string, caregiverName: cgName as string,
-        senderId: caregiverId as string, senderName: cgName as string,
-        text: message as string,
-      });
+      const { ContactUnavailableError, CONTACT_UNAVAILABLE_TOOL_TEXT } = await import("../utils/contactBlocks");
+      try {
+        await relayIntoSharedChatThread({
+          clientId: resolvedClientId, clientName,
+          caregiverId: caregiverId as string, caregiverName: cgName as string,
+          senderId: caregiverId as string, senderName: cgName as string,
+          text: message as string,
+        });
+      } catch (err) {
+        if (err instanceof ContactUnavailableError) return toolError("UNAVAILABLE", CONTACT_UNAVAILABLE_TOOL_TEXT);
+        throw err;
+      }
       logAudit({ eventType: "caregiver_sent_message", userId: caregiverId as string, data: { source: "mcp:send_client_message", resolvedClientId, messageLength: (message as string).length } }).catch(() => {});
       return { success: true, sent: true, sentTo: resolvedClientId, notification: { sent: true, via: "inbox" } };
     }
@@ -7531,7 +7543,7 @@ async function executeToolCall(
           blockedUserProfiles: { [targetUserId as string]: { name: blockedName, photo: blockedPhoto } },
         }, { merge: true });
         logAudit({ eventType: "user_blocked", userId: userId as string, data: { source: "mcp:set_block_status", targetUserId, reason } }).catch(() => {});
-        return { success: true, blocked: true };
+        return { success: true, blocked: true, effect: "They can't message this person, apply to their jobs, or send them interview or booking requests, and they aren't told. Anything already scheduled stays until it is cancelled." };
       }
 
       if (blockAction === "unblock") {

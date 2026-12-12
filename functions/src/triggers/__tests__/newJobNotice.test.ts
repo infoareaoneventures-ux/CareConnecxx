@@ -124,6 +124,14 @@ describe("sendNewJobNotices", () => {
     expect(hoisted.bells).toHaveLength(0);
   });
 
+  it("skips a provider the family has blocked — they couldn't apply (2026-12-12)", async () => {
+    hoisted.docState.set("users/fam1", { blockedUsers: ["a"] });
+    cg("a"); session("a"); cg("b"); session("b");
+    const res = await sendNewJobNotices("job1", JOB, "evt1");
+    expect(res.notified).toEqual(["b"]);
+    expect(hoisted.bells.map((b) => b.recipientId)).toEqual(["b"]);
+  });
+
   it("skips a provider who is not bookable: background check not approved, or membership lapsed", async () => {
     cg("nobgc", { verificationStatus: "pending" }); session("nobgc");
     cg("lapsed", { membershipStatus: "canceled" }); session("lapsed");

@@ -35,6 +35,7 @@
 import { flowParseCall, flowAnswerCall } from "./flowModelCall";
 import { CARE_PROVIDER_TERM_RULE } from "./terminology";
 import * as admin from "firebase-admin";
+import { hasBlocked, CONTACT_UNAVAILABLE_TEXT } from "../utils/contactBlocks";
 import { sendMessage, AgentSession } from "../linq/client";
 import { reaskOnce } from "./reask";
 import { enforceClientGate } from "./clientAccessGate";
@@ -610,6 +611,11 @@ async function commitResend(phone: string, chatId: string, session: AgentSession
     await sendMessage(chatId, existing.status === "pending"
       ? `That request is already pending with ${data.caregiverName} — nothing to resend. It's on your My Bookings page, on the Requests tab.`
       : "That booking request isn't cancelled or declined anymore, so I didn't resend it — it's up to date on your Care Requests page.");
+    return;
+  }
+  if (await hasBlocked(data.caregiverId, clientId)) {
+    await clearFlow(phone);
+    await sendMessage(chatId, `${CONTACT_UNAVAILABLE_TEXT} Your booking request wasn't sent.`);
     return;
   }
   const dayShiftTimes = Object.fromEntries(
@@ -1948,6 +1954,10 @@ async function handleBkConfirm(
         await sendMessage(chatId,
           `${data.caregiverName}'s background check is still in progress (${reviewDaysLabel}), so I couldn't send this yet — ` +
           `nothing was sent. I'll let you know the moment it clears.`);
+        return;
+      }
+      if (result.reason === "unavailable") {
+        await sendMessage(chatId, `${CONTACT_UNAVAILABLE_TEXT} Your booking request wasn't sent.`);
         return;
       }
       if (result.reason === "already_pending") {

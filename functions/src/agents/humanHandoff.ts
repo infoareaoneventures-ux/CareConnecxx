@@ -268,9 +268,13 @@ const HUMAN_HOLD_CATEGORIES: ReadonlySet<GroundingClaimCategory> = new Set<Groun
   "medical_condition", "allergy", "medical_event", "money_payment",
 ]);
 
-/** True when a draft's unbacked claims include a high-risk health or money claim — the only case that still hands off to a person. */
+/**
+ * True when a draft's unbacked claims include a high-risk health or money claim — the only case that still hands off to a person.
+ * An hourly rate is a price, not a payment: live 2026-12-11, "Show me my jobs" was handed to a teammate and the thread muted
+ * because the listing quoted the post's own "$10/hr". An unbacked rate is rewritten from the evidence and re-checked instead.
+ */
 export function claimsNeedHumanHold(claims: ReadonlyArray<GroundingClaim>): boolean {
-  return claims.some((c) => c.risk === "high" && HUMAN_HOLD_CATEGORIES.has(c.category));
+  return claims.some((c) => c.risk === "high" && HUMAN_HOLD_CATEGORIES.has(c.category) && !c.rateOnly);
 }
 
 /**

@@ -330,9 +330,10 @@ export default function ClientCaregiverProfile({
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden mb-5">
           <div className="bg-gradient-to-r from-primary-500 to-primary-600 h-20" />
           <div className="px-6 pb-5">
-            <div className="flex items-start justify-between">
+            {/* Phones: the info takes the full width and the buttons sit under it; side by side from sm up */}
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
               {/* Left: avatar + info */}
-              <div className="flex-1 min-w-0">
+              <div className="sm:flex-1 min-w-0">
                 <div className="-mt-10 mb-3">
                   <div className="w-20 h-20 rounded-full border-4 border-white bg-slate-200 overflow-hidden shadow-md flex-shrink-0 flex items-center justify-center text-slate-400 text-xl font-bold">
                     {caregiver.photo
@@ -342,7 +343,7 @@ export default function ClientCaregiverProfile({
                   </div>
                 </div>
 
-                <h1 className="text-2xl font-bold text-slate-900 mb-1">{fullName}</h1>
+                <h1 className="text-2xl font-bold text-slate-900 mb-1 break-words">{fullName}</h1>
 
                 {/* Star rating — from the reviews actually listed below (utils/reviewSummary) */}
                 <div className="flex items-center gap-1 mb-2">
@@ -355,7 +356,7 @@ export default function ClientCaregiverProfile({
                   ))}
                   {summary.count > 0
                     ? <span className="text-sm font-medium text-slate-700 ml-1">{summary.rating.toFixed(1)} ({summary.count} review{summary.count !== 1 ? 's' : ''})</span>
-                    : <span className="text-sm text-slate-400 ml-1">No reviews yet</span>
+                    : <span className="text-sm text-slate-400 ml-1 whitespace-nowrap">No reviews yet</span>
                   }
                 </div>
 
@@ -382,7 +383,7 @@ export default function ClientCaregiverProfile({
               </div>
 
               {/* Right: action buttons — none for a caregiver who isn't cleared for families yet (2026-10-06) */}
-              <div className="flex flex-col gap-2 mt-2 ml-4 flex-shrink-0 w-44">
+              <div className="flex flex-col gap-2 mt-4 w-full sm:mt-2 sm:ml-4 sm:flex-shrink-0 sm:w-44">
                 {!caregiver.available ? (
                   <div className="w-full py-2.5 bg-slate-50 border border-slate-200 text-slate-500 text-xs font-medium rounded-2xl text-center px-3">
                     {CAREGIVER_NOT_AVAILABLE_TEXT}

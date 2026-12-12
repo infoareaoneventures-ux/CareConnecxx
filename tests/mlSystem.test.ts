@@ -1,11 +1,29 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { CaregiverMatcherModel } from '../services/mlModel';
 import { generateTrainingData, exportForTensorFlow } from '../services/trainingData';
+
+// The sample data and TensorFlow.js (starting weights, dropout, shuffling) all draw from Math.random,
+// so an unseeded run trains a different model every time and failed CI now and then.
+function seedRandom(seed: number) {
+  let a = seed;
+  vi.spyOn(Math, 'random').mockImplementation(() => {
+    // mulberry32
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  });
+}
 
 describe('ML System Tests', () => {
   let model: CaregiverMatcherModel;
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeAll(async () => {
+    seedRandom(1);
     model = new CaregiverMatcherModel();
     await model.initialize();
   });
@@ -30,6 +48,7 @@ describe('ML System Tests', () => {
   });
 
   it('should train on sample data', async () => {
+    seedRandom(2);
     const samples = generateTrainingData(100);
     const { features, labels } = exportForTensorFlow(samples);
     
@@ -46,12 +65,21 @@ describe('ML System Tests', () => {
   });
 
   it('should do online learning', async () => {
-    const feedbackFeatures = [new Array(50).fill(0.5)];
-    const feedbackLabels = [0.85];
-    
-    await model.onlineLearning(feedbackFeatures, feedbackLabels, 2);
-    
-    const prediction = model.predict(feedbackFeatures[0]);
-    expect(prediction).toBeGreaterThan(40); // Should predict above neutral after positive feedback
-  });
+    // Two models with the same starting point get opposite feedback on the same matches.
+    const averageScoreAfter = async (feedbackLabel: number) => {
+      seedRandom(3);
+      const learner = new CaregiverMatcherModel();
+      await learner.initialize();
+      const { features } = exportForTensorFlow(generateTrainingData(32));
+      await learner.onlineLearning(features, features.map(() => feedbackLabel), 30);
+      const scores = learner.predictBatch(features);
+      learner.dispose();
+      return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+    };
+
+    const afterGoodFeedback = await averageScoreAfter(1);
+    const afterBadFeedback = await averageScoreAfter(0);
+
+    expect(afterGoodFeedback).toBeGreaterThan(afterBadFeedback + 5);
+  }, 30_000);
 });

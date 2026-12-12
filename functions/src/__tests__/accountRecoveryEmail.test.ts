@@ -217,7 +217,9 @@ describe("resendEmailConfirmation", () => {
   it("re-sends for an unconfirmed address and does nothing for a confirmed one", async () => {
     seedClient({ email: "new@example.com" });
     expect(await resendEmailConfirmation(UID)).toEqual({ sentTo: "new@example.com" });
-    expect(hoisted.emails[0].to).toBe("new@example.com");
+    // Its own subject, so a mail app doesn't fold it into the first email; and a plain-text copy with the link.
+    expect(hoisted.emails[0]).toMatchObject({ to: "new@example.com", subject: "Your new link to confirm your RosalyCares recovery email" });
+    expect(hoisted.emails[0].text).toContain(`https://app.test/verify-email-change?token=${tokenDocs()[0].token}`);
     hoisted.reset();
     confirmedClient();
     expect(await resendEmailConfirmation(UID)).toEqual({ sentTo: null });

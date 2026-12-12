@@ -352,7 +352,7 @@ async function loadPendingEmailRequest(token: string) {
 // approved change. Returns the token.
 export async function sendEmailConfirmation(
   uid: string, role: Role, email: string, kind: EmailRequestKind,
-  opts: { oldEmail?: string | null; approvedVia?: EmailApprovalVia | null } = {},
+  opts: { oldEmail?: string | null; approvedVia?: EmailApprovalVia | null; resend?: boolean } = {},
 ): Promise<string> {
   const token = randomToken();
   const now = Date.now();
@@ -369,11 +369,18 @@ export async function sendEmailConfirmation(
     { merge: true },
   );
   const verifyUrl = appLink(`/verify-email-change?token=${token}`);
-  await sendTransactionalEmail({
+  // A re-sent link has its own subject: with the first email's subject, mail apps fold it into that older message and it
+  // looks as if nothing came (2026-12-11). The plain-text copy is for spam filters, which mark down HTML-only mail.
+  const subject = kind !== "initial" ? "Confirm your new RosalyCares email address"
+    : opts.resend ? "Your new link to confirm your RosalyCares recovery email" : "Confirm your RosalyCares recovery email";
+  const sent = await sendTransactionalEmail({
     to: email,
-    subject: kind === "initial" ? "Confirm your RosalyCares recovery email" : "Confirm your new RosalyCares email address",
+    subject,
     html: emailChangeConfirmHtml(verifyUrl),
+    text: `Confirm this email address for your RosalyCares account by opening this link:\n\n${verifyUrl}\n\nThe link works for 30 minutes. If you didn't ask for this, you can ignore this email.`,
   });
+  // The provider's id (never the address) so "it never arrived" can be looked up in Resend.
+  console.info("accountRecovery: confirmation email accepted by Resend", { uid, kind, resend: opts.resend === true, emailId: sent.id ?? null });
   await textAccount(uid, role, kind === "initial"
     ? `I sent a confirmation link to ${maskEmail(email)} — tap it when you can so your recovery email is confirmed. (Check Junk if it isn't there.)`
     : `I sent the confirmation link to ${maskEmail(email)}. Your recovery email changes the moment it's tapped.`);
@@ -389,7 +396,7 @@ export async function resendEmailConfirmation(uid: string): Promise<{ sentTo: st
   if (!email) throw new Error("No recovery email on file");
   if (isEmailVerified(d)) return { sentTo: null };
   if (await isRateLimited("email_change_rate_limits", uid)) throw new Error("Please wait a minute before requesting another link.");
-  await sendEmailConfirmation(uid, role, email, "initial");
+  await sendEmailConfirmation(uid, role, email, "initial", { resend: true });
   return { sentTo: email };
 }
 

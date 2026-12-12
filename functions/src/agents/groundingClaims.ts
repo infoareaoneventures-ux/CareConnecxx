@@ -59,6 +59,8 @@ export type GroundingRisk = "high" | "low";
 export interface GroundingClaim {
   category: GroundingClaimCategory;
   risk: GroundingRisk;
+  /** money_payment only: every amount in the draft is an hourly rate ("$10/hr") — a price, not a payment or a charge. */
+  rateOnly?: true;
 }
 
 const HIGH_RISK_CATEGORIES: ReadonlySet<GroundingClaimCategory> = new Set([
@@ -195,6 +197,15 @@ const CATEGORY_ORDER: ReadonlyArray<GroundingClaimCategory> = [
   "money_payment",
 ];
 
+// "$10/hr", "$25.50 per hour", "$20-$25/hr", "$18 an hour".
+const HOURLY_RATE = /\$\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:-|–|to)\s?\$?\d[\d,]*(?:\.\d+)?)?\s?(?:\/\s?|per\s+|an\s+)(?:hr|hour)\b/gi;
+
+/** True when the draft's only money is an hourly rate: nothing left to call money once the rates are taken out. */
+function moneyIsHourlyRateOnly(text: string): boolean {
+  const withoutRates = text.replace(HOURLY_RATE, " ");
+  return withoutRates !== text && !CLAIM_PATTERNS.some(([category, pattern]) => category === "money_payment" && pattern.test(withoutRates));
+}
+
 // Classify the claims a draft asserts. Returns at most one claim per category
 // (deduped, in stable CATEGORY_ORDER) — the gate cares about which categories
 // are present and the highest risk tier, not how many sentences matched.
@@ -208,6 +219,7 @@ export function classifyGroundingClaims(draft: string): GroundingClaim[] {
   return CATEGORY_ORDER.filter((c) => hit.has(c)).map((category) => ({
     category,
     risk: riskForCategory(category),
+    ...(category === "money_payment" && moneyIsHourlyRateOnly(text) ? { rateOnly: true as const } : {}),
   }));
 }
 

@@ -287,11 +287,21 @@ export const AccountSettings: React.FC = () => {
     setEmailRequestSent(true);
   }, 'Link sent');
 
-  const handleResendEmailConfirmation = () => saving(async () => {
+  const handleResendEmailConfirmation = async () => {
     const user = authService.getCurrentUser();
     if (!user?.uid) return;
-    await submitAccountAction('resend_email_confirmation', { uid: user.uid });
-  }, 'Confirmation link sent — check your inbox (and Junk)');
+    setIsLoading(true);
+    try {
+      const r = await submitAccountAction<{ sentTo: string | null }>('resend_email_confirmation', { uid: user.uid });
+      // sentTo is empty when the address was already confirmed: nothing was sent, so don't say it was.
+      if (!r.sentTo) setEmailVerified(true);
+      addToast(r.sentTo ? `New link sent to ${r.sentTo}. Check Junk if it isn't in your inbox.` : 'This email is already confirmed', 'success');
+    } catch (e) {
+      addToast(safeErrorMessage(e, 'Failed to send the link'), 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleStartFallback = () => saving(async () => {
     if (!emailChange?.token) return;

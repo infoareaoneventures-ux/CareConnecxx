@@ -280,7 +280,7 @@ describe("list_client_jobs", () => {
     hoisted.collState.set("job_applications", [{ id: "a1", jobId: JOB_ID, clientId: CLIENT, status: "pending" }]);
     const r = await handleToolCall("list_client_jobs", { clientId: CLIENT, status: "open" }) as any;
     expect(r.jobs[0]).toMatchObject({
-      title: "Senior care in San Jose", jobFrequency: "part-time", rate: 23, rateFlexible: false, startDate: "2026-09-15", startDayOfWeek: "Tuesday",
+      title: "Senior care in San Jose", jobFrequency: "part-time", rate: 23, billedHourlyRate: 25.07, rateFlexible: false, startDate: "2026-09-15", startDayOfWeek: "Tuesday",
       location: "San Jose, 95130", careTypes: ["Personal Care"], recipientsCount: 1, caregiversNeeded: 1, hiredCount: 1, pendingApplicantCount: 1, ongoing: true,
     });
   });

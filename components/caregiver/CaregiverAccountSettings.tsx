@@ -160,8 +160,10 @@ export const CaregiverAccountSettings: React.FC = () => {
     if (!currentUser?.uid) return;
     setSavingEmail(true);
     try {
-      await submitAccountAction('resend_email_confirmation', { uid: currentUser.uid });
-      addToast('Confirmation link sent — check your inbox (and Junk)', 'success');
+      const r = await submitAccountAction<{ sentTo: string | null }>('resend_email_confirmation', { uid: currentUser.uid });
+      // sentTo is empty when the address was already confirmed: nothing was sent, so don't say it was.
+      if (!r.sentTo) setEmailVerified(true);
+      addToast(r.sentTo ? `New link sent to ${r.sentTo}. Check Junk if it isn't in your inbox.` : 'This email is already confirmed', 'success');
     } catch (e) { addToast(safeErrorMessage(e, 'Failed to send the link'), 'error'); }
     finally { setSavingEmail(false); }
   };

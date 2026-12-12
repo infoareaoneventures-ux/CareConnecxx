@@ -10,7 +10,7 @@
 // hand-typed price literals had drifted into prompts.)
 
 // One constant per price — every display variant derives from these.
-const CLIENT_MONTHLY = "$29.95";
+const CLIENT_MONTHLY = "$9.99";
 // Flat annual membership (founder decision 2026-09-25): covers the required
 // Checkr background check AND, when Transportation is offered, the MVR check
 // bundled in — see CLAUDE.md. Replaces the old $54.99 base + $11.50 MVR
@@ -18,12 +18,12 @@ const CLIENT_MONTHLY = "$29.95";
 // checkout, so there is no separate MVR display string either).
 const CAREGIVER_ANNUAL = "$69.99";
 
-/** Family membership, bare amount — "$29.95". */
+/** Family membership, bare amount — "$9.99". */
 export function clientMonthlyAmount(): string {
   return CLIENT_MONTHLY;
 }
 
-/** Family membership with period — "$29.95/month". */
+/** Family membership with period — "$9.99/month". */
 export function clientMonthlyDisplay(): string {
   return `${CLIENT_MONTHLY}/month`;
 }

@@ -163,6 +163,8 @@ export async function handleApplyFlowStep(phone: string, chatId: string, text: s
       await textCaregiverGateBlock(phone, chatId, result.gate);
     } else if (result.code === "DUPLICATE") {
       await sendMessage(chatId, "You've already applied to that one. It's on your My Applications tab.");
+    } else if (result.code === "UNAVAILABLE") {
+      await sendMessage(chatId, `${result.message} Your application wasn't sent.`);
     } else {
       await sendMessage(chatId, "That job just closed, so I couldn't send it. Sorry about that.");
     }

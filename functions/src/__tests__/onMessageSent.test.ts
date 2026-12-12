@@ -95,6 +95,15 @@ describe("onMessageSent (Messages/Inbox parity — reads chatRooms, not threads)
     expect(sendSMSToUser).toHaveBeenCalledTimes(1);
   });
 
+  it("a message from someone the recipient has blocked reaches them nowhere: no text, no bell (2026-12-12)", async () => {
+    hoisted.docState.set(`chatRooms/${ROOM_ID}`, { participants: [CAREGIVER, CLIENT].sort() });
+    hoisted.docState.set(`users/${CLIENT}`, { blockedUsers: [CAREGIVER] });
+    const message = { senderId: CAREGIVER, senderName: "Alice", text: "please answer", type: "text" };
+    await (onMessageSent as any)(snap(message), { params: { chatRoomId: ROOM_ID, messageId: "m1" } });
+    expect(sendSMSToUser).not.toHaveBeenCalled();
+    expect(hoisted.sets).toEqual([]);
+  });
+
   it("ignores system messages", async () => {
     hoisted.docState.set(`chatRooms/${ROOM_ID}`, { participants: [CAREGIVER, CLIENT].sort() });
     const message = { senderId: CAREGIVER, senderName: "Alice", text: "Booking confirmed", type: "system" };

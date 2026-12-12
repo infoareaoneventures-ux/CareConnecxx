@@ -54,6 +54,7 @@ vi.mock("firebase-admin", () => ({
 }));
 
 import { relayIntoSharedChatThread, chatRoomIdFor, findChatRoomFor } from "./chatThread";
+import { ContactUnavailableError } from "./contactBlocks";
 
 const CLIENT = "client_1";
 const CAREGIVER = "cg_1";
@@ -61,6 +62,20 @@ const ROOM_ID = chatRoomIdFor(CLIENT, CAREGIVER);
 
 describe("relayIntoSharedChatThread", () => {
   beforeEach(() => hoisted.reset());
+
+  it("writes nothing when the recipient has blocked the sender — in either direction (2026-12-12)", async () => {
+    const msg = { clientId: CLIENT, clientName: "Sarah", caregiverId: CAREGIVER, caregiverName: "Alice", text: "hi" };
+    hoisted.docState.set(`users/${CLIENT}`, { blockedUsers: [CAREGIVER] });
+    await expect(relayIntoSharedChatThread({ ...msg, senderId: CAREGIVER, senderName: "Alice" })).rejects.toBeInstanceOf(ContactUnavailableError);
+    hoisted.docState.set(`users/${CLIENT}`, {});
+    hoisted.docState.set(`users/${CAREGIVER}`, { blockedUsers: [CLIENT] });
+    await expect(relayIntoSharedChatThread({ ...msg, senderId: CLIENT, senderName: "Sarah" })).rejects.toThrow("This person isn't available.");
+    expect(hoisted.sets).toEqual([]);
+    // Someone else on the list doesn't matter.
+    hoisted.docState.set(`users/${CAREGIVER}`, { blockedUsers: ["another_family"] });
+    await relayIntoSharedChatThread({ ...msg, senderId: CLIENT, senderName: "Sarah" });
+    expect(hoisted.sets.length).toBeGreaterThan(0);
+  });
 
   it("clears deletedAt for BOTH participants, not just the sender", async () => {
     hoisted.docState.set(`chatRooms/${ROOM_ID}`, {

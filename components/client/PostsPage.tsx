@@ -1,3 +1,4 @@
+import { CONTACT_UNAVAILABLE_TEXT, isPermissionDenied } from '../../utils/contactUnavailable';
 import { safeErrorMessage } from '../../utils/safeErrorMessage';
 import { interviewIsOver } from '../../utils/interviewTime';
 import { ensureCardOnFile } from '../../services/cardOnFile';
@@ -502,8 +503,8 @@ export const PostsPage: React.FC = () => {
         undefined, interview.jobId, interview.jobTitle,
       );
       addToast('Interview re-sent for the proposed time.', 'success');
-    } catch {
-      addToast('Failed to send the new request. Please try again.', 'error');
+    } catch (err) {
+      addToast(safeErrorMessage(err, 'Failed to send the new request. Please try again.'), 'error');
     } finally {
       setRespondingToProposalId(null);
     }
@@ -529,8 +530,8 @@ export const PostsPage: React.FC = () => {
       setCounterProposeDate('');
       setCounterProposeTime('');
       addToast('New time sent to the care provider.', 'success');
-    } catch {
-      addToast('Failed to send the new request. Please try again.', 'error');
+    } catch (err) {
+      addToast(safeErrorMessage(err, 'Failed to send the new request. Please try again.'), 'error');
     } finally {
       setRespondingToProposalId(null);
     }
@@ -1039,7 +1040,7 @@ export const PostsPage: React.FC = () => {
       addToast(isResend ? 'Booking request resent!' : 'Booking request sent!', 'success');
     } catch (err: any) {
       console.error('handleSendBooking error:', err);
-      addToast('Something went wrong. Please try again.', 'error');
+      addToast(isPermissionDenied(err) ? `${CONTACT_UNAVAILABLE_TEXT} Your booking request wasn't sent.` : 'Something went wrong. Please try again.', 'error');
     } finally {
       setSendingBooking(false);
     }

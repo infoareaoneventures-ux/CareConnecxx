@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { ContactUnavailableError, hasBlocked } from "./contactBlocks";
 
 const db = admin.firestore();
 
@@ -37,6 +38,7 @@ export async function findChatRoomFor(userA: string, userB: string): Promise<{ i
   return det?.exists ? { id: detId, data: (det.data() ?? {}) as Record<string, unknown> } : null;
 }
 
+/** Throws ContactUnavailableError, writing nothing, when the recipient has blocked the sender. */
 export async function relayIntoSharedChatThread(opts: {
   clientId: string; clientName: string;
   caregiverId: string; caregiverName: string;
@@ -44,6 +46,7 @@ export async function relayIntoSharedChatThread(opts: {
   text: string;
 }): Promise<void> {
   const { clientId, clientName, caregiverId, caregiverName, senderId, senderName, text } = opts;
+  if (await hasBlocked(senderId === clientId ? caregiverId : clientId, senderId)) throw new ContactUnavailableError();
   const participants = [clientId, caregiverId].sort();
   const nameById: Record<string, string> = { [clientId]: clientName, [caregiverId]: caregiverName };
   const participantNames = participants.map((id) => nameById[id] ?? "");

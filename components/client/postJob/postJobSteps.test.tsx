@@ -19,9 +19,9 @@ describe('Step4Rate — guidance, billed amount and an inline error', () => {
     const onChange = vi.fn();
     const { rerender } = render(<Step4Rate data={{ ...INITIAL_FORM_DATA }} onChange={onChange} onContinue={noop} onBack={noop} onShowToast={noop} />);
     expect(await screen.findByText(/typically ask about/i)).toBeTruthy();
-    expect(screen.getByTestId('billed-rate').textContent).toMatch(/9% service fee/);
+    expect(screen.getByTestId('billed-rate').textContent).toMatch(/14\.99% service fee/);
     rerender(<Step4Rate data={{ ...INITIAL_FORM_DATA, rate: 25 }} onChange={onChange} onContinue={noop} onBack={noop} onShowToast={noop} />);
-    expect(screen.getByTestId('billed-rate').textContent).toContain('$27.25/hr');
+    expect(screen.getByTestId('billed-rate').textContent).toContain('$28.75/hr');
   });
 
   it('an empty rate shows the error UNDER the field (no toast) and it clears when the rate is typed', () => {

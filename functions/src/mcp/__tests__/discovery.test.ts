@@ -109,7 +109,7 @@ describe("discovery tools", () => {
       expect(r.success).toBe(true);
       expect(r.results.name).toBe("Alice");
       expect(r.results.hourlyRate).toBe(30);
-      expect(r.results.billedHourlyRate).toBe(32.7);
+      expect(r.results.billedHourlyRate).toBe(34.5);
       expect(r.results.averageRating).toBe(4.7);
       expect(r.results.totalReviews).toBe(12);
       expect(r.results.recentReviews).toHaveLength(2);

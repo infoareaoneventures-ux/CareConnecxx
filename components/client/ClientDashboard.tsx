@@ -1424,7 +1424,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ onNavigate }) 
                     : (r.finalTotalHours ?? r.submittedTotalHours ?? 0);
                   return r.grossPay ?? (hrs * (r.payRate ?? 0));
                 };
-                // What will go on the card: each caregiver total plus the 9% service fee (utils/pricing.ts = the backend math).
+                // What will go on the card: each caregiver total plus the service fee (utils/pricing.ts = the backend math).
                 const grandTotal = unpaidShifts.reduce((s, r) => s + (typeof r.totalChargeCents === 'number' ? r.totalChargeCents / 100 : totalChargedDollars(shiftAmt(r))), 0);
                 const needsActionCount = unpaidShifts.filter(r =>
                   ['pending_client_review','caregiver_counter_proposed','correction_proposed','payment_failed'].includes(r.status)

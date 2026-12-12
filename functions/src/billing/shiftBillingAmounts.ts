@@ -4,7 +4,7 @@ import {
 } from "./config";
 
 /**
- * The family's service fee on a visit, in integer cents: max(gross × 9%, $1),
+ * The family's service fee on a visit, in integer cents: max(gross × SHIFT_PLATFORM_FEE_RATE, $1),
  * rounded once; a $0 visit carries no fee. This is THE fee calculation — the
  * charge, every stored amount, the approval text, the Timesheets card and
  * Evia's reads all go through it (the site mirrors it in utils/pricing.ts).

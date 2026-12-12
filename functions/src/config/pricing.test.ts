@@ -15,12 +15,12 @@ import {
 
 describe("display pricing accessors (R7)", () => {
   it("returns the canonical display strings", () => {
-    expect(clientMonthlyDisplay()).toBe("$29.95/month");
+    expect(clientMonthlyDisplay()).toBe("$9.99/month");
     expect(caregiverAnnualDisplay()).toBe("$69.99/year");
   });
 
   it("derives bare amounts from the same constants as the period forms", () => {
-    expect(clientMonthlyAmount()).toBe("$29.95");
+    expect(clientMonthlyAmount()).toBe("$9.99");
     expect(caregiverAnnualAmount()).toBe("$69.99");
     expect(clientMonthlyDisplay()).toBe(`${clientMonthlyAmount()}/month`);
     expect(caregiverAnnualDisplay()).toBe(`${caregiverAnnualAmount()}/year`);

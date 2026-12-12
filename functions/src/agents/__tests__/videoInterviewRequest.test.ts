@@ -105,6 +105,13 @@ beforeEach(() => {
 });
 
 describe("requestVideoInterview", () => {
+  it("creates nothing when the care provider has blocked the family, and never says why (2026-12-12)", async () => {
+    hoisted.docState.set(`users/${CAREGIVER}`, { blockedUsers: [CLIENT] });
+    await expect(requestVideoInterview({ clientId: CLIENT, caregiverId: CAREGIVER, scheduledTime: FUTURE_ISO, source: "test" }))
+      .rejects.toMatchObject({ code: "failed-precondition", message: "This person isn't available." });
+    expect([...hoisted.docState.keys()].some((k) => k.startsWith("video_interviews/"))).toBe(false);
+  });
+
   it("creates a video_interviews doc with resolved names/photos, status requested", async () => {
     const result = await requestVideoInterview({
       clientId: CLIENT, caregiverId: CAREGIVER, scheduledTime: FUTURE_ISO, source: "test",

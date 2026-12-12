@@ -161,3 +161,12 @@ describe("LATE — the care provider's words, posted as their Inbox message", ()
     expect(stepMocks.answer.mock.calls.at(-1)![2]?.facts).toContain('The message waiting to be sent reads: "stuck in traffic".');
   });
 });
+
+describe("a family that has blocked the care provider (2026-12-12)", () => {
+  it("is not messaged, and the care provider is told only that they aren't available", async () => {
+    const { relayIntoSharedChatThread } = await import("../../utils/chatThread");
+    const { ContactUnavailableError } = await import("../../utils/contactBlocks");
+    (relayIntoSharedChatThread as any).mockRejectedValueOnce(new ContactUnavailableError());
+    expect(await relayCaregiverMessageToFamily("cg1", "On my way")).toEqual({ ok: false, reason: "unavailable", message: "This person isn't available. Your message wasn't sent." });
+  });
+});

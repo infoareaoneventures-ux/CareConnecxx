@@ -444,7 +444,7 @@ const ShiftRow: React.FC<{
           </div>
 
           {/* What goes on the family's card — the caregiver's total plus the
-              service fee (founder decision 2026-09-19: 9%, $1 minimum). The same
+              service fee (utils/pricing.ts, $1 minimum). The same
               arithmetic as the backend charge (utils/pricing.ts mirrors
               billing/shiftBillingAmounts.ts), so this can never disagree with it. */}
           <div className="space-y-1">

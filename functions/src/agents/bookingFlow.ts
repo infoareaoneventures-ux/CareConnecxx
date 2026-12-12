@@ -35,6 +35,7 @@
 import { flowParseCall, flowAnswerCall } from "./flowModelCall";
 import { CARE_PROVIDER_TERM_RULE } from "./terminology";
 import * as admin from "firebase-admin";
+import { hasBlocked, CONTACT_UNAVAILABLE_TEXT } from "../utils/contactBlocks";
 import { sendMessage, AgentSession } from "../linq/client";
 import { reaskOnce } from "./reask";
 import { enforceClientGate } from "./clientAccessGate";
@@ -53,7 +54,8 @@ import {
   listRecipientOptions, findSendBookingEligibleInterviews, type LocationOption, type RecipientOption,
   type SendBookingEligibleInterview,
 } from "./bookingResolution";
-import { SHIFT_PLATFORM_FEE_RATE } from "../billing/config";
+import { SERVICE_FEE_PERCENT_LABEL } from "../billing/config";
+import { billedHourly } from "./caregiverProfilePage";
 import { isMedicationInstruction, MEDICATION_INSTRUCTION_MESSAGE } from "../utils/medicationInstruction";
 
 const db = admin.firestore();
@@ -610,6 +612,11 @@ async function commitResend(phone: string, chatId: string, session: AgentSession
     await sendMessage(chatId, existing.status === "pending"
       ? `That request is already pending with ${data.caregiverName} — nothing to resend. It's on your My Bookings page, on the Requests tab.`
       : "That booking request isn't cancelled or declined anymore, so I didn't resend it — it's up to date on your Care Requests page.");
+    return;
+  }
+  if (await hasBlocked(data.caregiverId, clientId)) {
+    await clearFlow(phone);
+    await sendMessage(chatId, `${CONTACT_UNAVAILABLE_TEXT} Your booking request wasn't sent.`);
     return;
   }
   const dayShiftTimes = Object.fromEntries(
@@ -1516,7 +1523,7 @@ export function buildBookingRecap(data: BookingFlowData): string {
     // this booking follows, even though jobTitle is already tracked.
     ...(data.jobTitle ? [`Following: ${data.jobTitle}`] : []),
     // The site's Rate & Payment section shows the billed rate too (2026-09-19 fee).
-    `Agreed rate: $${data.hourlyRate}/hr (+${Math.round(SHIFT_PLATFORM_FEE_RATE * 100)}% service fee → $${(Number(data.hourlyRate ?? 0) * (1 + SHIFT_PLATFORM_FEE_RATE)).toFixed(2)}/hr billed to you)`,
+    `Agreed rate: $${data.hourlyRate}/hr (+${SERVICE_FEE_PERCENT_LABEL} service fee → $${billedHourly(Number(data.hourlyRate ?? 0)).toFixed(2)}/hr billed to you)`,
     `Schedule: ${scheduleLine}`,
     `Care recipients:`,
     ...recipientLines,
@@ -1948,6 +1955,10 @@ async function handleBkConfirm(
         await sendMessage(chatId,
           `${data.caregiverName}'s background check is still in progress (${reviewDaysLabel}), so I couldn't send this yet — ` +
           `nothing was sent. I'll let you know the moment it clears.`);
+        return;
+      }
+      if (result.reason === "unavailable") {
+        await sendMessage(chatId, `${CONTACT_UNAVAILABLE_TEXT} Your booking request wasn't sent.`);
         return;
       }
       if (result.reason === "already_pending") {

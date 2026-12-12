@@ -45,19 +45,19 @@ describe("shapeCaregiverProfilePage", () => {
     yearsExperience: "5+ years", education: "CNA", serviceRadius: 15, weeklyAvailability: { monday: ["morning", "afternoon"], sunday: [] },
   });
 
-  it("header, rates (billed = rate + 9%, no per-hour minimum), sections in the page's order, default buttons", () => {
+  it("header, rates (billed = rate + the service fee, no per-hour minimum), sections in the page's order, default buttons", () => {
     const page = shapeCaregiverProfilePage(rec, [], NO_RELATIONSHIP);
     expect(page.name).toBe("Alice Ng");
     expect(page.ratingLabel).toBe("4.7 (12 reviews)");
     expect(page.profileUrl).toBe("https://eviacares.com/p/cg1");
-    expect(page.billedHourlyRate).toBe(27.25);
-    expect(page.rateLine).toBe("$25/hr · $27.25/hr billed");
+    expect(page.billedHourlyRate).toBe(28.75);
+    expect(page.rateLine).toBe("$25/hr · $28.75/hr billed");
     expect(page.published).toBe(true);
     expect(page.rates).toEqual([
-      { label: "1 Person", rate: 25, billed: 27.25 },
-      { label: "2 People", rate: 35, billed: 38.15 },
+      { label: "1 Person", rate: 25, billed: 28.75 },
+      { label: "2 People", rate: 35, billed: 40.25 },
     ]);
-    expect(page.ratesNote).toBe("Billed includes RosalyCares' 9% service fee. The care provider keeps 100% of their rate.");
+    expect(page.ratesNote).toBe("Billed includes RosalyCares' 14.99% service fee. The care provider keeps 100% of their rate.");
     expect(page.careServices).toEqual(["Companionship", "Transportation"]); // live → Transportation shown as a service
     expect((page.badges as Record<string, unknown>).transportation).toBeUndefined(); // not a badge (2026-10-06)
     expect(page.available).toBe(true);
@@ -67,7 +67,7 @@ describe("shapeCaregiverProfilePage", () => {
     expect(page.summary).toContain("5+ years experience.");
     expect(page.location).toEqual({ city: "Seattle", serviceRadiusMiles: 15 });
     expect(page.actions).toEqual({ primary: "request_interview", message: true, review: null });
-    expect(page.summary).toContain("$25/hr ($27.25/hr billed)");
+    expect(page.summary).toContain("$25/hr ($28.75/hr billed)");
     expect(page.summary).toContain("Request Interview; Message.");
   });
 
@@ -116,8 +116,8 @@ describe("formatExperience (mirror of utils/experience.ts)", () => {
 
 describe("billedHourly matches the site's billedHourlyRate", () => {
   it("rounds to cents, no minimum", () => {
-    expect(billedHourly(25)).toBe(27.25);
-    expect(billedHourly(22.5)).toBe(24.53);
+    expect(billedHourly(25)).toBe(28.75);
+    expect(billedHourly(22.5)).toBe(25.87);
     expect(billedHourly(0)).toBe(0);
   });
 });

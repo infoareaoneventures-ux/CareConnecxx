@@ -2,6 +2,7 @@
 // (caregiverJobFlows.ts) — the only way Evia applies — so the document is the site's
 // (hooks/useJobApplications.ts applyToJob) field for field, whoever submits.
 import * as admin from "firebase-admin";
+import { hasBlocked, CONTACT_UNAVAILABLE_TEXT } from "../utils/contactBlocks";
 import { logAudit } from "../observability/auditLog";
 import { jobApplicationSnapshot } from "../utils/jobApplicationDoc";
 import { caregiverBlockReason, jobRequiresTransport, CaregiverGateReason } from "./caregiverAccessGate";
@@ -10,7 +11,7 @@ const db = admin.firestore();
 
 export type SubmitJobApplicationResult =
   | { ok: true; applicationId: string; jobTitle: string }
-  | { ok: false; code: "NOT_FOUND" | "CLOSED" | "DUPLICATE" | "GATED"; message: string; gate?: CaregiverGateReason };
+  | { ok: false; code: "NOT_FOUND" | "CLOSED" | "DUPLICATE" | "GATED" | "UNAVAILABLE"; message: string; gate?: CaregiverGateReason };
 
 export async function submitJobApplication(input: {
   caregiverId: string; jobId: string; coverLetter?: string; source: string;
@@ -26,6 +27,8 @@ export async function submitJobApplication(input: {
   // JobBoard.tsx: the gate button stands in for Apply (transport-aware for transport jobs).
   const gate = caregiverBlockReason(applicant, { transport: jobRequiresTransport(job) });
   if (gate) return { ok: false, code: "GATED", message: "Blocked by the site's gate", gate };
+
+  if (await hasBlocked(String(job.clientId ?? ""), caregiverId)) return { ok: false, code: "UNAVAILABLE", message: CONTACT_UNAVAILABLE_TEXT };
 
   const dup = await db.collection("job_applications").where("jobId", "==", jobId).where("caregiverId", "==", caregiverId).limit(1).get();
   if (!dup.empty) return { ok: false, code: "DUPLICATE", message: "You have already applied to this job" };

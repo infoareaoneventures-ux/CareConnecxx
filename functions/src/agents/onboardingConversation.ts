@@ -1,4 +1,6 @@
 import { CARE_PROVIDER_TERM_RULE } from "./terminology";
+import { SERVICE_FEE_PERCENT_LABEL } from "../billing/config";
+import { billedHourly } from "./caregiverProfilePage";
 import { getStripeSecretKey } from "../stripeConfig";
 import * as admin from "firebase-admin";
 import { quickComplete } from "../utils/openaiClient";
@@ -2025,7 +2027,7 @@ function buildIntakeSummary(d: Record<string, unknown>): string {
   // rate is always a number (the wizard has no "flexible" option).
   const rateNum = coerceClientRate(d.rate);
   const budget = rateNum !== null
-    ? `$${rateNum}/hr ($${(Math.round(rateNum * 1.09 * 100) / 100).toFixed(2)}/hr billed incl. the 9% service fee)`
+    ? `$${rateNum}/hr ($${billedHourly(rateNum).toFixed(2)}/hr billed incl. the ${SERVICE_FEE_PERCENT_LABEL} service fee)`
     : "";
 
   const pieces: string[] = [];
@@ -2885,14 +2887,14 @@ async function handleClientPresentPlan(phone: string, chatId: string, session: A
       `"you're verified" one message ago, so do NOT repeat or rephrase that. It was NOT a background check and it is not about ${seniorName} ` +
       `(${seniorName} is the person receiving care); never use the words "background check" here. ` +
       pricePart +
-      `plus a 9% service fee on each visit (the care provider keeps 100% of their rate), and for that RosalyCares coordinates everything for ${seniorName} — ` +
-      `scheduling and live visit updates. State both the membership price and the 9% fee. 2-3 sentences, no bullet lists, no pressure, do NOT claim anything is ` +
+      `plus a ${SERVICE_FEE_PERCENT_LABEL} service fee on each visit (the care provider keeps 100% of their rate), and for that RosalyCares coordinates everything for ${seniorName} — ` +
+      `scheduling and live visit updates. State both the membership price and the ${SERVICE_FEE_PERCENT_LABEL} fee. 2-3 sentences, no bullet lists, no pressure, do NOT claim anything is ` +
       `already set up, and do NOT mention sending any link. Membership is what lets the family actually message ` +
       `and book one of the care providers just shown — do NOT say or imply that matching only starts once membership ` +
       `is active, that would contradict the real matches you just sent them. END with one clear yes/no question ` +
       `asking if they'd like to get set up (e.g. "Want me to get you set up?").`,
     fallback:
-      `RosalyCares is ${priceLabel || "one simple monthly membership"} plus a 9% service fee on each visit — the care provider keeps 100% of their rate. ` +
+      `RosalyCares is ${priceLabel || "one simple monthly membership"} plus a ${SERVICE_FEE_PERCENT_LABEL} service fee on each visit — the care provider keeps 100% of their rate. ` +
       `I coordinate everything for ${seniorName}: scheduling and live visit updates. Want me to get you set up?`,
     emotionalDirective: (session as any)._emotionalDirective,
     maxTokens: 130,

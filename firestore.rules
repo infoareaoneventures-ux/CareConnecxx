@@ -60,6 +60,17 @@ service cloud.firestore {
                     && get(/databases/$(database)/documents/caregivers/$(other)).data.get('membershipPaid', false) == true)));
     }
 
+    // Blocking stops contact (2026-12-12): false when `recipient` has `sender` in their own
+    // blockedUsers. Same rule as functions/src/utils/contactBlocks.ts.
+    function notBlockedBy(recipient, sender) {
+      return !exists(/databases/$(database)/documents/users/$(recipient))
+        || !(sender in get(/databases/$(database)/documents/users/$(recipient)).data.get('blockedUsers', []));
+    }
+    // The other person in a two-person room.
+    function otherParticipant(participants) {
+      return participants[0] == request.auth.uid ? participants[1] : participants[0];
+    }
+
     // Only admins can delete documents
     function canDelete() {
       return isAdmin();
@@ -433,7 +444,8 @@ service cloud.firestore {
       // Message button and Evia's tool refuses too; same rule: profile_complete + approved).
       allow create: if isAuthenticated() && (
         (request.auth.uid in request.resource.data.participants
-          && caregiverClearedForFamilies(request.resource.data.participants))
+          && caregiverClearedForFamilies(request.resource.data.participants)
+          && notBlockedBy(otherParticipant(request.resource.data.participants), request.auth.uid))
         || isAdmin()
       );
 
@@ -449,7 +461,14 @@ service cloud.firestore {
 
         // Participants or admin can write messages — but not into a conversation closed because
         // the other person deleted their account (closedReason), which nobody will read.
-        allow write: if isAuthenticated() && (
+        // Nor, for a new message, to someone who has blocked the sender. (Updates stay open: they mark messages read.)
+        allow create: if isAuthenticated() && (
+          (request.auth.uid in get(/databases/$(database)/documents/chatRooms/$(roomId)).data.participants
+            && get(/databases/$(database)/documents/chatRooms/$(roomId)).data.get('closedReason', null) == null
+            && notBlockedBy(otherParticipant(get(/databases/$(database)/documents/chatRooms/$(roomId)).data.participants), request.auth.uid))
+          || isAdmin()
+        );
+        allow update, delete: if isAuthenticated() && (
           (request.auth.uid in get(/databases/$(database)/documents/chatRooms/$(roomId)).data.participants
             && get(/databases/$(database)/documents/chatRooms/$(roomId)).data.get('closedReason', null) == null)
           || isAdmin()
@@ -581,6 +600,8 @@ service cloud.firestore {
       // Only the caregiver herself, and only past the Jobs page gate (above).
       allow create: if isAuthenticated()
         && request.resource.data.jobId is string
+        // Not to a family that has blocked this care provider.
+        && notBlockedBy(request.resource.data.clientId, request.resource.data.caregiverId)
         && (
           (request.resource.data.caregiverId == request.auth.uid && applyGatePasses(request.resource.data.jobId))
           || (actingFor(request.resource.data.caregiverId) && applyGatePassesFor(request.resource.data.caregiverId, request.resource.data.jobId))
@@ -1046,13 +1067,17 @@ service cloud.firestore {
         isAdmin()
       );
       // Client creates the request (or an admin acting for them during an open window)
+      // — never to a care provider who has blocked them.
       allow create: if isAuthenticated() && (
         request.resource.data.clientId == request.auth.uid ||
         actingFor(request.resource.data.clientId)
-      );
-      // Client can resend (update); caregiver can accept/decline (update status)
+      ) && notBlockedBy(request.resource.data.caregiverId, request.resource.data.clientId);
+      // Client can resend (update); caregiver can accept/decline (update status).
+      // A resend puts the request back to 'pending', so it obeys the same block rule.
       allow update: if isAuthenticated() && (
-        resource.data.clientId == request.auth.uid ||
+        (resource.data.clientId == request.auth.uid
+          && (request.resource.data.status != 'pending'
+              || notBlockedBy(request.resource.data.caregiverId, request.auth.uid))) ||
         resource.data.caregiverId == request.auth.uid ||
         isAdmin()
       );

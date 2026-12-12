@@ -18,6 +18,7 @@
 // (shiftGenerator.ts) generates the real shifts, and onBookingRequestWrite
 // texts the family that it was accepted. No agent_tasks, no shift offers.
 import * as admin from "firebase-admin";
+import { hasBlocked } from "../utils/contactBlocks";
 import { isCaregiverBookable } from "../utils/caregiverEligibility";
 import { logAudit } from "../observability/auditLog";
 
@@ -54,6 +55,8 @@ export type SendBookingRequestResult =
   // Only profile_complete + approved caregivers are bookable (the site never
   // lists anyone else) — same gate the retired createBookingTask applied.
   | { ok: false; reason: "caregiver_not_bookable"; daysInReview: number }
+  // The care provider has blocked this family (utils/contactBlocks.ts).
+  | { ok: false; reason: "unavailable" }
   // handleSendBooking's own duplicate guard: a pending request for the same
   // caregiver + job/interview pairing, or an accepted one that still has a
   // scheduled shift, blocks a second doc.
@@ -122,6 +125,8 @@ export async function sendBookingRequest(
       : 0;
     return { ok: false, reason: "caregiver_not_bookable", daysInReview };
   }
+
+  if (await hasBlocked(input.caregiverId, input.clientId)) return { ok: false, reason: "unavailable" };
 
   const blocking = await findBlockingBookingRequest(input.clientId, input.caregiverId, input.jobId, input.interviewId);
   if (blocking) return { ok: false, ...blocking };

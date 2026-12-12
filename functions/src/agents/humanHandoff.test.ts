@@ -296,13 +296,13 @@ describe("U7: resolveGroundingGateAction", () => {
 
   it("an unbacked hourly rate → reask, never a hold (live 2026-12-11: 'Show me my jobs' was handed to a teammate)", () => {
     const act = (draft: string) => resolveGroundingGateAction({ verdict: "unsupported", claims: classifyGroundingClaims(draft), riskTiersEnabled: true });
-    expect(act("You have one open post: Companionship, part-time, Mondays, $10/hr ($10.90/hr billed to you). No applicants yet.")).toBe("reask");
+    expect(act("You have one open post: Companionship, part-time, Mondays, $10/hr ($11.50/hr billed to you). No applicants yet.")).toBe("reask");
     expect(act("The post offers $20-$25 an hour.")).toBe("reask");
     // Any other money beside the rate, or a health claim, still holds.
     expect(act("It's $10/hr and you were charged $43.60.")).toBe("handoff");
     expect(act("It's $10/hr, and your refund was processed.")).toBe("handoff");
     expect(act("It's $10/hr. She has Parkinson's.")).toBe("handoff");
-    expect(act("Your membership is $29.95/month.")).toBe("handoff");
+    expect(act("Your membership is $9.99/month.")).toBe("handoff");
   });
 
   it("supported → send (grounded claims pass unchanged)", () => {

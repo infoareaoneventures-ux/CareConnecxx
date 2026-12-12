@@ -34,7 +34,7 @@ const hoisted = vi.hoisted(() => {
     checkout:     { sessions: { create: (...a: unknown[]) => checkoutCreate(...a) } },
     accounts:     { create: vi.fn(async () => ({ id: "acct" })) },
     accountLinks: { create: vi.fn(async () => ({ url: "https://connect/onb" })) },
-    prices:       { retrieve: vi.fn(async () => ({ unit_amount: 2995, recurring: { interval: "month" } })) },
+    prices:       { retrieve: vi.fn(async () => ({ unit_amount: 999, recurring: { interval: "month" } })) },
   };
   const StripeClass = vi.fn(function () { return stripeInstance; });
 

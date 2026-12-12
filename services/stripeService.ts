@@ -19,8 +19,8 @@ export const getStripe = () => {
   return stripePromise;
 };
 
-// Client monthly membership — $29.95/mo (live price ID)
-export const MEMBERSHIP_PRICE_ID = import.meta.env.VITE_STRIPE_PRICE_ID || 'price_1TO8D5L7Ss5iuUb73AQ3zHKO';
+// Client monthly membership. No fallback id on purpose: the old one was the live $29.95 price; the server picks its configured price when this is empty.
+export const MEMBERSHIP_PRICE_ID = import.meta.env.VITE_STRIPE_PRICE_ID || '';
 
 // Caregiver annual membership — ONE flat annual fee (background check + MVR when transportation is offered)
 // Display-only — the charge itself is resolved server-side (createCheckoutSession, plan 'caregiver_annual').

@@ -6,22 +6,22 @@ import * as fs from "fs";
 import * as path from "path";
 import { serviceFeeCentsFor, totalChargeCentsFor, instantPayoutFeeCentsFor } from "./shiftBillingAmounts";
 import {
-  SHIFT_PLATFORM_FEE_RATE, SHIFT_PLATFORM_FEE_MIN_DOLLARS, INSTANT_PAYOUT_FEE_RATE, INSTANT_PAYOUT_FEE_MIN_DOLLARS,
+  SHIFT_PLATFORM_FEE_RATE, SERVICE_FEE_PERCENT_LABEL, SHIFT_PLATFORM_FEE_MIN_DOLLARS, INSTANT_PAYOUT_FEE_RATE, INSTANT_PAYOUT_FEE_MIN_DOLLARS,
 } from "./config";
 
-describe("service fee — 9% of the care provider total, $1 minimum, integer cents, rounded once", () => {
+describe("service fee — 14.99% of the care provider total, $1 minimum, integer cents, rounded once", () => {
   it("typical visits", () => {
-    expect(serviceFeeCentsFor(10000)).toBe(900);   // $100 → $9.00
-    expect(serviceFeeCentsFor(5000)).toBe(450);    // $50 → $4.50
-    expect(serviceFeeCentsFor(2000)).toBe(180);    // $20 → $1.80
-    expect(totalChargeCentsFor(10000)).toBe(10900);
+    expect(serviceFeeCentsFor(10000)).toBe(1499);  // $100 → $14.99
+    expect(serviceFeeCentsFor(5000)).toBe(750);    // $50 → $7.495 → $7.50
+    expect(serviceFeeCentsFor(2000)).toBe(300);    // $20 → $2.998 → $3.00
+    expect(totalChargeCentsFor(10000)).toBe(11499);
   });
   it("the $1 minimum and the rounding boundary", () => {
     expect(serviceFeeCentsFor(295)).toBe(100);     // last night's $2.95 test visit → $1.00
-    expect(serviceFeeCentsFor(1111)).toBe(100);    // 9% = 99.99 → 100 either way
-    expect(serviceFeeCentsFor(1112)).toBe(100);    // 100.08 → 100
-    expect(serviceFeeCentsFor(1117)).toBe(101);    // 100.53 → 101
-    expect(serviceFeeCentsFor(19235)).toBe(1731);  // 1731.15 → 1731
+    expect(serviceFeeCentsFor(667)).toBe(100);     // 14.99% = 99.98 → 100 either way
+    expect(serviceFeeCentsFor(670)).toBe(100);     // 100.43 → 100
+    expect(serviceFeeCentsFor(671)).toBe(101);     // 100.58 → 101
+    expect(serviceFeeCentsFor(19235)).toBe(2883);  // 2883.33 → 2883
   });
   it("nothing owed → no fee; junk → no fee", () => {
     expect(serviceFeeCentsFor(0)).toBe(0);
@@ -51,7 +51,9 @@ describe("the site mirror (utils/pricing.ts) carries the same constants", () => 
   it("service fee rate and minimum", () => {
     expect(num("SERVICE_FEE_RATE")).toBe(SHIFT_PLATFORM_FEE_RATE);
     expect(num("SERVICE_FEE_MIN_CENTS")).toBe(Math.round(SHIFT_PLATFORM_FEE_MIN_DOLLARS * 100));
-    expect(src).toContain(`SERVICE_FEE_PERCENT_LABEL = '${Math.round(SHIFT_PLATFORM_FEE_RATE * 100)}%'`);
+    // The label is the exact rate — rounding it would tell families 15% while charging 14.99%.
+    expect(SERVICE_FEE_PERCENT_LABEL).toBe("14.99%");
+    expect(src).toContain(`SERVICE_FEE_PERCENT_LABEL = '${SERVICE_FEE_PERCENT_LABEL}'`);
   });
   it("instant payout fee rate and minimum", () => {
     expect(num("INSTANT_PAYOUT_FEE_RATE")).toBe(INSTANT_PAYOUT_FEE_RATE);
@@ -64,7 +66,7 @@ describe("the site mirror (utils/pricing.ts) carries the same constants", () => 
     // eslint-disable-next-line @typescript-eslint/no-implied-eval
     const siteFn = new Function("grossCents", "SERVICE_FEE_RATE", "SERVICE_FEE_MIN_CENTS", body[1]
       .replace(/const g = /, "var g = ")) as (g: number, r: number, m: number) => number;
-    for (const cents of [0, 1, 99, 100, 295, 1111, 1112, 1117, 2000, 5000, 10000, 19235, 123456]) {
+    for (const cents of [0, 1, 99, 100, 295, 667, 670, 671, 2000, 5000, 10000, 19235, 123456]) {
       expect(siteFn(cents, SHIFT_PLATFORM_FEE_RATE, Math.round(SHIFT_PLATFORM_FEE_MIN_DOLLARS * 100))).toBe(serviceFeeCentsFor(cents));
     }
   });

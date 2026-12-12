@@ -156,7 +156,7 @@ describe("sendPendingTimesheetNudges — bell ⇄ text", () => {
     expect(bells).toEqual([expect.objectContaining({
       sourcePath: "shiftHours/sh-1", eventId: expect.stringMatching(/^pending-timesheet-nudge-\d{4}-\d{2}-\d{2}$/), recipientId: "client-1",
       transitionType: "pending_timesheet_nudge", type: "shift_hours_pending_reminder", title: "Hours waiting for your approval",
-      body: "Basra's hours from Monday, October 5 ($100.00 to Basra, $109.00 charged) are waiting for your approval — approving pays them.",
+      body: "Basra's hours from Monday, October 5 ($100.00 to Basra, $114.99 charged) are waiting for your approval — approving pays them.",
       data: { shiftHoursId: "sh-1" },
     })]);
   });
@@ -165,7 +165,7 @@ describe("sendPendingTimesheetNudges — bell ⇄ text", () => {
     await (sendPendingTimesheetNudges as any)();
 
     expect(sendSpy.mock.calls[0][1]).toMatchObject({
-      content: "Basra's hours from Monday, October 5 ($100.00 to Basra, $109.00 charged) are waiting for your OK, and approving pays them. Want me to pull it up?",
+      content: "Basra's hours from Monday, October 5 ($100.00 to Basra, $114.99 charged) are waiting for your OK, and approving pays them. Want me to pull it up?",
       fixedString: true, canDrop: true, bypassDailyCap: true,
     });
   });

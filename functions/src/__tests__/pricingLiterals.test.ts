@@ -23,7 +23,7 @@ const PRICE_GUARDED_FILES = [
 ];
 // $11.50 (the retired MVR add-on) is deliberately excluded — that display
 // string no longer exists anywhere, canonical or otherwise.
-const PRICE_LITERALS = ["$29.95", "$69.99"];
+const PRICE_LITERALS = ["$9.99", "$69.99"];
 
 // Both hyphen forms, built by join so this file never matches its own scan.
 const TIMING_PHRASES = [

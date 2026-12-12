@@ -1,3 +1,4 @@
+import { CONTACT_UNAVAILABLE_TEXT, isPermissionDenied } from '../../utils/contactUnavailable';
 import { serviceLabel, ageRangeLabel, kindsOfPost, serviceListsForKinds, CARE_KINDS, CARE_KIND_LABEL, CareKind } from './signup/constants';
 import { interviewIsOver } from '../../utils/interviewTime';
 import { formatDay } from '../../utils/dateFormat';
@@ -298,9 +299,12 @@ export const JobBoard: React.FC<JobBoardProps> = ({ onShowToast, profile, hideAp
             setCoverLetter('');
             setJobs(prev => prev.filter(j => j.id !== applyingJob.id));
         } catch (e: unknown) {
-            if ((e as { code?: string })?.code === 'permission-denied') {
+            if (isPermissionDenied(e)) {
                 setApplyingJob(null);
                 if (!(await gateFresh({ transport: needsDriver }))) return;
+                // The gate passes, so it isn't the applicant: the family can't be reached.
+                onShowToast(`${CONTACT_UNAVAILABLE_TEXT} Your application wasn't sent.`, 'error');
+                return;
             }
             const errorMessage = e instanceof Error ? e.message : "Failed to apply for job.";
             onShowToast(errorMessage, 'error');

@@ -17,7 +17,7 @@ Evia is a SaaS platform that connects families with vetted caregivers for in-hom
 ## Core User Flows
 
 **Family (client)**
-1. Sign up → $29.95/mo Stripe subscription (`VITE_STRIPE_PRICE_ID`).
+1. Sign up → $9.99/mo Stripe subscription (`VITE_STRIPE_PRICE_ID`).
 2. Describe care need (job request, parsed by Evia/LLM).
 3. Get matched (AI + ML scoring) → browse caregivers in `FindCaregivers`.
 4. Interview (Google Meet link coordinated by Evia) → book → pay.

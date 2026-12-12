@@ -1,5 +1,6 @@
 import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { alertIsFromBlocked } from "./utils/contactBlocks";
 
 // Initialize admin if not already done
 if (!admin.apps.length) {
@@ -37,6 +38,7 @@ export const sendPushNotification = functions.firestore
       const recipientId = participants.find((id: string) => id !== senderId);
 
       if (!recipientId) return null;
+      if (await alertIsFromBlocked(recipientId, senderId)) return null;
 
       // Get recipient's FCM tokens
       const userDoc = await admin

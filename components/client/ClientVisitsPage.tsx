@@ -1,3 +1,4 @@
+import { CONTACT_UNAVAILABLE_TEXT, isPermissionDenied } from '../../utils/contactUnavailable';
 import { serviceLabel, ageRangeLabel } from '../caregiver/signup/constants';
 import { askConfirm } from '../../utils/confirmDialog';
 import { notify } from '../../utils/reportError';
@@ -732,6 +733,7 @@ interface ReplacementPickerModalProps {
 const ReplacementPickerModal: React.FC<ReplacementPickerModalProps> = ({ shift, clientUid, onClose, onConfirm }) => {
   const [candidates, setCandidates] = useState<ReplacementCandidate[] | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [sendError, setSendError] = useState('');
   const [date, setDate] = useState(shift.date);
   const [startTime, setStartTime] = useState(shift.startTime);
   const [endTime, setEndTime] = useState(shift.endTime || shift.startTime);
@@ -754,7 +756,9 @@ const ReplacementPickerModal: React.FC<ReplacementPickerModalProps> = ({ shift, 
 
   const handlePick = async (candidate: ReplacementCandidate) => {
     setConfirmingId(candidate.caregiverId);
+    setSendError('');
     try { await onConfirm(candidate, { date, startTime, endTime }); }
+    catch (err) { setSendError(isPermissionDenied(err) ? `${CONTACT_UNAVAILABLE_TEXT} Please choose someone else.` : "We couldn't send that request. Please try again."); }
     finally { setConfirmingId(null); }
   };
 
@@ -763,6 +767,7 @@ const ReplacementPickerModal: React.FC<ReplacementPickerModalProps> = ({ shift, 
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-slate-100">
           <p className="font-semibold text-slate-900">Find a replacement</p>
+          {sendError && <p role="alert" className="text-sm text-red-600 mt-1">{sendError}</p>}
           <p className="text-xs text-slate-500 mt-0.5">Originally {fmtDate(shift.date)}, {fmtTime(shift.startTime)}{shift.endTime ? ` – ${fmtTime(shift.endTime)}` : ''}</p>
         </div>
         <div className="px-5 pt-4 pb-2 border-b border-slate-100 grid grid-cols-3 gap-2">

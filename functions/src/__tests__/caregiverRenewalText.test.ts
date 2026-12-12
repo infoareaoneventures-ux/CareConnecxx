@@ -122,7 +122,7 @@ describe("invoice.payment_succeeded — an annual care provider renewal always t
     hoisted.sub.uid = "fam1"; hoisted.sub.priceId = "price_family_monthly";
     hoisted.docs.set("users/fam1", { phone: "+15559990000", role: "client" });
 
-    await (stripeWebhook as any)(req(renewalInvoice("in_f1", 2995)), makeRes());
+    await (stripeWebhook as any)(req(renewalInvoice("in_f1", 999)), makeRes());
 
     const familyBell = hoisted.adds.find((a) => a.path === "users/fam1/notifications");
     expect(familyBell?.data).toMatchObject({ type: "membership_payment_succeeded", title: "Membership Renewed" });

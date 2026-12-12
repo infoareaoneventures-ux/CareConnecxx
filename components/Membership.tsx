@@ -13,7 +13,7 @@ import {
   getClientBillingPortalUrl,
 } from '../services/stripeService';
 import { PlanSelectModal } from './client/PlanSelectModal';
-import { SERVICE_FEE_PERCENT_LABEL } from '../utils/pricing';
+import { CLIENT_MONTHLY_PRICE, SERVICE_FEE_PERCENT_LABEL, fmtMoney } from '../utils/pricing';
 
 interface PlanFeature {
   text: string;
@@ -237,7 +237,7 @@ export default function Membership() {
                   <span className="text-sm font-medium text-slate-300">Standard Plan</span>
                 </div>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-5xl font-bold">$29.95</span>
+                  <span className="text-5xl font-bold">{fmtMoney(CLIENT_MONTHLY_PRICE)}</span>
                   <span className="text-slate-400">/month</span>
                 </div>
                 <p className="text-slate-400 mt-2">Billed monthly. Cancel anytime.</p>

@@ -54,7 +54,8 @@ import {
   listRecipientOptions, findSendBookingEligibleInterviews, type LocationOption, type RecipientOption,
   type SendBookingEligibleInterview,
 } from "./bookingResolution";
-import { SHIFT_PLATFORM_FEE_RATE } from "../billing/config";
+import { SERVICE_FEE_PERCENT_LABEL } from "../billing/config";
+import { billedHourly } from "./caregiverProfilePage";
 import { isMedicationInstruction, MEDICATION_INSTRUCTION_MESSAGE } from "../utils/medicationInstruction";
 
 const db = admin.firestore();
@@ -1522,7 +1523,7 @@ export function buildBookingRecap(data: BookingFlowData): string {
     // this booking follows, even though jobTitle is already tracked.
     ...(data.jobTitle ? [`Following: ${data.jobTitle}`] : []),
     // The site's Rate & Payment section shows the billed rate too (2026-09-19 fee).
-    `Agreed rate: $${data.hourlyRate}/hr (+${Math.round(SHIFT_PLATFORM_FEE_RATE * 100)}% service fee → $${(Number(data.hourlyRate ?? 0) * (1 + SHIFT_PLATFORM_FEE_RATE)).toFixed(2)}/hr billed to you)`,
+    `Agreed rate: $${data.hourlyRate}/hr (+${SERVICE_FEE_PERCENT_LABEL} service fee → $${billedHourly(Number(data.hourlyRate ?? 0)).toFixed(2)}/hr billed to you)`,
     `Schedule: ${scheduleLine}`,
     `Care recipients:`,
     ...recipientLines,

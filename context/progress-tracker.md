@@ -2,6 +2,17 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-12 — Membership $9.99/month, service fee 14.99%, getting ready for live Stripe (NOT DEPLOYED; Stripe is still on the SANDBOX)
+
+- **Founder decision:** family membership $9.99/month (was $29.95); service fee 14.99% of each visit (was 9%), $1 minimum kept. Care provider membership unchanged ($69.99/year).
+- **One label.** The percent was built with `Math.round(rate * 100)` in five places, which would have said "15%". `SERVICE_FEE_PERCENT_LABEL` (`functions/src/billing/config.ts`, mirrored in `utils/pricing.ts`) is used everywhere now, the Terms page included; `feeCopyGuard.test.ts` fails on "9% fee", "15% fee" or "$29.95".
+- **No fallback to the old price.** The site and `stripe.ts` had the live $29.95 price id hard-coded as a fallback; removed. With no price configured the site's checkout stops instead.
+- **`node scripts/check-stripe-live.mjs`** (read-only, prints no keys): live keys in both env files, price ids match and charge what the site says, both webhooks on. Must say "Ready" before the deploy.
+- **The fee is worked out when the card is charged**, so a visit approved before the deploy but charged or retried after it pays the new fee. Settle or close open timesheets first.
+- **Open for the switch to live:** a live $9.99 price; live keys and webhook secrets in both env files; clear sandbox customer ids, payout account ids, subscriptions and membership flags, and close unpaid test timesheets (the 6-hourly retry and the 24-hour auto-approve would otherwise try to charge them live). Existing live $29.95 subscribers stay on that price unless moved in Stripe.
+- **Not changed:** the admin invoice fee (`INVOICE_PLATFORM_FEE_RATE`, 9%), a separate fee by design.
+- Checked: typechecks clean, 489 files / 6,111 tests passing.
+
 ## 2026-12-12 — Blocking stops contact (NOT DEPLOYED — needs rules + functions + hosting)
 
 - **Gap.** A block only hid the conversation from the person who blocked. The other side could still write, and the message was still texted to them; interviews, bookings and applications were not checked either.

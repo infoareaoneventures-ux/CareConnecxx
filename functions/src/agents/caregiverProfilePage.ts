@@ -10,7 +10,7 @@ import { serviceLabel } from "./caregiverServiceLabels";
 import * as admin from "firebase-admin";
 import { hasValidTransportDocs } from "./caregiverMatchScoring";
 import { isCaregiverClearedForFamilies, CAREGIVER_NOT_AVAILABLE_TEXT } from "../utils/caregiverEligibility";
-import { SHIFT_PLATFORM_FEE_RATE } from "../billing/config";
+import { SHIFT_PLATFORM_FEE_RATE, SERVICE_FEE_PERCENT_LABEL } from "../billing/config";
 import { getAppUrl } from "../config/appUrl";
 
 const db = admin.firestore();
@@ -168,7 +168,7 @@ export interface CaregiverProfilePage {
   ratingLabel: string;
   badges: { verified: boolean; backgroundCheckStatus: string | null };
   city: string;
-  /** The header's rate line ("$25/hr · $27.25/hr billed"): caregiver rate + what the family is billed per hour (rate + 9%, no minimum per hour). */
+  /** The header's rate line ("$25/hr · $28.75/hr billed"): caregiver rate + what the family is billed per hour (rate + service fee, no minimum per hour). */
   hourlyRate: number;
   billedHourlyRate: number;
   rateLine: string;
@@ -232,7 +232,7 @@ const PRIMARY_LABEL: Record<ProfilePrimaryAction, string> = {
 
 const DAY_LABEL = (d: string) => d.charAt(0).toUpperCase() + d.slice(1);
 const money = (n: number) => `$${n.toFixed(2)}`;
-const pct = `${Math.round(SHIFT_PLATFORM_FEE_RATE * 100)}%`;
+const pct = SERVICE_FEE_PERCENT_LABEL;
 
 export function shapeCaregiverProfilePage(
   rec: CaregiverProfileRecord,

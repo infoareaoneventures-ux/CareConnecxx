@@ -1,5 +1,5 @@
 // Source-scan guard for money claims (founder, 2026-09-19): every page and every
-// Evia text must describe the fees as they are — a 9% service fee (min $1) paid
+// Evia text must describe the fees as they are — a 14.99% service fee (min $1) paid
 // by the family, caregivers keep 100% of their rate, daily payouts free, instant
 // payouts carry Stripe's 1% fee. The phrases below were each live on the site at
 // some point and each was wrong; none may come back.
@@ -26,7 +26,7 @@ function visibleText(file: string): string {
 }
 
 const FORBIDDEN: Array<[RegExp, string]> = [
-  [/nominal (platform |service )?fee/i, "the fee is 9%, not 'nominal'"],
+  [/nominal (platform |service )?fee/i, "state the fee's number, not 'nominal'"],
   [/no hidden fees/i, "state the fee instead"],
   [/free instant payout|instant payouts? (is|are) free|instant cash-out: free|also free\b/i, "instant payouts carry Stripe's 1% fee"],
   [/keep 100% of every booking|we never take a cut/i, "families pay the fee; say 'keep 100% of your rate'"],
@@ -35,6 +35,8 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/7-day support|24\/7 (customer |dedicated |emergency )?support\b/i, "no one is on call — 'RosalyCares text support, 24/7'"],
   [/protection fee|premium protection/i, "it is a service fee — no refunds or insurance implied"],
   [/fully refunded|full refund|50% refund/i, "nothing is charged for a visit that did not happen; no refunds"],
+  [/(?<![\d.])9% (service )?fee|\$29\.95/i, "the old fee and the old membership price (changed 2026-12-12)"],
+  [/(?<![\d.])15% (service )?fee/i, "the fee is 14.99% — use the label constant, never a rounded number"],
   [/1\.5% platform fee|\$0\.50 minimum service/i, "the old rate"],
 ];
 

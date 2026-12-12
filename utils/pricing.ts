@@ -6,14 +6,14 @@
 // result on the Timesheets card; a functions test (serviceFee.test.ts) asserts
 // these values equal the backend's so the two can never drift.
 //
-// Founder decision 2026-09-19: 9% service fee on each visit, $1 minimum, paid
+// Founder decision 2026-12-12 (was 9%): 14.99% service fee on each visit, $1 minimum, paid
 // by the family on top of the caregiver's rate; caregivers keep 100% of their
 // rate. Standard daily payouts are free to caregivers; the optional instant
 // payout carries Stripe's fee (1%, $0.50 minimum), passed to the caregiver.
 
-export const SERVICE_FEE_RATE = 0.09;
+export const SERVICE_FEE_RATE = 0.1499;
 export const SERVICE_FEE_MIN_CENTS = 100;
-export const SERVICE_FEE_PERCENT_LABEL = '9%';
+export const SERVICE_FEE_PERCENT_LABEL = '14.99%';
 
 export const INSTANT_PAYOUT_FEE_RATE = 0.01;
 export const INSTANT_PAYOUT_FEE_MIN_CENTS = 50;
@@ -26,7 +26,7 @@ export const INSTANT_PAYOUT_FEE_LABEL = "Stripe's 1% instant fee (min $0.50)";
 // in copy. Families: one monthly plan, cancel anytime. Caregivers: ONE flat
 // annual membership (founder 2026-09-25) covering the background check (+ MVR
 // when Transportation is offered).
-export const CLIENT_MONTHLY_PRICE = 29.95;
+export const CLIENT_MONTHLY_PRICE = 9.99;
 export const CAREGIVER_ANNUAL_PRICE = 69.99;
 
 /** Fee in cents for a visit whose caregiver total is `grossCents` (0 → 0). Same arithmetic as the backend. */
@@ -44,7 +44,7 @@ export function totalChargedDollars(grossDollars: number): number {
   const g = Math.round((Number(grossDollars) || 0) * 100);
   return (g + serviceFeeCents(g)) / 100;
 }
-/** "$27.25" for a $25/hr caregiver rate — the per-hour figure billed to the family (no minimum applies per hour). */
+/** "$28.75" for a $25/hr caregiver rate — the per-hour figure billed to the family (no minimum applies per hour). */
 export function billedHourlyRate(rate: number): number {
   return Math.round((Number(rate) || 0) * (1 + SERVICE_FEE_RATE) * 100) / 100;
 }
@@ -61,7 +61,7 @@ export function instantPayoutFeeDollars(amountDollars: number): number {
 
 export const fmtMoney = (n: number) => `$${(Number(n) || 0).toFixed(2)}`;
 
-/** Receipt label: names the minimum only when it changed the number (a $1.00 fee on a $2.95 visit is not 9%). */
+/** Receipt label: names the minimum only when it changed the number (a $1.00 fee on a $2.95 visit is not the percentage). */
 export function serviceFeeLabel(grossDollars: number, feeDollars?: number): string {
   const g = Math.round((Number(grossDollars) || 0) * 100);
   const fee = feeDollars != null ? Math.round(feeDollars * 100) : serviceFeeCents(g);

@@ -6,7 +6,7 @@ vi.mock("../membershipPage", () => ({ readMembershipPage: vi.fn() }));
 
 import { shapeAccountSettingsPage } from "../accountSettingsPage";
 
-const noMembership: any = { hasMembership: false, isActive: false, cancelScheduled: false, periodEnd: null, plan: { name: "Standard Plan", price: "$29.95/month" }, actions: ["select_plan"], summary: "" };
+const noMembership: any = { hasMembership: false, isActive: false, cancelScheduled: false, periodEnd: null, plan: { name: "Standard Plan", price: "$9.99/month" }, actions: ["select_plan"], summary: "" };
 const activeMembership: any = { ...noMembership, hasMembership: true, isActive: true, periodEnd: "2026-10-17", actions: ["cancel", "manage"] };
 
 describe("shapeAccountSettingsPage", () => {

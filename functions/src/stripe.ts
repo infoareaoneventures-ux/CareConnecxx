@@ -21,8 +21,9 @@ export function getStripeClient(): Stripe { return stripe; }
 // Webhook secret for verifying Stripe events
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
 
-// Price ID for $29.95/month membership (legacy fallback)
-const MEMBERSHIP_PRICE_ID = process.env.STRIPE_MEMBERSHIP_PRICE_ID || 'price_1TO8D5L7Ss5iuUb73AQ3zHKO';
+// The family membership price. No hard-coded fallback: the old one was the live $29.95 price, and a missing setting must stop the
+// checkout rather than charge an amount the site no longer shows (2026-12-12).
+const MEMBERSHIP_PRICE_ID = process.env.STRIPE_MEMBERSHIP_PRICE_ID || process.env.STRIPE_PRICE_MONTHLY || '';
 
 // Caregiver membership: ONE flat annual fee (founder, 2026-09-25 — $69.99/yr)
 // that covers the criminal background check and, for a caregiver whose profile
@@ -35,7 +36,7 @@ const CAREGIVER_ANNUAL_PRICE_ID = resolveCaregiverAnnualPriceId();
 
 // Allowed price IDs for the family plans + caregiver membership.
 const ALLOWED_PRICE_IDS = [
-  process.env.STRIPE_PRICE_MONTHLY        || 'price_1TO8D5L7Ss5iuUb73AQ3zHKO',
+  process.env.STRIPE_PRICE_MONTHLY        || '',
   process.env.STRIPE_PRICE_QUARTERLY      || '',
   process.env.STRIPE_PRICE_ANNUAL         || '',
   // Caregiver annual membership (flat fee — see CAREGIVER_ANNUAL_PRICE_ID).
@@ -82,6 +83,10 @@ export const createCheckoutSession = functions.https.onCall(async (data, context
   const resolvedPriceId = plan === 'caregiver_annual'
     ? CAREGIVER_ANNUAL_PRICE_ID
     : (priceId && ALLOWED_PRICE_IDS.includes(priceId)) ? priceId : MEMBERSHIP_PRICE_ID;
+  if (!resolvedPriceId) {
+    console.error('createCheckoutSession: no membership price configured (STRIPE_MEMBERSHIP_PRICE_ID)');
+    throw new functions.https.HttpsError('failed-precondition', 'Membership checkout is not available right now.');
+  }
 
   try {
     // Get or create Stripe customer

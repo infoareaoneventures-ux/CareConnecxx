@@ -23,7 +23,7 @@ const END = { seconds: Math.floor(Date.parse("2026-10-17T07:00:00.000Z") / 1000)
 describe("shapeMembershipPage", () => {
   it("no record → the plan card with Select a plan", () => {
     const p = shapeMembershipPage(null);
-    expect(p).toMatchObject({ hasMembership: false, isActive: false, cancelScheduled: false, actions: ["select_plan"], plan: { name: "Standard Plan", price: "$29.95/month" } });
+    expect(p).toMatchObject({ hasMembership: false, isActive: false, cancelScheduled: false, actions: ["select_plan"], plan: { name: "Standard Plan", price: "$9.99/month" } });
     expect(p.summary).toContain('"Select a plan"');
   });
 
@@ -31,7 +31,7 @@ describe("shapeMembershipPage", () => {
     const p = shapeMembershipPage({ status: "active", current_period_end: END, cancel_at_period_end: false, price_id: "price_1" });
     expect(p).toMatchObject({ isActive: true, cancelScheduled: false, periodEnd: "2026-10-17", priceId: "price_1", actions: ["cancel", "manage"] });
     expect(p.periodEndLabel).toBe("Next billing date: Saturday, October 17, 2026");
-    expect(p.summary).toBe("Standard Plan ($29.95/month) — active, next billing date Saturday, October 17, 2026.");
+    expect(p.summary).toBe("Standard Plan ($9.99/month) — active, next billing date Saturday, October 17, 2026.");
   });
 
   it("cancel scheduled → the end date, Reactivate + Manage", () => {

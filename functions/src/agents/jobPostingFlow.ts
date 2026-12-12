@@ -1,4 +1,5 @@
 import { CARE_PROVIDER_TERM_RULE } from "./terminology";
+import { SERVICE_FEE_PERCENT_LABEL } from "../billing/config";
 import { billedHourly } from "./caregiverProfilePage";
 import { flowParseCall, flowAnswerCall } from "./flowModelCall";
 import * as admin from "firebase-admin";
@@ -1553,7 +1554,7 @@ function buildJobSummary(jobData: Record<string, unknown>, session: AgentSession
 
   const freqLabel: Record<string, string> = { occasional: "Occasional", part_time: "Part-time", full_time: "Full-time" };
   // The billed amount is shown with the rate, as the site's rate step does (live text test 2026-11-14: the recap said "Rate: $27/hr (card)").
-  const rateLabel  = rate > 0 ? `$${rate}/hr ($${billedHourly(rate).toFixed(2)}/hr billed, includes the 9% service fee)` : "Flexible";
+  const rateLabel  = rate > 0 ? `$${rate}/hr ($${billedHourly(rate).toFixed(2)}/hr billed, includes the ${SERVICE_FEE_PERCENT_LABEL} service fee)` : "Flexible";
   const daysLabel  = days.length > 0 ? days.join(", ") : "TBD";
   const timesLabel = times.length > 0
     ? times.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(" & ")

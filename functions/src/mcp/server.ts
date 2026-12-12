@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { SERVICE_FEE_PERCENT_LABEL } from "../billing/config";
 import { coerceToolInput } from "./coerceToolInput";
 import { randomUUID } from "crypto";
 import { requestVideoInterview, VideoInterviewRequestError, resolveCaregiverForInterview } from "../agents/videoInterviewRequest";
@@ -1600,7 +1601,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "list_client_jobs",
     description:
       "The family's Care Requests > Posts tab: every job post with exactly what its card shows — title, status, type " +
-      "(jobFrequency), start/end date, location, rate (or rate flexible) with billedHourlyRate (the rate plus the 9% service fee, what the family pays per hour), days, time of day, care types, description, " +
+      "(jobFrequency), start/end date, location, rate (or rate flexible) with billedHourlyRate (the rate plus the service fee, what the family pays per hour), days, time of day, care types, description, " +
       "recipientsCount ('1 person'), caregiversNeeded with hiredCount ('0 of 1 hired'), and pendingApplicantCount. " +
       "status 'open' = the Open pill, 'closed' = the Closed pill (anything not open).",
     input_schema: {
@@ -3502,7 +3503,7 @@ async function executeToolCall(
         const page = await readMembershipPage(input.userId as string);
         return {
           success: true, ...page, page: "Membership", url: `${getAppUrl()}/client/membership`,
-          serviceFeeNote: "Plus a 9% service fee on each visit (minimum $1), covering payment processing and coordinating the visit. Care Providers keep 100% of their rate.",
+          serviceFeeNote: `Plus a ${SERVICE_FEE_PERCENT_LABEL} service fee on each visit (minimum $1), covering payment processing and coordinating the visit. Care Providers keep 100% of their rate.`,
         };
       }
       case "get_caregiver_booking_rate": {
@@ -3515,7 +3516,7 @@ async function executeToolCall(
           success: true, caregiverId: String(input.caregiverId), caregiverName: rate.caregiverName, hourlyRate: rate.hourlyRate,
           serviceFeeRate: feeRate, serviceFeeMinDollars: feeMin,
           billedHourlyRate: Math.round(Number(rate.hourlyRate) * (1 + feeRate) * 100) / 100,
-          note: `The care provider keeps $${rate.hourlyRate}/hr; the family is billed $${(Number(rate.hourlyRate) * (1 + feeRate)).toFixed(2)}/hr (rate + ${Math.round(feeRate * 100)}% service fee).`,
+          note: `The care provider keeps $${rate.hourlyRate}/hr; the family is billed $${(Number(rate.hourlyRate) * (1 + feeRate)).toFixed(2)}/hr (rate + ${SERVICE_FEE_PERCENT_LABEL} service fee).`,
         };
       }
 
@@ -6017,7 +6018,7 @@ async function executeToolCall(
       if (status && status !== "all" && status !== "closed") query = query.where("status", "==", status);
       const snap = await query.orderBy("createdAt", "desc").limit(status === "closed" ? 30 : 10).get();
       const docs = snap.docs.filter((d) => status !== "closed" || d.data().status !== "open").slice(0, 10);
-      // What the family is billed per hour (rate + 9%), as the site shows it: without it the agent did the sum itself and the
+      // What the family is billed per hour (rate + service fee), as the site shows it: without it the agent did the sum itself and the
       // fact-check found the figure nowhere in the results (live 2026-12-11).
       const { billedHourly } = await import("../agents/caregiverProfilePage");
       // The card's two live counts (PostsPage.tsx): pending applications and

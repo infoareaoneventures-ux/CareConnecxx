@@ -2,20 +2,21 @@ import React, { useState } from 'react';
 import { getActingContext, ACTING_LINK_ONLY_MESSAGE } from '../../services/api';
 import { X, Loader2, Check } from 'lucide-react';
 import { auth } from '../../lib/firebase';
+import { CLIENT_MONTHLY_PRICE, SERVICE_FEE_PERCENT_LABEL, fmtMoney } from '../../utils/pricing';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { useNavigate } from 'react-router-dom';
 
-// Client monthly — live Stripe price ID; override via VITE_STRIPE_PRICE_ID if needed.
-const CLIENT_MONTHLY_PRICE_ID = import.meta.env.VITE_STRIPE_PRICE_ID || 'price_1TO8D5L7Ss5iuUb73AQ3zHKO';
+// No fallback id on purpose: the old hard-coded one was the live $29.95 price. Without the env value the server picks its own configured price.
+const CLIENT_MONTHLY_PRICE_ID = import.meta.env.VITE_STRIPE_PRICE_ID || '';
 
 const PLANS = [
   {
     id: 'monthly',
     label: 'Monthly plan',
     priceId: CLIENT_MONTHLY_PRICE_ID,
-    price: '$29.95',
+    price: fmtMoney(CLIENT_MONTHLY_PRICE),
     period: '/month',
-    billing: 'Billed now at $29.95 and then every month at $29.95',
+    billing: `Billed now at ${fmtMoney(CLIENT_MONTHLY_PRICE)} and then every month at ${fmtMoney(CLIENT_MONTHLY_PRICE)}`,
   },
 ];
 
@@ -110,7 +111,7 @@ export function PlanSelectModal({ onClose, currentPriceId, caregiverName, caregi
           {/* ── Left panel — plan selection ─────────────────────────── */}
           <div className="flex-1 p-6">
             <p className="text-sm text-slate-500 mb-6">
-              Full access to care providers on RosalyCares and on-demand booking. Plus a 9% service fee on each visit — the care provider keeps 100% of their rate.
+              Full access to care providers on RosalyCares and on-demand booking. Plus a {SERVICE_FEE_PERCENT_LABEL} service fee on each visit — the care provider keeps 100% of their rate.
             </p>
 
             {/* Plan radio cards */}

@@ -7,13 +7,13 @@
 import { careZoneOf, zoneSuffix } from "../utils/careTime";
 import { formatClockTime, formatDateWithWeekday, formatInterviewTimeShort } from "../utils/scheduledTime";
 import { serviceFeeCentsFor } from "./shiftBillingAmounts";
-import { SHIFT_PLATFORM_FEE_RATE } from "./config";
+import { SHIFT_PLATFORM_FEE_RATE, SERVICE_FEE_PERCENT_LABEL } from "./config";
 
-export const SERVICE_FEE_LABEL = `Service fee (${Math.round(SHIFT_PLATFORM_FEE_RATE * 100)}%)`;
+export const SERVICE_FEE_LABEL = `Service fee (${SERVICE_FEE_PERCENT_LABEL})`;
 /** The receipt label names the $1 minimum only when it changed the number. */
 export function serviceFeeLabelFor(grossCents: number, feeCents: number): string {
   const floored = grossCents > 0 && feeCents > Math.round(grossCents * SHIFT_PLATFORM_FEE_RATE);
-  return floored ? `Service fee (${Math.round(SHIFT_PLATFORM_FEE_RATE * 100)}%, $1 minimum)` : SERVICE_FEE_LABEL;
+  return floored ? `Service fee (${SERVICE_FEE_PERCENT_LABEL}, $1 minimum)` : SERVICE_FEE_LABEL;
 }
 
 export interface ApprovalNoticePayload {

@@ -14,12 +14,14 @@
 
 /**
  * Platform fee added on top of a shift's gross pay when the client is charged
- * (processShiftPayment): max(gross * RATE, MIN). 9%, $1 minimum — the
- * "service fee" (founder decision 2026-09-19; was 1.5% / $0.50). Paid by the
+ * (processShiftPayment): max(gross * RATE, MIN). 14.99%, $1 minimum — the
+ * "service fee" (founder decision 2026-12-12; was 9% from 2026-09-19). Paid by the
  * family on top of the caregiver's rate; the caregiver's transfer is the gross.
  * Mirrored on the site in utils/pricing.ts (serviceFee.test.ts keeps them equal).
  */
-export const SHIFT_PLATFORM_FEE_RATE = 0.09;
+export const SHIFT_PLATFORM_FEE_RATE = 0.1499;
+/** The rate in words — "14.99%". Every text and label uses this; never round the rate or type the number by hand. */
+export const SERVICE_FEE_PERCENT_LABEL = `${Number((SHIFT_PLATFORM_FEE_RATE * 100).toFixed(2))}%`;
 export const SHIFT_PLATFORM_FEE_MIN_DOLLARS = 1;
 
 // Launch billing policy. Amounts use integer cents at trust boundaries; the

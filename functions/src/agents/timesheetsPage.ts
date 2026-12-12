@@ -82,9 +82,9 @@ export interface TimesheetRow {
   basePay: number;
   lineItems: Array<{ type?: string; label?: string; note?: string; amount?: number }>;
   grossPay: number;
-  /** The family's side of the card: the 9% service fee (min $1) and what goes on their card — same math as the charge. */
+  /** The family's side of the card: the service fee (min $1) and what goes on their card — same math as the charge. */
   serviceFee: number;
-  /** "Service fee (9%)" — or "(9%, $1 minimum)" when the floor changed the number. */
+  /** "Service fee (14.99%)" — or "(14.99%, $1 minimum)" when the floor changed the number. */
   serviceFeeLabel: string;
   totalCharged: number;
   status: string;

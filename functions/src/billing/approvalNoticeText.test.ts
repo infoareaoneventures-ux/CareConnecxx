@@ -30,7 +30,7 @@ describe("buildApprovalNoticeText", () => {
     expect(t).toContain("Base pay: 0:00:46 @ $5/hr = $0.06");
     expect(t).toContain("No additional charges");
     expect(t).toContain("Total: $0.06");
-    expect(t).toContain("Service fee (9%, $1 minimum): $1.00"); // the floor applied, so the label says so
+    expect(t).toContain("Service fee (14.99%, $1 minimum): $1.00"); // the floor applied, so the label says so
     expect(t).toContain("Charged to your card: $1.06");
     expect(t).toMatch(/Auto-approves .*Sep 18.* unless you review it first\./);
     expect(t).toContain("Want to release the payment? Say approve. Or tell me the correct clock-in and clock-out");
@@ -46,8 +46,8 @@ describe("buildApprovalNoticeText", () => {
     });
     expect(t).toContain("Additional charges: Mileage $8.40 (12 mi), Supplies $3.00");
     expect(t).toContain("Total: $11.46");
-    expect(t).toContain("Service fee (9%): $1.03");
-    expect(t).toContain("Charged to your card: $12.49");
+    expect(t).toContain("Service fee (14.99%): $1.72");
+    expect(t).toContain("Charged to your card: $13.18");
     expect(t).toContain("won't auto-approve because of the additional charges");
     expect(t).not.toContain("Auto-approves");
   });

@@ -1,4 +1,5 @@
 import * as functions from "firebase-functions/v1";
+import { SERVICE_FEE_PERCENT_LABEL } from './billing/config';
 import { careZoneOf, zoneSuffix } from "./utils/careTime";
 import { getStripeSecretKey } from "./stripeConfig";
 import * as admin from 'firebase-admin';
@@ -773,7 +774,7 @@ export const autoApproveShiftHours = functions.pubsub.schedule('every 1 hours').
       `The ${TIMESHEET_AUTO_APPROVE_HOURS}-hour review window closed, so your ${fmtHours(shift.submittedTotalHours)} for ${shift.clientName ?? 'the family'} were auto-approved — $${Number(autoGrossPay).toFixed(2)}. Payment is being processed.`,
       { appointmentId: doc.id });
     await pushNotification(shift.clientId, 'shift_hours_auto_approved', 'Hours auto-approved', `The ${TIMESHEET_AUTO_APPROVE_HOURS}h review window closed; ${fmtHours(shift.submittedTotalHours)} auto-approved.`, { appointmentId: doc.id });
-    await textClient(shift.clientId, `The ${TIMESHEET_AUTO_APPROVE_HOURS}-hour review window closed, so ${shift.caregiverName ?? 'your care provider'}'s ${fmtHours(shift.submittedTotalHours)} were auto-approved ($${Number(autoGrossPay).toFixed(2)} to them) and your card is being charged $${((Math.round(Number(autoGrossPay) * 100) + serviceFeeCentsFor(Math.round(Number(autoGrossPay) * 100))) / 100).toFixed(2)} (incl. the 9% service fee).`);
+    await textClient(shift.clientId, `The ${TIMESHEET_AUTO_APPROVE_HOURS}-hour review window closed, so ${shift.caregiverName ?? 'your care provider'}'s ${fmtHours(shift.submittedTotalHours)} were auto-approved ($${Number(autoGrossPay).toFixed(2)} to them) and your card is being charged $${((Math.round(Number(autoGrossPay) * 100) + serviceFeeCentsFor(Math.round(Number(autoGrossPay) * 100))) / 100).toFixed(2)} (incl. the ${SERVICE_FEE_PERCENT_LABEL} service fee).`);
   }
 
   return null;

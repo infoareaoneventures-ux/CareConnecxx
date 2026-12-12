@@ -91,7 +91,7 @@ describe("the one public page says only what the product does", () => {
       expect(read(rel), `${rel} hand-typed price`).not.toMatch(/\$\s?\d+(\.\d\d)?\s*(\/|\s?(a|per)\s)(mo|month|yr|year|hr|hour)/i);
     }
     const pricing = read("utils/pricing.ts");
-    expect(pricing).toMatch(/export const CLIENT_MONTHLY_PRICE = 29\.95;/);
+    expect(pricing).toMatch(/export const CLIENT_MONTHLY_PRICE = 9\.99;/);
     expect(pricing).toMatch(/export const CAREGIVER_ANNUAL_PRICE = 69\.99;/);
   });
 

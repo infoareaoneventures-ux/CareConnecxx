@@ -9,7 +9,8 @@
 - **No fallback to the old price.** The site and `stripe.ts` had the live $29.95 price id hard-coded as a fallback; removed. With no price configured the site's checkout stops instead.
 - **`node scripts/check-stripe-live.mjs`** (read-only, prints no keys): live keys in both env files, price ids match and charge what the site says, both webhooks on. Must say "Ready" before the deploy.
 - **The fee is worked out when the card is charged**, so a visit approved before the deploy but charged or retried after it pays the new fee. Settle or close open timesheets first.
-- **Open for the switch to live:** a live $9.99 price; live keys and webhook secrets in both env files; clear sandbox customer ids, payout account ids, subscriptions and membership flags, and close unpaid test timesheets (the 6-hourly retry and the 24-hour auto-approve would otherwise try to charge them live). Existing live $29.95 subscribers stay on that price unless moved in Stripe.
+- **Done in live Stripe 2026-12-12:** $9.99/month price `price_1UlowhL7Ss5iuUb7OSsE4xk4` added to the family product (the $29.95 price stays, is still the product default, and has 1 active subscriber); the $69.99/year price and both live webhooks confirmed active. The live price ids are in `.env` and `functions/.env` (sandbox ids kept there as comments), so NO deploy until the live keys are in too: checkout fails with the sandbox key.
+- **Open for the switch to live:** live keys and webhook secrets in the env files (the owner pastes them); clear sandbox customer ids, payout account ids, subscriptions and membership flags, and close unpaid test timesheets (the 6-hourly retry and the 24-hour auto-approve would otherwise try to charge them live). Existing live $29.95 subscribers stay on that price unless moved in Stripe.
 - **Not changed:** the admin invoice fee (`INVOICE_PLATFORM_FEE_RATE`, 9%), a separate fee by design.
 - Checked: typechecks clean, 489 files / 6,111 tests passing.
 

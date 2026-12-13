@@ -60,8 +60,21 @@ describe("quickComplete cross-provider fallback", () => {
     };
     expect(params.model).toContain("haiku");
     expect(params.system).toBe("sys");
-    expect(params.max_tokens).toBe(5);
+    expect(params.max_tokens).toBe(32); // a tiny allowance is raised so a fenced answer still fits
     expect(params.messages[0]).toMatchObject({ role: "user", content: "user" });
+  });
+
+  // Live 2026-12-12 (OpenAI out of credits): the backup wraps one-value answers in a code fence, which the flows'
+  // exact-value parsers ("13:08") cannot read.
+  it.each([
+    ["```\n13:08\n```", "13:08"],
+    ['```json\n{"end": "1:08"}\n```', '{"end": "1:08"}'],
+    ["YES", "YES"],
+    ["Use ```a``` here", "Use ```a``` here"],
+  ])("gives callers the bare value from the backup: %j", async (reply, expected) => {
+    openaiCreate.mockRejectedValue(new Error("429 no credits remaining"));
+    callClaudeWithRetry.mockResolvedValue({ content: [{ type: "text", text: reply }] });
+    expect(await quickComplete("sys", "user")).toBe(expected);
   });
 
   it("propagates the original error when ANTHROPIC_API_KEY is unset", async () => {

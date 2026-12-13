@@ -207,7 +207,8 @@ async function anthropicFallback(
     null,
     {
       model:      FALLBACK_MODEL,
-      max_tokens: maxTokens,
+      // Haiku tends to wrap a one-value answer in a code fence; on a 5-8 token allowance the fence used it all up.
+      max_tokens: Math.max(maxTokens, 32),
       system:     systemPrompt,
       messages:   [{ role: "user", content: userText }],
     },
@@ -217,5 +218,9 @@ async function anthropicFallback(
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
     .map((b) => b.text)
     .join("")
+    .trim()
+    // The flows' parsers expect the bare value ("13:08", "{…}"), as the primary model gives it. Strip a fence that wraps
+    // the whole reply; without this every parser that matches the exact value failed while the backup was answering.
+    .replace(/^```[a-z]*\s*\n([\s\S]*?)\n?```$/i, "$1")
     .trim();
 }

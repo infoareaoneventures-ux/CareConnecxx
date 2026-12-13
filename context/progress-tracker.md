@@ -2,15 +2,28 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
-## 2026-12-12 — Membership $9.99/month, service fee 14.99%, getting ready for live Stripe (NOT DEPLOYED; Stripe is still on the SANDBOX)
+## 2026-12-14 — Stated clock times dropped in Submit hours over text (NOT DEPLOYED — functions)
+
+- **Bug (live 2026-12-12, two care providers).** "Clock out 1:08pm", "Started 1:02pm and finished 1:10pm", "Finished at 1:10pm" were ignored; the recorded times stayed and the flow ended at "Let's pause this one".
+- **Cause.** OpenAI is out of credits (429 on every call), so every quick check runs on the Claude Haiku backup. `parseTimeFix` asked whether the message says the recorded time is WRONG and dropped the times when the answer was no; Haiku answered no to all 9 of the founders' messages that stated a time. "Clock out 1:08pm" was then read as "no charges" and moved on to the confirm.
+- **Fix (`caregiverTimesheets.ts`).** The check now asks only what times they gave; any stated time counts, at every step. AM / PM left out = the reading nearest the recorded time. "Update the clock out time" asks for that one, and a bare "1:10pm" answers it; a bare time that could be either is asked about. A start after the recorded clock-out (or a finish before the clock-in) is kept while the other time is asked. "Finished at 1pm" on a 1:04 PM clock-in no longer becomes a 24-hour visit. A finish in the future is asked again. A message that is not about charges is no longer "no charges".
+- **Payment note.** Changed hours now say there's no automatic approval, as the site does; the text still promised the 24-hour one.
+- **Backup model, everywhere (`openaiClient.ts`).** Haiku wraps one-value answers in a code fence, which exact-value readers (finish time at clock-out, visit picks) could not read: the fence is stripped, and tiny allowances get at least 32 tokens.
+- **Still open:** top up OpenAI. The new wording was checked live on the backup only, not on gpt-5.4-mini.
+- Checked: the founders' conversations replayed on the live backup model all land; typecheck clean, 489 files / 6,123 tests passing. `inShift.test.ts` expected an old sentence and failed at some times of day; corrected.
+
+## 2026-12-12 — Membership $9.99/month, service fee 14.99%, LIVE STRIPE (DEPLOYED 2026-12-12: rules, functions, hosting)
 
 - **Founder decision:** family membership $9.99/month (was $29.95); service fee 14.99% of each visit (was 9%), $1 minimum kept. Care provider membership unchanged ($69.99/year).
 - **One label.** The percent was built with `Math.round(rate * 100)` in five places, which would have said "15%". `SERVICE_FEE_PERCENT_LABEL` (`functions/src/billing/config.ts`, mirrored in `utils/pricing.ts`) is used everywhere now, the Terms page included; `feeCopyGuard.test.ts` fails on "9% fee", "15% fee" or "$29.95".
 - **No fallback to the old price.** The site and `stripe.ts` had the live $29.95 price id hard-coded as a fallback; removed. With no price configured the site's checkout stops instead.
 - **`node scripts/check-stripe-live.mjs`** (read-only, prints no keys): live keys in both env files, price ids match and charge what the site says, both webhooks on. Must say "Ready" before the deploy.
 - **The fee is worked out when the card is charged**, so a visit approved before the deploy but charged or retried after it pays the new fee. Settle or close open timesheets first.
-- **Done in live Stripe 2026-12-12:** $9.99/month price `price_1UlowhL7Ss5iuUb7OSsE4xk4` added to the family product (the $29.95 price stays, is still the product default, and has 1 active subscriber); the $69.99/year price and both live webhooks confirmed active. The live price ids are in `.env` and `functions/.env` (sandbox ids kept there as comments), so NO deploy until the live keys are in too: checkout fails with the sandbox key.
-- **Open for the switch to live:** live keys and webhook secrets in the env files (the owner pastes them); clear sandbox customer ids, payout account ids, subscriptions and membership flags, and close unpaid test timesheets (the 6-hourly retry and the 24-hour auto-approve would otherwise try to charge them live). Existing live $29.95 subscribers stay on that price unless moved in Stripe.
+- **Live since 2026-12-12 ~12:40Z:** all 153 `v1-` functions run on the live key, both domains serve the live publishable key. Price `price_1UlowhL7Ss5iuUb7OSsE4xk4` ($9.99/month) was added to the family product; the $29.95 price still has 1 subscriber (anahi, renews 2026-12-14).
+- **First deploy run stopped halfway with exit code 0:** `v1-linqWebhook` hit a quota error and the site was uploaded but not released. Fixed with a second run, `--only functions:v1-linqWebhook,firestore:rules,hosting`. After a deploy, look for "Deploy complete!" in the log, not the exit code.
+- **Sandbox leftovers cleared (18 records, owner's OK, backup kept outside the repo):** sandbox customer, subscription and payout ids removed; three families set to `canceled`; anahi and Imran linked to their live Stripe customers again; the two open timesheets moved to `requires_admin_review`.
+- **Left on purpose:** hamse careprovider and Test Provider keep an active membership. Turning it off counts as a lock, which cancels their upcoming visits (14 and 11) and texts the families.
+- **Open:** one real payment to prove the webhook secrets; hide the test care providers before opening the site; every care provider must do payout setup again.
 - **Not changed:** the admin invoice fee (`INVOICE_PLATFORM_FEE_RATE`, 9%), a separate fee by design.
 - Checked: typechecks clean, 489 files / 6,111 tests passing.
 

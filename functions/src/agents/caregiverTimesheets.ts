@@ -19,7 +19,8 @@
 // Numbered lists: every texted chip stores lastTimesheetList on the session, and
 // SUBMIT n / REVIEW n / DETAILS n / VIEW n resolve to document ids from it — never
 // by name or guess. Nothing a person reads carries an id.
-import { careZoneOf, wallToInstantMs } from "../utils/careTime";
+import { careZoneOf, instantToWall, wallToInstantMs } from "../utils/careTime";
+import { hoursEditedFromRecorded, recordedClockTimes, type RecordedHours } from "../billing/recordedHours";
 import * as admin from "firebase-admin";
 import { sendMessage, type AgentSession } from "../linq/client";
 import { reaskOnce } from "./reask";
@@ -418,14 +419,23 @@ export async function sendTimesheetVisit(chatId: string, caregiverId: string, re
 }
 
 // ── Submit hours worked — the modal as a scripted flow ──────────────────────
+type TimeSide = "start" | "end";
 export interface SubmitHoursFlowData {
   shiftId: string; clientName: string; date: string;
   startIso: string; endIso: string; totalHours: number; rate: number;
   scheduledStartMs: number | null; scheduledEndMs: number | null;
+  /** the system's own clock-in / clock-out, when there is one: hours changed from it never auto-approve */
+  recorded?: RecordedHours | null;
   /** the visit's care-location zone — the real finish time she texts is read in it */
   tz?: string;
   /** where the "which time is wrong" question came from, so the flow returns there */
   afterFix?: "sh_items" | "sh_confirm";
+  /** the time they said is wrong without giving it ("can you update the clock out time"), so a bare "1:10" answers that one */
+  fixWhich?: TimeSide;
+  /** a stated time that can't stand until its other half is known (a start after the recorded clock-out) */
+  stated?: Partial<Record<TimeSide, string>>;
+  /** a bare time they gave without saying which one it is, held while we ask */
+  bareTime?: string;
   items: Array<{ type: "custom"; label: string; amount: number; note?: string }>;
 }
 // How every figure on the Timesheets page is worked out — briefed with any mid-flow question (live 2026-10-11:
@@ -451,8 +461,9 @@ export function approvalNote(d: SubmitHoursFlowData): string {
     && (s < d.scheduledStartMs - SCHEDULE_GRACE_MS || e > d.scheduledEndMs + SCHEDULE_GRACE_MS);
   const total = d.totalHours * d.rate + d.items.reduce((t, li) => t + li.amount, 0);
   const over = total > EXPLICIT_APPROVAL_THRESHOLD_DOLLARS;
-  if (hasItems || outside || over) {
-    const reason = hasItems ? "submissions with extra charges" : outside ? "hours that don't match the scheduled time" : `totals over $${EXPLICIT_APPROVAL_THRESHOLD_DOLLARS}`;
+  const edited = hoursEditedFromRecorded(d.recorded ?? null, d.startIso, d.endIso);
+  if (edited || hasItems || outside || over) {
+    const reason = edited ? "hours changed from what was recorded at the visit" : hasItems ? "submissions with extra charges" : outside ? "hours that don't match the scheduled time" : `totals over $${EXPLICIT_APPROVAL_THRESHOLD_DOLLARS}`;
     return `Payment method: Card. The client needs to review and approve this manually — there's no automatic approval for ${reason}.`;
   }
   return "Payment method: Card. Client has 24 hours to approve or propose a correction. After that, hours auto-approve and Stripe processes payment.";
@@ -475,14 +486,14 @@ const SUBMIT_CONFIRM_Q = (d: SubmitHoursFlowData) => {
 const SUBMIT_FACTS = (d: SubmitHoursFlowData) =>
   `The Submit hours modal so far:\n${SUBMIT_CONFIRM_Q(d)}\n\nNothing is submitted until the care provider says yes to that summary; saying no / cancel leaves the visit under Unsubmitted. ${MONEY_FACTS}`;
 
-async function parse(prompt: string, text: string): Promise<string> {
-  return quickComplete(prompt + "\nReply with ONLY the requested value — no explanation.", text, { maxTokens: 80 }).catch(() => "__parse_error__");
+async function parse(prompt: string, text: string, maxTokens = 80): Promise<string> {
+  return quickComplete(prompt + "\nReply with ONLY the requested value — no explanation.", text, { maxTokens }).catch(() => "__parse_error__");
 }
 /** One additional charge from free text → {label, amount, note} | NONE | DONE | INVALID (missing amount / label). */
 export async function parseCharge(text: string): Promise<{ kind: "none" } | { kind: "item"; label: string; amount: number; note?: string } | { kind: "no_amount" } | { kind: "no_label" } | null> {
   const norm = text.trim().toUpperCase();
   if (norm === "NONE" || norm === "NO" || norm === "DONE" || norm === "SKIP") return { kind: "none" };
-  const raw = await parse(`The care provider is naming ONE additional charge for a completed visit (overtime, mileage, supplies, a bonus, or anything custom) with a dollar amount and an optional note. Reply JSON {"label": string, "amount": number, "note": string|null}. Use null for a missing label or a missing/zero amount. If they are saying there are no charges, reply NONE.`, text);
+  const raw = await parse(`The care provider is naming ONE additional charge for a completed visit (overtime, mileage, supplies, a bonus, or anything custom) with a dollar amount and an optional note. Reply JSON {"label": string, "amount": number, "note": string|null}. Use null for a missing label or a missing/zero amount. If they are saying there are no charges, reply NONE. If the message is not about charges at all, reply OTHER.`, text);
   if (raw.trim().toUpperCase().startsWith("NONE")) return { kind: "none" };
   try {
     const j = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { label?: unknown; amount?: unknown; note?: unknown };
@@ -510,36 +521,104 @@ async function parseFinishTime(text: string): Promise<string | null> {
   return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
 }
 
+/** What a message says about the visit's clock times. Times are 24-hour HH:MM in the visit's zone. */
+export interface TimeFix {
+  start: string | null; end: string | null;
+  /** a clock time given without saying whether it is the start or the finish */
+  bare: string | null;
+  /** which time they are talking about, when they said so */
+  which: TimeSide | null;
+}
 /**
- * The care provider saying the recorded clock-in / clock-out is wrong, or giving the real one ("I finished 10:15am",
- * "my end time is wrong"). Live 2026-11-23 (founders): "Submit but I finished 10;15am" and "my end time is wrong" were
- * read as a charge with no amount, and the recorded 11:12 clock-out went through. `unspecified` = they say a time is
- * wrong without giving it.
+ * The real clock-in / clock-out in a care provider's message ("I finished 10:15am", "clock out 1:08pm"), or that a
+ * recorded time needs changing without giving it. Null = the message is about something else.
+ * Live 2026-11-23 (founders): "Submit but I finished 10;15am" was read as a charge and the recorded clock-out went through.
+ * Live 2026-12-12 (founders): the check asked whether the message says the recorded time is WRONG, so a plainly stated
+ * time ("Started 1:02pm and finished 1:10pm") came back "not a correction" and was dropped — every time on the backup
+ * model. It now asks only what they said; any time they state for the visit counts.
  */
-export async function parseTimeFix(text: string): Promise<{ start: string | null; end: string | null; unspecified: boolean } | null> {
-  const raw = await parse('The care provider is submitting hours for a visit that already happened. Decide whether the message says the recorded clock-in or clock-out time (or the hours) is wrong, or gives the time they really started or finished (typos like "10;15am" count). Reply ONLY JSON {"fix": true|false, "start": "HH:MM"|null, "end": "HH:MM"|null} with 24-hour times they actually STATED (a finish time is "end", an arrival or start time is "start"). "fix" is true when they say a time is wrong even if they gave no time. A charge, a plain no, a yes or a question is fix false. Never invent a time.', text);
+export async function parseTimeFix(text: string, d: SubmitHoursFlowData, asked?: string): Promise<TimeFix | null> {
+  const raw = await parse(
+    `A care provider is submitting hours for a home-care visit that already happened. The system recorded a start (clock-in) of ${clockShort(Date.parse(d.startIso))} and a finish (clock-out) of ${clockShort(Date.parse(d.endIso))}. ` +
+    (asked ? `RosalyCares just asked: "${asked}" ` : "") +
+    'Read the care provider\'s message and reply ONLY JSON {"start": string|null, "end": string|null, "bare": string|null, "which": "start"|"end"|null, "change": true|false}.\n' +
+    '"start" = the clock time they give for starting, arriving or clocking in. "end" = the clock time they give for finishing, ending, leaving or clocking out. "bare" = a clock time they give without saying which of the two it is. ' +
+    'Any clock time they give for the visit counts, whether or not they say the recorded one is wrong: "started 9am and finished 11am" gives both, "clock out 11:05" gives end, "11:05" alone gives bare.\n' +
+    'Write a time as "H:MM AM" or "H:MM PM" when they said AM or PM (or noon, midnight, "in the afternoon"), and as plain "H:MM" when they did not. Typos like "10;15am" count. ' +
+    'Dollar amounts, miles, the number of a visit in a list ("visit 2") and lengths of time ("2 hours") are not clock times.\n' +
+    '"which" = the one they are talking about, if they name only one, even with no time ("update the clock out time" is end). ' +
+    '"change" = true when they say a recorded time or the hours are wrong or ask to change them, even with no time. A charge, a plain yes or no, or a question that asks for no change is false. Never invent a time.',
+    text, 150,
+  );
   try {
-    const j = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { fix?: unknown; start?: unknown; end?: unknown };
-    if (j.fix !== true) return null;
-    const hhmm = (v: unknown) => { const m = typeof v === "string" ? v.trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/) : null; return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null; };
-    const start = hhmm(j.start), end = hhmm(j.end);
-    return { start, end, unspecified: !start && !end };
+    const j = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as Record<string, unknown>;
+    const start = statedTime(j.start, d, "start"), end = statedTime(j.end, d, "end");
+    const which = j.which === "start" || j.which === "end" ? j.which : null;
+    const bare = start || end ? null : statedTime(j.bare, d, which ?? d.fixWhich ?? "end");
+    if (!start && !end && !bare && j.change !== true && !(d.bareTime && which)) return null;
+    return { start, end, bare, which };
   } catch { return null; }
 }
+/** "1:08 PM" / "13:08" → 24-hour HH:MM. With no AM / PM, the reading nearest the recorded time (1:08 on a 1:07 PM clock-out is 13:08). */
+function statedTime(v: unknown, d: SubmitHoursFlowData, side: TimeSide): string | null {
+  const m = typeof v === "string" ? /^(\d{1,2})(?::([0-5]\d))?\s*(?:([AP])\.?M\.?)?$/i.exec(v.trim()) : null;
+  if (!m || Number(m[1]) > 23) return null;
+  const h = Number(m[1]), min = m[2] ?? "00", half = m[3]?.toUpperCase(); // "1 PM" has no minutes
+  const out = (hour: number) => `${String(hour).padStart(2, "0")}:${min}`;
+  if (half && h <= 12) return out((h % 12) + (half === "P" ? 12 : 0));
+  if (h > 12 || h === 0) return out(h);
+  const { time } = instantToWall(Date.parse(side === "start" ? d.startIso : d.endIso), d.tz || DEFAULT_TZ);
+  const anchor = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  const gap = (hour: number) => { const diff = Math.abs(hour * 60 + Number(min) - anchor); return Math.min(diff, 1440 - diff); };
+  const am = h % 12, pm = am + 12;
+  return out(gap(am) <= gap(pm) ? am : pm);
+}
 /** The stated times applied to the flow's clock-in / clock-out (read on the visit's own day, in its zone), or null when they cannot work. */
-export function applyTimeFix(d: SubmitHoursFlowData, fix: { start: string | null; end: string | null }): SubmitHoursFlowData | null {
+export function applyTimeFix(d: SubmitHoursFlowData, fix: { start?: string | null; end?: string | null }): SubmitHoursFlowData | null {
   const tz = d.tz || DEFAULT_TZ;
   const dayOf = (iso: string) => new Date(Date.parse(iso)).toLocaleDateString("en-CA", { timeZone: tz });
   let startMs = Date.parse(d.startIso), endMs = Date.parse(d.endIso);
   if (fix.start) startMs = wallToInstantMs(dayOf(d.startIso), fix.start, tz);
   if (fix.end) {
     endMs = wallToInstantMs(dayOf(d.startIso), fix.end, tz);
-    if (Number.isFinite(endMs) && endMs <= startMs) endMs += 24 * 3_600_000; // finished after midnight
+    if (Number.isFinite(endMs) && endMs <= startMs) {
+      endMs += 24 * 3_600_000; // finished after midnight
+      // …unless that makes a visit nobody worked: "finished at 1pm" on a 1:04 PM clock-in is not a 24-hour visit.
+      if (endMs - startMs > 12 * 3_600_000 && isImplausibleEnd(startMs, endMs, d.scheduledEndMs)) return null;
+    }
   }
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs - startMs > 24 * 3_600_000) return null;
   return { ...d, startIso: new Date(startMs).toISOString(), endIso: new Date(endMs).toISOString(), totalHours: (endMs - startMs) / 3_600_000 };
 }
-const FIXTIME_Q = "What time did you actually start and finish? For example finished 10:15 AM. (Say cancel to leave it under Unsubmitted.)";
+const FIXTIME_Q = (which?: TimeSide | null) =>
+  `${which === "start" ? "What time did you actually start? For example 10:15 AM." : which === "end" ? "What time did you actually finish? For example 10:15 AM." : "What time did you actually start and finish? For example finished 10:15 AM."} (Say cancel to leave it under Unsubmitted.)`;
+/** "13:08" → "1:08 PM" */
+const hhmmLabel = (t: string) => `${Number(t.slice(0, 2)) % 12 || 12}:${t.slice(3)} ${Number(t.slice(0, 2)) < 12 ? "AM" : "PM"}`;
+const WHICH_Q = (t: string) => `Is ${hhmmLabel(t)} when you started or when you finished?`;
+/** The question the sh_fixtime step is waiting on. */
+const fixQuestion = (d: SubmitHoursFlowData) => (d.bareTime ? WHICH_Q(d.bareTime) : FIXTIME_Q(d.fixWhich));
+/**
+ * What to do with a message about the times, at any step: the corrected hours, or the one thing still to ask.
+ * Nothing they said is dropped — a time that can't stand alone is kept while its other half is asked for.
+ */
+export function takeTimeFix(d: SubmitHoursFlowData, fix: TimeFix, nowMs = Date.now()): { fixed: SubmitHoursFlowData } | { ask: string; data: SubmitHoursFlowData } {
+  const clean: SubmitHoursFlowData = { ...d };
+  delete clean.stated; delete clean.bareTime; delete clean.fixWhich;
+  const ask = (patch: Partial<SubmitHoursFlowData>, lead = "") => { const data = { ...clean, ...patch }; return { ask: `${lead}${fixQuestion(data)}`, data }; };
+  const stated: Partial<Record<TimeSide, string>> = { ...d.stated, ...(fix.start ? { start: fix.start } : {}), ...(fix.end ? { end: fix.end } : {}) };
+  if (!fix.start && !fix.end) {
+    const time = fix.bare ?? d.bareTime;
+    const side = fix.which ?? d.fixWhich;
+    if (time && !side) return ask({ bareTime: time, stated });
+    if (!time || !side) return ask({ ...(side ? { fixWhich: side } : {}), stated });
+    stated[side] = time;
+  }
+  const fixed = applyTimeFix(clean, stated);
+  if (fixed && stated.end && Date.parse(fixed.endIso) > nowMs) return ask({ fixWhich: "end", ...(stated.start ? { stated: { start: stated.start } } : {}) }, `${hhmmLabel(stated.end)} hasn't happened yet. `);
+  if (fixed) return { fixed };
+  if (stated.start && stated.end) return ask({}, `${hhmmLabel(stated.start)} to ${hhmmLabel(stated.end)} doesn't work for this visit. `);
+  return stated.start ? ask({ stated, fixWhich: "end" }, `Got it, you started at ${hhmmLabel(stated.start)}. `) : ask({ stated, fixWhich: "start" }, `Got it, you finished at ${hhmmLabel(stated.end!)}. `);
+}
 
 export async function startSubmitHoursFlow(phone: string, chatId: string, _session: AgentSession, args: { caregiverId: string; shiftId: string; charges?: string[]; times?: string }): Promise<{ started: boolean; reason?: string }> {
   const snap = await db.collection("shifts").doc(args.shiftId).get();
@@ -558,6 +637,7 @@ export async function startSubmitHoursFlow(phone: string, chatId: string, _sessi
     items: [],
   };
   data.tz = careZoneOf(shift as Record<string, unknown>);
+  data.recorded = recordedClockTimes(shift);
   // She forgot to tap Finish: the recorded clock-out is when she finally said so (live 2026-11-20: two days later,
   // "38:54:47 · $972.83", then "A visit cannot exceed 24 hours" and the flow dropped with no way out). Ask what time
   // she really finished instead of letting her submit — or fail on — a clock-out that cannot be right.
@@ -567,14 +647,12 @@ export async function startSubmitHoursFlow(phone: string, chatId: string, _sessi
     return { started: true };
   }
   // A real time named in the message that started the flow ("submit, but I finished at 10:15") replaces the recorded one.
-  let fixNote = "";
+  let fixNote = "", askTime = "";
   if (args.times) {
-    const fix = await parseTimeFix(args.times);
-    if (fix && !fix.unspecified) {
-      const fixed = applyTimeFix(data, fix);
-      if (fixed) { Object.assign(data, fixed); fixNote = "Using the times you gave me.\n\n"; }
-      else fixNote = "Those times don't work with this visit, so I kept the recorded ones. Tell me the real times if they're different.\n\n";
-    }
+    const fix = await parseTimeFix(args.times, data);
+    const r = fix ? takeTimeFix(data, fix) : null;
+    if (r && "fixed" in r) { Object.assign(data, r.fixed); fixNote = "Using the times you gave me.\n\n"; }
+    else if (r) { Object.assign(data, r.data, { afterFix: "sh_items" }); askTime = r.ask; }
   }
   // Charges already named in the message that started the flow ("submit my hours, I spent $12.50 on groceries") are
   // kept — only "anything else?" is asked, never the question they already answered.
@@ -582,7 +660,8 @@ export async function startSubmitHoursFlow(phone: string, chatId: string, _sessi
     const p = await parseCharge(c);
     if (p && p.kind === "item") data.items.push({ type: "custom" as const, label: p.label, amount: p.amount, ...(p.note ? { note: p.note } : {}) });
   }
-  await db.collection("agent_sessions").doc(phone).update({ submitHoursFlowStep: "sh_items", submitHoursFlowData: data, stateExpiresAt: new Date(Date.now() + FLOW_TTL_MS).toISOString() });
+  await db.collection("agent_sessions").doc(phone).update({ submitHoursFlowStep: askTime ? "sh_fixtime" : "sh_items", submitHoursFlowData: data, stateExpiresAt: new Date(Date.now() + FLOW_TTL_MS).toISOString() });
+  if (askTime) { await sendMessage(chatId, askTime); return { started: true }; }
   await sendMessage(chatId, fixNote + (data.items.length ? `${ITEMS_Q(data).split("\n").slice(0, -2).join("\n")}\n\n${ANOTHER_Q(data.items[data.items.length - 1])}` : ITEMS_Q(data)));
   return { started: true };
 }
@@ -606,28 +685,29 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
       if (await isQuestionOrOther(text, q)) { await sendMessage(chatId, await answerMidFlow(text, q, { facts: SUBMIT_FACTS(data) })); return; }
       await reaskOnce(chatId, DIDNT_CATCH, q); return;
     }
-    const tz = data.tz || DEFAULT_TZ;
-    const startMs = Date.parse(data.startIso);
-    const day = new Date(startMs).toLocaleDateString("en-CA", { timeZone: tz });
-    let endMs = wallToInstantMs(day, hhmm, tz);
-    if (Number.isFinite(endMs) && endMs <= startMs) endMs += 24 * 3_600_000; // finished after midnight
-    if (!Number.isFinite(endMs) || endMs - startMs > 24 * 3_600_000) { await sendMessage(chatId, `That doesn't work with your clock-in (${clock(startMs)}). ${q}`); return; }
-    const fixed = { ...data, endIso: new Date(endMs).toISOString(), totalHours: (endMs - startMs) / 3_600_000 };
+    const fixed = applyTimeFix(data, { end: hhmm });
+    if (!fixed) { await sendMessage(chatId, `That doesn't work with your clock-in (${clock(Date.parse(data.startIso))}). ${q}`); return; }
     await ref.update({ submitHoursFlowStep: "sh_items", submitHoursFlowData: fixed });
     await sendMessage(chatId, ITEMS_Q(fixed));
     return;
   }
+  // Any step: the times they gave are used, or the one thing missing is asked; `back` is the step that asked.
+  const applyStated = async (fix: TimeFix, back: "sh_items" | "sh_confirm") => {
+    const r = takeTimeFix(data, fix);
+    if ("ask" in r) { await ref.update({ submitHoursFlowStep: "sh_fixtime", submitHoursFlowData: { ...r.data, afterFix: back } }); await sendMessage(chatId, r.ask); return; }
+    const { afterFix: _done, ...fixed } = r.fixed;
+    await ref.update({ submitHoursFlowStep: back, submitHoursFlowData: fixed });
+    await sendMessage(chatId, back === "sh_confirm"
+      ? `Updated. That's ${clockShort(Date.parse(fixed.startIso))} to ${clockShort(Date.parse(fixed.endIso))}.\n\n${SUBMIT_CONFIRM_Q(fixed)}`
+      : `Updated.\n\n${ITEMS_Q(fixed)}`);
+  };
   if (step === "sh_fixtime") {
-    if (text.trim().toUpperCase() === "CANCEL" || await isBackOutRequest(text, FIXTIME_Q)) return cancelled();
-    const fix = await parseTimeFix(text);
-    const fixed = fix && !fix.unspecified ? applyTimeFix(data, fix) : null;
-    if (!fixed) {
-      if (!fix && await isQuestionOrOther(text, FIXTIME_Q)) { await sendMessage(chatId, await answerMidFlow(text, FIXTIME_Q, { facts: SUBMIT_FACTS(data) })); return; }
-      await reaskOnce(chatId, fix && !fix.unspecified ? "That doesn't work with this visit's start." : DIDNT_CATCH, FIXTIME_Q); return;
-    }
-    const back = data.afterFix === "sh_confirm" ? "sh_confirm" : "sh_items";
-    const clean = { ...fixed, afterFix: undefined };
-    return next(clean, back, `Updated.\n\n${back === "sh_confirm" ? SUBMIT_CONFIRM_Q(clean) : ITEMS_Q(clean)}`);
+    const q = fixQuestion(data);
+    if (text.trim().toUpperCase() === "CANCEL" || await isBackOutRequest(text, q)) return cancelled();
+    const fix = await parseTimeFix(text, data, q);
+    if (fix && (fix.start || fix.end || fix.bare || (data.bareTime && fix.which))) return applyStated(fix, data.afterFix ?? "sh_items");
+    if (!fix && await isQuestionOrOther(text, q)) { await sendMessage(chatId, await answerMidFlow(text, q, { facts: SUBMIT_FACTS(data) })); return; }
+    await reaskOnce(chatId, DIDNT_CATCH, q); return;
   }
   if (step === "sh_items") {
     const q = data.items.length === 0 ? ITEMS_Q(data) : ANOTHER_Q(data.items[data.items.length - 1]);
@@ -636,13 +716,8 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
     const bare = text.trim().toUpperCase().replace(/[.!]+$/g, "");
     if (["NO", "N", "NOPE", "NAH", "NONE", "NO THANKS", "NOTHING"].includes(bare)) return next({}, "sh_confirm", SUBMIT_CONFIRM_Q(data));
     if (bare === "CANCEL" || await isBackOutRequest(text, q)) return cancelled();
-    const fix = await parseTimeFix(text);
-    if (fix) {
-      if (fix.unspecified) return next({ afterFix: "sh_items" }, "sh_fixtime", FIXTIME_Q);
-      const fixed = applyTimeFix(data, fix);
-      if (fixed) return next(fixed, "sh_items", `Updated.\n\n${ITEMS_Q(fixed)}`);
-      await sendMessage(chatId, `That doesn't work with your clock-in (${clock(Date.parse(data.startIso))}). ${FIXTIME_Q}`); return;
-    }
+    const fix = await parseTimeFix(text, data, "Any additional charges, like overtime, mileage or supplies?");
+    if (fix) return applyStated(fix, "sh_items");
     const parsed = await parseCharge(text);
     if (parsed === null || parsed.kind === "no_amount" || parsed.kind === "no_label") {
       if (parsed === null && await isQuestionOrOther(text, q)) { await sendMessage(chatId, await answerMidFlow(text, q, { facts: SUBMIT_FACTS(data) })); return; }
@@ -661,14 +736,7 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
     if (norm === "SUBMIT" || norm === "SUBMIT HOURS" || norm === "CONFIRM" || norm === "YES" || norm === "SEND") action = "submit";
     else if (norm === "CANCEL" || norm === "NO") action = "cancel";
     else if (await isBackOutRequest(text, q)) action = "cancel";
-    else if (await parseTimeFix(text).then(async (fix) => {
-      if (!fix) return false;
-      if (fix.unspecified) { await next({ afterFix: "sh_confirm" }, "sh_fixtime", FIXTIME_Q); return true; }
-      const fixed = applyTimeFix(data, fix);
-      if (fixed) await next(fixed, "sh_confirm", `Updated.\n\n${SUBMIT_CONFIRM_Q(fixed)}`);
-      else await sendMessage(chatId, `That doesn't work with your clock-in (${clock(Date.parse(data.startIso))}). ${FIXTIME_Q}`);
-      return true;
-    })) return;
+    else if (await parseTimeFix(text, data, "Want me to submit this?").then(async (fix) => { if (fix) await applyStated(fix, "sh_confirm"); return !!fix; })) return;
     else {
       const v = await parse("RosalyCares showed the care provider the hours summary and asked \"Want me to submit this?\". Classify: SUBMIT (yes / go ahead / send it / submit), CANCEL (no / hold off / never mind / cancel), or OTHER (a question / a change).", text);
       action = v.toUpperCase().startsWith("SUBMIT") ? "submit" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";

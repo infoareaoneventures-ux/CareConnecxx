@@ -47,7 +47,7 @@ vi.mock("../../shiftHours", () => ({ submitShiftHoursAs: (...a: any[]) => (hoist
 
 import {
   loadTimesheetsTab, unsubmittedText, pendingText, historyText, reportText, timesheetDetailText, unsubmittedDetailText, approvalNote,
-  sendCaregiverTimesheets, resolveTimesheetRef, startSubmitHoursFlow, handleSubmitHoursFlowStep,
+  sendCaregiverTimesheets, resolveTimesheetRef, startSubmitHoursFlow, handleSubmitHoursFlowStep, takeTimeFix, applyTimeFix,
   startReviewCorrectionFlow, handleReviewCorrectionFlowStep, handleTimesheetsKeyword,
   EMPTY_UNSUBMITTED, EMPTY_PENDING, EMPTY_HISTORY, EMPTY_REPORT, dur, type TimesheetRow, type SubmitHoursFlowData,
 } from "../caregiverTimesheets";
@@ -274,15 +274,15 @@ describe("Submit hours worked — the modal as a flow", () => {
   it("a charge is parsed, confirmed, and listed with base + total and the extra-charges note; validation uses the modal's words", async () => {
     shift("s1");
     await startSubmitHoursFlow("+1", "chat", session() as never, { caregiverId: "cg1", shiftId: "s1" });
-    hoisted.quick.mockResolvedValueOnce('{"fix":false}'); // the time-correction check runs first
+    hoisted.quick.mockResolvedValueOnce('{"start":null,"end":null,"bare":null,"which":null,"change":false}'); // the time-correction check runs first
     hoisted.quick.mockResolvedValueOnce('{"label": "Mileage", "amount": 12.5, "note": "20 miles"}');
     await handleSubmitHoursFlowStep("+1", "chat", "mileage 12.50 - 20 miles", session() as never);
     expect(hoisted.sent.at(-1)).toBe("Added Mileage · $12.50. Anything else to add? If not, just say no.");
-    hoisted.quick.mockResolvedValueOnce('{"fix":false}'); // the time-correction check runs first
+    hoisted.quick.mockResolvedValueOnce('{"start":null,"end":null,"bare":null,"which":null,"change":false}'); // the time-correction check runs first
     hoisted.quick.mockResolvedValueOnce('{"label": "Supplies", "amount": null, "note": null}');
     await handleSubmitHoursFlowStep("+1", "chat", "supplies", session() as never);
     expect(hoisted.sent.at(-1)).toContain("Please enter an amount for each additional charge.");
-    hoisted.quick.mockResolvedValueOnce('{"fix":false}'); // the time-correction check runs first
+    hoisted.quick.mockResolvedValueOnce('{"start":null,"end":null,"bare":null,"which":null,"change":false}'); // the time-correction check runs first
     hoisted.quick.mockResolvedValueOnce('{"label": null, "amount": 5, "note": null}');
     await handleSubmitHoursFlowStep("+1", "chat", "5 dollars", session() as never);
     expect(hoisted.sent.at(-1)).toContain("Please enter a label for each Custom charge.");
@@ -313,7 +313,7 @@ describe("Submit hours worked — the modal as a flow", () => {
 });
 
 describe("a real clock time said during Submit hours (live 2026-11-23, founders)", () => {
-  const fix = (start: string | null, end: string | null) => hoisted.quick.mockResolvedValueOnce(JSON.stringify({ fix: true, start, end }));
+  const fix = (start: string | null, end: string | null) => hoisted.quick.mockResolvedValueOnce(JSON.stringify({ start, end, bare: null, which: null, change: true }));
   it("'submit but I finished 10;15am' starts the flow with that clock-out instead of the recorded one", async () => {
     shift("s1");
     fix(null, "17:30");
@@ -348,6 +348,95 @@ describe("a real clock time said during Submit hours (live 2026-11-23, founders)
     expect(hoisted.docs.get("agent_sessions/+1").submitHoursFlowStep).toBe("sh_confirm");
     expect(hoisted.sent.at(-1)).toMatch(/^Updated\./);
     expect(hoisted.sent.at(-1)).toContain("Want me to submit this?");
+  });
+});
+
+// Live 2026-12-12 (founders, two care providers): "Clock out 1:08pm", "Started 1:02pm and finished 1:10pm", "Finished at
+// 1:10pm" were all dropped. The old check asked whether the message says the recorded time is WRONG; the backup model
+// answered no to a plainly stated time. Any stated time now counts, at every step.
+describe("stated clock times are never dropped (live 2026-12-12, founders)", () => {
+  // Clock-in 1:04:52 PM, clock-out 1:07:29 PM PST, scheduled 1:00 – 1:15 PM, $15/hr.
+  const visit = () => shift("s1", { date: "2026-12-12", startTime: "13:00", endTime: "13:15", rate: 15, startedAt: "2026-12-12T21:04:52.000Z", completedAt: "2026-12-12T21:07:29.000Z" });
+  const reads = (o: Record<string, unknown>) => hoisted.quick.mockResolvedValueOnce("```json\n" + JSON.stringify({ start: null, end: null, bare: null, which: null, change: false, ...o }) + "\n```");
+  const begin = async (times?: string) => startSubmitHoursFlow("+1", "chat", session() as never, { caregiverId: "cg1", shiftId: "s1", ...(times ? { times } : {}) });
+  const say = (text: string) => handleSubmitHoursFlowStep("+1", "chat", text, session() as never);
+  const state = () => { const s = hoisted.docs.get("agent_sessions/+1"); return { step: s.submitHoursFlowStep, data: s.submitHoursFlowData }; };
+
+  it("a stated time is used even when the model does not call it a correction; with no AM / PM it is the reading nearest the recorded time", async () => {
+    visit();
+    reads({ end: "1:08" });
+    await begin("I ended 1:08");
+    expect(state().data.endIso).toBe("2026-12-12T21:08:00.000Z");
+    reads({ start: "1:02 PM", end: "1:10 PM" });
+    await say("Started 1:02pm and finished 1:10pm");
+    expect(state().step).toBe("sh_items");
+    expect(state().data.startIso).toBe("2026-12-12T21:02:00.000Z"); expect(state().data.endIso).toBe("2026-12-12T21:10:00.000Z");
+    expect(hoisted.sent.at(-1)).toContain("Duration 0:08:00");
+    reads({ start: "1 PM", end: "1:10 p.m." }); // the model sometimes leaves the minutes off
+    await say("I started at 1pm and finished at 1:10pm");
+    expect(hoisted.sent.at(-1)).toContain("Duration 0:10:00");
+  });
+  it("'can you update the clock out time' at the confirm asks for that one, and a bare time answers it", async () => {
+    visit();
+    await begin(); await say("no");
+    reads({ which: "end", change: true });
+    await say("Can you update the clock out time");
+    expect(hoisted.sent.at(-1)).toMatch(/^What time did you actually finish\?/);
+    reads({ bare: "1:10 PM" });
+    await say("1:10pm");
+    expect(state().step).toBe("sh_confirm");
+    expect(hoisted.sent.at(-1)).toMatch(/^Updated\. That's 1:04 PM to 1:10 PM\./);
+    // Changed hours need the family's approval by hand, so the text must not promise the 24-hour one.
+    expect(hoisted.sent.at(-1)).toContain("no automatic approval for hours changed from what was recorded at the visit.");
+  });
+  it("a bare time that could be either is asked about once, and the answer uses it", async () => {
+    visit();
+    await begin();
+    reads({ bare: "1:02 PM" });
+    await say("1:02pm");
+    expect(hoisted.sent.at(-1)).toBe("Is 1:02 PM when you started or when you finished?");
+    reads({ which: "start" });
+    await say("when I started");
+    expect(state().step).toBe("sh_items"); expect(state().data.startIso).toBe("2026-12-12T21:02:00.000Z");
+    expect(state().data.bareTime).toBeUndefined();
+  });
+  it("a finish before the recorded clock-in is not a 24-hour visit: it is kept and the start is asked", async () => {
+    visit();
+    await begin();
+    reads({ end: "1:00 PM" });
+    await say("finished at 1pm");
+    expect(hoisted.sent.at(-1)).toMatch(/^Got it, you finished at 1:00 PM\. What time did you actually start\?/);
+    expect(state().data.totalHours).toBeLessThan(1);
+    reads({ bare: "12:30" });
+    await say("12:30");
+    expect(state().data.startIso).toBe("2026-12-12T20:30:00.000Z"); expect(state().data.endIso).toBe("2026-12-12T21:00:00.000Z");
+    expect(state().data.stated).toBeUndefined();
+  });
+  it("a start after the recorded clock-out is kept and the finish is asked", async () => {
+    visit();
+    await begin();
+    reads({ start: "1:15 PM" });
+    await say("started 1:15");
+    expect(hoisted.sent.at(-1)).toMatch(/^Got it, you started at 1:15 PM\. What time did you actually finish\?/);
+    reads({ end: "1:40 PM" });
+    await say("finished 1:40");
+    expect(state().data.startIso).toBe("2026-12-12T21:15:00.000Z"); expect(state().data.endIso).toBe("2026-12-12T21:40:00.000Z");
+  });
+  it("a finish that hasn't happened yet is asked again (the server refuses it at submit)", () => {
+    const d: SubmitHoursFlowData = { shiftId: "s1", clientName: "B", date: "2026-12-12", startIso: "2026-12-12T21:04:52.000Z", endIso: "2026-12-12T21:07:29.000Z", totalHours: 0.04, rate: 15, scheduledStartMs: null, scheduledEndMs: null, items: [] };
+    const r = takeTimeFix(d, { start: null, end: "15:00", bare: null, which: "end" }, Date.parse("2026-12-12T21:16:00.000Z"));
+    expect("ask" in r && r.ask).toMatch(/^3:00 PM hasn't happened yet\. What time did you actually finish\?/);
+  });
+  it("a finish after midnight still works", () => {
+    const d: SubmitHoursFlowData = { shiftId: "s1", clientName: "B", date: "2026-12-11", startIso: "2026-12-12T06:00:00.000Z", endIso: "2026-12-12T07:30:00.000Z", totalHours: 1.5, rate: 15, scheduledStartMs: Date.parse("2026-12-12T06:00:00.000Z"), scheduledEndMs: Date.parse("2026-12-12T08:00:00.000Z"), items: [] };
+    expect(applyTimeFix(d, { end: "00:30" })?.endIso).toBe("2026-12-12T08:30:00.000Z");
+  });
+  it("a message that is neither a time nor a charge never moves on to the confirm", async () => {
+    visit();
+    await begin();
+    reads({}); hoisted.quick.mockResolvedValueOnce("OTHER");
+    await say("the weather was nice");
+    expect(state().step).toBe("sh_items");
   });
 });
 
@@ -486,7 +575,7 @@ describe("mid-flow questions are briefed with the modal and the money facts", ()
   it('a bare "no" to "Anything else to add? If not, just say no" moves to the confirm — it is never read as a back-out', async () => {
     shift("s1");
     await startSubmitHoursFlow("+1", "chat", session() as never, { caregiverId: "cg1", shiftId: "s1" });
-    hoisted.quick.mockResolvedValueOnce('{"fix":false}'); // the time-correction check runs first
+    hoisted.quick.mockResolvedValueOnce('{"start":null,"end":null,"bare":null,"which":null,"change":false}'); // the time-correction check runs first
     hoisted.quick.mockResolvedValueOnce('{"label":"Supplies","amount":12.5}');
     await handleSubmitHoursFlowStep("+1", "chat", "supplies 12.50", session() as never);
     const { isBackOutRequest } = await import("../stepHandler");
@@ -500,12 +589,12 @@ describe("mid-flow questions are briefed with the modal and the money facts", ()
   it("Submit hours: a later charge turn and the SUBMIT confirm carry the summary so far, the payment note and the money rules", async () => {
     shift("s1");
     await startSubmitHoursFlow("+1", "chat", session() as never, { caregiverId: "cg1", shiftId: "s1" });
-    hoisted.quick.mockResolvedValueOnce('{"fix":false}'); // the time-correction check runs first
+    hoisted.quick.mockResolvedValueOnce('{"start":null,"end":null,"bare":null,"which":null,"change":false}'); // the time-correction check runs first
     hoisted.quick.mockResolvedValueOnce('{"label":"Mileage","amount":12.5,"note":"20 miles"}');
     await handleSubmitHoursFlowStep("+1", "chat", "Mileage 12.50 - 20 miles", session() as never);
     expect(hoisted.sent.at(-1)).toBe("Added Mileage · $12.50. Anything else to add? If not, just say no.");
     // a question on the "Another charge?" turn: the parser fails, the question check says yes
-    hoisted.quick.mockResolvedValueOnce('{"fix":false}'); // the time-correction check runs first
+    hoisted.quick.mockResolvedValueOnce('{"start":null,"end":null,"bare":null,"which":null,"change":false}'); // the time-correction check runs first
     hoisted.quick.mockResolvedValueOnce("not json");
     vi.mocked(isQuestionOrOther).mockResolvedValueOnce(true);
     await handleSubmitHoursFlowStep("+1", "chat", "is the mileage taxed?", session() as never);

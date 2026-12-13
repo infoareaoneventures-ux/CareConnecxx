@@ -692,7 +692,7 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
     return;
   }
   // Any step: the times they gave are used, or the one thing missing is asked; `back` is the step that asked.
-  const useTimes = async (fix: TimeFix, back: "sh_items" | "sh_confirm") => {
+  const applyStated = async (fix: TimeFix, back: "sh_items" | "sh_confirm") => {
     const r = takeTimeFix(data, fix);
     if ("ask" in r) { await ref.update({ submitHoursFlowStep: "sh_fixtime", submitHoursFlowData: { ...r.data, afterFix: back } }); await sendMessage(chatId, r.ask); return; }
     const { afterFix: _done, ...fixed } = r.fixed;
@@ -705,7 +705,7 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
     const q = fixQuestion(data);
     if (text.trim().toUpperCase() === "CANCEL" || await isBackOutRequest(text, q)) return cancelled();
     const fix = await parseTimeFix(text, data, q);
-    if (fix && (fix.start || fix.end || fix.bare || (data.bareTime && fix.which))) return useTimes(fix, data.afterFix ?? "sh_items");
+    if (fix && (fix.start || fix.end || fix.bare || (data.bareTime && fix.which))) return applyStated(fix, data.afterFix ?? "sh_items");
     if (!fix && await isQuestionOrOther(text, q)) { await sendMessage(chatId, await answerMidFlow(text, q, { facts: SUBMIT_FACTS(data) })); return; }
     await reaskOnce(chatId, DIDNT_CATCH, q); return;
   }
@@ -717,7 +717,7 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
     if (["NO", "N", "NOPE", "NAH", "NONE", "NO THANKS", "NOTHING"].includes(bare)) return next({}, "sh_confirm", SUBMIT_CONFIRM_Q(data));
     if (bare === "CANCEL" || await isBackOutRequest(text, q)) return cancelled();
     const fix = await parseTimeFix(text, data, "Any additional charges, like overtime, mileage or supplies?");
-    if (fix) return useTimes(fix, "sh_items");
+    if (fix) return applyStated(fix, "sh_items");
     const parsed = await parseCharge(text);
     if (parsed === null || parsed.kind === "no_amount" || parsed.kind === "no_label") {
       if (parsed === null && await isQuestionOrOther(text, q)) { await sendMessage(chatId, await answerMidFlow(text, q, { facts: SUBMIT_FACTS(data) })); return; }
@@ -736,7 +736,7 @@ export async function handleSubmitHoursFlowStep(phone: string, chatId: string, t
     if (norm === "SUBMIT" || norm === "SUBMIT HOURS" || norm === "CONFIRM" || norm === "YES" || norm === "SEND") action = "submit";
     else if (norm === "CANCEL" || norm === "NO") action = "cancel";
     else if (await isBackOutRequest(text, q)) action = "cancel";
-    else if (await parseTimeFix(text, data, "Want me to submit this?").then(async (fix) => { if (fix) await useTimes(fix, "sh_confirm"); return !!fix; })) return;
+    else if (await parseTimeFix(text, data, "Want me to submit this?").then(async (fix) => { if (fix) await applyStated(fix, "sh_confirm"); return !!fix; })) return;
     else {
       const v = await parse("RosalyCares showed the care provider the hours summary and asked \"Want me to submit this?\". Classify: SUBMIT (yes / go ahead / send it / submit), CANCEL (no / hold off / never mind / cancel), or OTHER (a question / a change).", text);
       action = v.toUpperCase().startsWith("SUBMIT") ? "submit" : v.toUpperCase().startsWith("CANCEL") ? "cancel" : "other";

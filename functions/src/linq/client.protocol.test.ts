@@ -243,40 +243,40 @@ describe("splitTextAndUrls — plain-string URL extraction", () => {
   describe("card-safety — no-OG URLs never become blank preview cards", () => {
     it("keeps an app-hosted route INLINE in the text bubble (no card)", async () => {
       const { sendMessage } = await import("./client");
-      await sendMessage("chat-1", "Update billing at https://www.eviacares.com/client/membership today.");
+      await sendMessage("chat-1", "Update billing at https://www.rosalycares.com/client/membership today.");
 
       const bodies = messageBodies();
       expect(bodies.length).toBe(1);
       expect(parts(bodies[0])[0].type).toBe("text");
-      expect(parts(bodies[0])[0].value).toContain("https://www.eviacares.com/client/membership");
+      expect(parts(bodies[0])[0].value).toContain("https://www.rosalycares.com/client/membership");
     });
 
     it("still promotes an app-hosted /p/ profile URL to a link card (OG rewrite exists)", async () => {
       const { sendMessage } = await import("./client");
-      await sendMessage("chat-1", "Meet Maria: https://www.eviacares.com/p/cg123");
+      await sendMessage("chat-1", "Meet Maria: https://www.rosalycares.com/p/cg123");
 
       const bodies = messageBodies();
       expect(bodies.length).toBe(2);
-      expect(parts(bodies[1])[0]).toEqual({ type: "link", value: "https://www.eviacares.com/p/cg123" });
+      expect(parts(bodies[1])[0]).toEqual({ type: "link", value: "https://www.rosalycares.com/p/cg123" });
     });
 
     it("downgrades an explicit link part for a no-OG app-hosted route to a text part", async () => {
       const { sendMessage } = await import("./client");
-      await sendMessage("chat-1", { parts: [{ type: "link", value: "https://www.eviacares.com/done?task=x&t=abc.def-ghi" }] });
+      await sendMessage("chat-1", { parts: [{ type: "link", value: "https://www.rosalycares.com/done?task=x&t=abc.def-ghi" }] });
 
       expect(messageBodies()[0].message.parts[0]).toEqual(
-        { type: "text", value: "https://www.eviacares.com/done?task=x&t=abc.def-ghi" });
+        { type: "text", value: "https://www.rosalycares.com/done?task=x&t=abc.def-ghi" });
     });
 
     it("keeps app-hosted /upload/ and /bgcheck link parts as cards (v1-uploadPageMeta OG rewrite exists)", async () => {
       const { sendMessage } = await import("./client");
-      await sendMessage("chat-1", { parts: [{ type: "link", value: "https://www.eviacares.com/upload/photo?t=abc.def-ghi" }] });
-      await sendMessage("chat-1", { parts: [{ type: "link", value: "https://www.eviacares.com/bgcheck?t=abc.def-ghi" }] });
+      await sendMessage("chat-1", { parts: [{ type: "link", value: "https://www.rosalycares.com/upload/photo?t=abc.def-ghi" }] });
+      await sendMessage("chat-1", { parts: [{ type: "link", value: "https://www.rosalycares.com/bgcheck?t=abc.def-ghi" }] });
 
       expect(messageBodies()[0].message.parts[0]).toEqual(
-        { type: "link", value: "https://www.eviacares.com/upload/photo?t=abc.def-ghi" });
+        { type: "link", value: "https://www.rosalycares.com/upload/photo?t=abc.def-ghi" });
       expect(messageBodies()[1].message.parts[0]).toEqual(
-        { type: "link", value: "https://www.eviacares.com/bgcheck?t=abc.def-ghi" });
+        { type: "link", value: "https://www.rosalycares.com/bgcheck?t=abc.def-ghi" });
     });
 
     it("downgrades a raw storage-file link part (no HTML to crawl) to a text part", async () => {
@@ -300,7 +300,7 @@ describe("splitTextAndUrls — plain-string URL extraction", () => {
       // "-bot-" sits on word boundaries ("-" is non-word), which the linter's
       // \b(?:virtual assistant|chatbot|bot)\b ban would rewrite to "Evia" —
       // bricking the token. The URL mask must carry it through verbatim.
-      const url = "https://www.eviacares.com/upload/photo?t=eyJhb.x-bot-9.zZz";
+      const url = "https://www.rosalycares.com/upload/photo?t=eyJhb.x-bot-9.zZz";
       await sendMessage("chat-1", { parts: [{ type: "text", value: `Tap to upload:\n${url}` }] });
 
       expect(messageBodies()[0].message.parts[0].value).toContain(url);

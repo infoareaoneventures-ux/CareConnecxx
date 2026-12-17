@@ -158,7 +158,7 @@ We are integrating Stripe for payment processing on our healthcare platform and 
 **Organization Information:**
 - Company Name: Evia Inc.
 - Stripe Account Email: [YOUR_STRIPE_EMAIL]
-- Website: www.eviacares.com
+- Website: www.rosalycares.com
 - Primary Contact: [YOUR_NAME]
 - Email: [YOUR_EMAIL]
 

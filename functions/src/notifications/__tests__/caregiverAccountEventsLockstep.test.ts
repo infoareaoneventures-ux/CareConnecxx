@@ -32,7 +32,7 @@ vi.mock("../userNotification", () => ({
 }));
 vi.mock("../../agents/caraAgent", () => ({ sendViaInteractionAgent: vi.fn(async (phone: string, m: any) => { hoisted.sent.push({ phone, m }); return hoisted.sendResult.value; }) }));
 vi.mock("../../linq/client", () => ({ sendToPhone: vi.fn(async (phone: string, content: string) => { hoisted.sent.push({ phone, m: { content } }); return "dropped"; }) }));
-vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://eviacares.com${p}` }));
+vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://rosalycares.com${p}` }));
 vi.mock("../../utils/caregiverPhone", () => ({ resolveCaregiverPhone: vi.fn(async (uid: string) => (uid === "nophone" ? undefined : "+15551112222")) }));
 
 import { notifyCaregiverAccountEvent } from "../caregiverAccountEvents";

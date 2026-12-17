@@ -2,13 +2,53 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
-## 2026-12-14 — Stated clock times dropped in Submit hours over text (NOT DEPLOYED — functions)
+## 2026-12-18 — The assistant is "Rosaly" (NOT DEPLOYED — functions)
+
+- **Founders:** the assistant introduces itself as Rosaly everywhere ("Hi, I'm Rosaly, your care coordinator"), not RosalyCares. The company, the website, page titles, links and the "RosalyCares:" prefix on notices stay RosalyCares.
+- **Changed (functions only, 62 lines in 26 files):** every fixed introduction, EN + ES ("I'm / Soy / It's / this is Rosaly": web-signup greetings, returning-user welcomes, the identity-code text, the admin-assist consent ask, capability lists, the out-of-area reply, the link-card fallback, `userCreated` consent ask), and every prompt's "You are Rosaly" / "named Rosaly" / "never refer to yourself as "Rosaly" in the third person". `CARE_PROVIDER_TERM_RULE` (appended to every user-facing prompt) now also says "Your name is Rosaly … RosalyCares is the company and the website", so model-written replies use the name too.
+- Guard: `functions/src/__tests__/assistantName.test.ts` (no source line names the assistant RosalyCares; the rule carries the name). CLAUDE.md's brand paragraph updated.
+
+## 2026-12-18 — No "Reply YES" step for a first text (NOT DEPLOYED — functions)
+
+- **Founders (screenshot):** a family who texts "Hey Rosaly" first had to reply YES to a Terms message before anything happened. Remove that step.
+- **Now** (`linq/webhooks.ts`): a first text from an unknown number gets ONE reply in the founder's words, "Hi, I'm Rosaly, your care coordinator." then the role question ("Are you looking for care for a loved one, or are you a care provider yourself?"), and the number is opted in at once (`startColdConversation`, shared with the old YES path). The founder asked for the Terms/Privacy/STOP line to be removed completely, so a texting family is no longer shown the Terms link or the STOP instruction over text. A number that already has an account gets its welcome back. STOP still opts out at any point. Sessions already parked at `cold_awaiting_consent` finish through the old reply handler.
+- Web-signup families (the site's checkbox, then the texted consent ask from `onUserCreated`) are unchanged.
+- Tests: `handleInbound.routing.test.ts` (first reply = the hello + the role question; the next text answers the role question; STOP right after still opts out).
+
+## 2026-12-18 — Blog restored as it was (NOT DEPLOYED — hosting)
+
+- **Founders' decision:** bring back the blog removed on 2026-10-12 (e7fecbe8) exactly as it was; they will edit the articles later. Restored from git: `components/pages/BlogPage.tsx` (`/blog`, `/blog/:slug`), `utils/blogData.ts` (the five articles), `components/landing/BlogSection.tsx` ("Senior care guides", three cards, back on the landing page after the questions section), the six sitemap entries.
+- **Changed from the old files only where the brand rules require it:** "Evia" → "RosalyCares" and eviacares.com → rosalycares.com; the footer call matches the current `<Footer />`. Article text, figures and wording are otherwise untouched (unsourced price figures, "caregiver" wording and the old $29 membership mention are still in them — the founders' to update).
+- **Admin posts:** `BlogPage` also lists posts published from the admin Blog Manager (`blog_posts`), but `firestore.rules` has no `blog_posts` rule (deny-all), so today only the five built-in articles show and the Blog Manager cannot save.
+- `tests/publicCopyWording.test.ts`: the blog left the "stays removed" lists; a new check keeps its routes, files, landing section and sitemap entries.
+
+## 2026-12-17 — Landing page hero copy + "Hey Rosaly" (NOT DEPLOYED — hosting + functions)
+
+- **Founders' copy:** the hero now reads "Finding care for your loved one just got easier." / "Tell Rosaly what your family needs. Meet background-checked local care providers, interview them by video and book care that fits your schedule." / "No app to download. Start with a text." (`components/landing/HeroSection.tsx`; the old "Start by text message. No app to install." pill is gone so it isn't said twice). Their other headline option was "Finding care for Mom or Dad just got easier."
+- **The pre-filled first text is "Hey Rosaly"** (was "Hey RosalyCares"): `smsLink.ts SMS_BODY`, the hero's phone preview, every "tap below / scan / text the words" caption, and the `v1-` web-to-text bridge's `smsBody` (functions). Over text, "Hey Rosaly" was already a greeting (`frustrationSignals.ts GREETING_RE`); "Hey RosalyCares" from older links still works.
+
+## 2026-12-17 — First job posted on its own again (NOT DEPLOYED — functions + hosting)
+
+- **Founders (live 2026-12-17):** Samira verified and paid, got "your membership is active", and her job was not posted; the dashboard showed "Your job isn't posted yet" with a Post this job button. They want the old behaviour: once membership is paid, identity is cleared and the care plan is confirmed, the job is posted, from either side.
+- **Why it stopped:** on 2026-11-09 (review fix "Looks good publishes a job post without saying so") the site's automatic post became the Post this job button. By text the job was posted only at the end of the texted payment step, so a family who paid any other way had nothing posted.
+- **Now:** `functions/src/jobs/autoPostFirstJob.ts` posts the saved care request (`job_postings/{uid}`) as `job_posts/{uid}` the moment all three are true, in any order: `onClientAccountChange` (identity verified / membership active) and the new `onCarePlanConfirmedAutoPost` (`carePlans/{uid}.carePlanReviewedAt` set). Written with create(), so only one post per family, and nothing if the family already has a post. The street is never on the post. The family gets a text and a bell ("your job is posted"); care providers get the usual new-job notice. The text side's own first post finds it and says nothing more.
+- **Site:** the Post this job / Not yet card is removed from the dashboard (`WhatsNext.tsx`).
+- **Not covered:** families who already met all three before the deploy (Samira) get nothing until one of the three changes; post theirs from the dashboard's Post a job, or run the rule for them once after the deploy.
+
+## 2026-12-17 — Domain and email moved to rosalycares.com (NOT DEPLOYED — hosting + functions)
+
+- Every link, canonical URL, sitemap, robots, texted address, email footer and legal page now says rosalycares.com; `APP_URL` and `CARA_AVATAR_URL` in `functions/.env` too. `eviacares.com` still serves the same site (old links keep working) and stays in the Storage CORS list and the link-card host list.
+- Email addresses moved to support@rosalycares.com (sender, `ADMIN_EMAIL`, every address in copy). **Before the functions deploy:** rosalycares.com must be verified in Resend (today only eviacares.com is), or every email fails; the support@rosalycares.com mailbox must exist (no MX record yet), or admin alerts go nowhere.
+- Also needed outside the code: rosalycares.com in Firebase Auth's authorized domains (phone sign-in), in the Google Maps key's allowed websites, and `cors.json` applied to the Storage bucket (`gsutil cors set cors.json gs://…`).
+
+## 2026-12-14 — Stated clock times dropped in Submit hours over text (DEPLOYED 2026-12-14, functions)
 
 - **Bug (live 2026-12-12, two care providers).** "Clock out 1:08pm", "Started 1:02pm and finished 1:10pm", "Finished at 1:10pm" were ignored; the recorded times stayed and the flow ended at "Let's pause this one".
 - **Cause.** OpenAI is out of credits (429 on every call), so every quick check runs on the Claude Haiku backup. `parseTimeFix` asked whether the message says the recorded time is WRONG and dropped the times when the answer was no; Haiku answered no to all 9 of the founders' messages that stated a time. "Clock out 1:08pm" was then read as "no charges" and moved on to the confirm.
 - **Fix (`caregiverTimesheets.ts`).** The check now asks only what times they gave; any stated time counts, at every step. AM / PM left out = the reading nearest the recorded time. "Update the clock out time" asks for that one, and a bare "1:10pm" answers it; a bare time that could be either is asked about. A start after the recorded clock-out (or a finish before the clock-in) is kept while the other time is asked. "Finished at 1pm" on a 1:04 PM clock-in no longer becomes a 24-hour visit. A finish in the future is asked again. A message that is not about charges is no longer "no charges".
 - **Payment note.** Changed hours now say there's no automatic approval, as the site does; the text still promised the 24-hour one.
 - **Backup model, everywhere (`openaiClient.ts`).** Haiku wraps one-value answers in a code fence, which exact-value readers (finish time at clock-out, visit picks) could not read: the fence is stripped, and tiny allowances get at least 32 tokens.
+- **Deploy.** The first run exited 0 but left `v1-linqWebhook` and `v1-uploadOnboardingFile` on the old code (update quota, no "Deploy complete!" in the log); a second run for those two finished. All 153 `v1-` functions updated, none created or deleted.
 - **Still open:** top up OpenAI. The new wording was checked live on the backup only, not on gpt-5.4-mini.
 - Checked: the founders' conversations replayed on the live backup model all land; typecheck clean, 489 files / 6,123 tests passing. `inShift.test.ts` expected an old sentence and failed at some times of day; corrected.
 

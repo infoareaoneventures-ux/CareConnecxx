@@ -45,7 +45,6 @@ const KNOWN_OFFENDERS = new Set<string>([
   "components/client/EditJobPostModal.tsx",
   "components/client/Payments.tsx",
   "components/client/PostsPage.tsx",
-  "components/client/WhatsNext.tsx",
   "components/client/postJob/PostJobFlow.tsx",
   "components/client/postJob/Step2WhoWhere.tsx",
   "components/client/postJob/Step3CareNeeds.tsx",

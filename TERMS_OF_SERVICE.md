@@ -328,7 +328,7 @@ These Terms are governed by the laws of the State of Illinois, without regard to
 ## 17. DISPUTE RESOLUTION
 
 ### 17.1 Informal Resolution
-Before filing a claim, you agree to try to resolve disputes informally by contacting us at support@eviacares.com. We'll attempt to resolve the issue within 30 days.
+Before filing a claim, you agree to try to resolve disputes informally by contacting us at support@rosalycares.com. We'll attempt to resolve the issue within 30 days.
 
 ### 17.2 Mandatory Arbitration
 **PLEASE READ CAREFULLY:** Any dispute arising from these Terms or our Services will be resolved through binding arbitration, not in court, except:
@@ -363,7 +363,7 @@ You may not assign these Terms without our consent. We may assign these Terms wi
 
 ### 18.5 Notices
 All notices to RosalyCares should be sent to:
-- Email: support@eviacares.com
+- Email: support@rosalycares.com
 - Mail: RosalyCares Legal Department, [Address]
 
 ### 18.6 Changes to Terms
@@ -379,9 +379,9 @@ Your continued use after changes indicates acceptance.
 ## 19. CONTACT INFORMATION
 
 **RosalyCares**  
-Email: support@eviacares.com  
+Email: support@rosalycares.com  
 Phone: 1-800-CARE-NOW  
-Website: www.eviacares.com
+Website: www.rosalycares.com
 
 ---
 

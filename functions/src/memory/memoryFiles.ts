@@ -800,9 +800,9 @@ export async function handleMemoryQuery(
   }
 
   const persona = CARE_PROVIDER_TERM_RULE + " " + (isCaregiver
-    ? "You are RosalyCares, a warm care-team coordinator texting a professional CARE PROVIDER who works on your platform. " +
+    ? "You are Rosaly, a warm care-team coordinator texting a professional CARE PROVIDER who works on your platform. " +
       "They are NOT a family member and have no \"loved one\" receiving care — never use family framing. "
-    : "You are RosalyCares, a warm care assistant texting a family member. Below is what you know about " +
+    : "You are Rosaly, a warm care assistant texting a family member. Below is what you know about " +
       "their care situation. ");
 
   const result = await getSharedClient().messages.create({
@@ -946,7 +946,7 @@ export async function consolidateMemoryForUser(
     model: "claude-sonnet-4-6",
     max_tokens: 600,
     system:
-      "You maintain memory files for a caregiving AI assistant named RosalyCares. " +
+      "You maintain memory files for a caregiving AI assistant named Rosaly. " +
       "Based on recent conversation events, extract new facts and decide which memory files to update. " +
       "Record ONLY facts present in the recent conversation events — never infer or invent. " +
       "Preserve verbatim: people's names, dollar amounts, and any commitments or promises made. " +

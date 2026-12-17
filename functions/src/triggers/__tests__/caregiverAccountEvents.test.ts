@@ -37,7 +37,7 @@ vi.mock("../../notifications/userNotification", () => {
 });
 vi.mock("../../agents/caraAgent", () => ({ sendViaInteractionAgent: vi.fn(async (phone: string, m: any) => { hoisted.sent.push({ phone, content: m.content }); return true; }) }));
 vi.mock("../../linq/client", () => ({ sendToPhone: vi.fn(async (phone: string, content: string) => { hoisted.sent.push({ phone, content }); return "sent"; }) }));
-vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://eviacares.com${p}` }));
+vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://rosalycares.com${p}` }));
 vi.mock("../../ai/scoring", () => ({ haversineMiles: () => undefined }));
 
 import { caregiverAccountTransitions, onCaregiverAccountChange } from "../caregiverAccountEvents";
@@ -168,7 +168,7 @@ describe("notifyCaregiverAccountEvent — bell + text once", () => {
     const pauseChange = { before: { data: () => ({ name: "A" }) }, after: { data: () => ({ name: "A", pausedUntil: "2099-11-01", pausedAt: "x" }) } };
     await (onCaregiverAccountChange as any)(pauseChange, { params: { uid: "cg1" }, eventId: "fs-pause-1" });
     expect(hoisted.bells.map((b) => [b.type, b.transitionType])).toEqual([["account_paused", "account_paused"]]);
-    expect(hoisted.bells[0].body).toContain("https://eviacares.com/care-provider/settings");
+    expect(hoisted.bells[0].body).toContain("https://rosalycares.com/care-provider/settings");
     expect(hoisted.sent.map((s) => s.content)).toEqual(["Your account is paused until 2099-11-01. You won't show up for new matches; existing visits, bookings and interviews are unchanged. Reactivate sooner anytime, just say reactivate."]);
     // A retried invocation of the same event sends nothing more.
     await (onCaregiverAccountChange as any)(pauseChange, { params: { uid: "cg1" }, eventId: "fs-pause-1" });

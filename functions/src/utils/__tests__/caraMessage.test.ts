@@ -87,7 +87,7 @@ describe("generateCaraMessage output guard (U1)", () => {
   });
 
   it("blocks composed URLs when the guard is on", async () => {
-    modelReturns("Tap here: https://eviacares.com/pay");
+    modelReturns("Tap here: https://rosalycares.com/pay");
     const out = await mod.generateCaraMessage(OPTS);
     expect(out).toBe(OPTS.fallback);
   });

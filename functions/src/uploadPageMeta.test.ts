@@ -48,8 +48,8 @@ describe("buildUploadMeta", () => {
       <title>Senior Care | RosalyCares</title>
       <meta property="og:title" content="Senior Care | RosalyCares" />
       <meta property="og:description" content="Find affordable senior care." />
-      <meta property="og:image" content="https://www.eviacares.com/icon-512.png" />
-      <meta property="og:url" content="https://www.eviacares.com/" />
+      <meta property="og:image" content="https://www.rosalycares.com/icon-512.png" />
+      <meta property="og:url" content="https://www.rosalycares.com/" />
       </head><body><div id="root"></div></body></html>`;
     const out = injectProfileMeta(html, buildUploadMeta("/upload/transport"));
     expect(out).toContain("<title>No documents needed — RosalyCares</title>");

@@ -23,7 +23,7 @@ const AUTH_PATHS = [
 ];
 
 // The one support door (desktop ? popover and the mobile More sheet): the support chat room in the Inbox —
-// Evia's twin is contact_support (the same room). No mailto anywhere: support@eviacares.com is suppressed (2026-10-07).
+// Evia's twin is contact_support (the same room). No mailto anywhere: support@rosalycares.com is suppressed (2026-10-07).
 async function openCaregiverSupportRoom(navigate: (path: string) => void): Promise<void> {
   const user = authService.getCurrentUser();
   if (!user) { navigate('/care-provider/inbox'); return; }
@@ -138,7 +138,7 @@ export const CaregiverTopNav: React.FC = () => {
                   { icon: <Settings className="w-4 h-4" />, label: 'Settings', path: '/care-provider/settings' },
                   { icon: <Users className="w-4 h-4" />, label: 'My Families', path: '/care-provider/families' },
                   { icon: <Wallet className="w-4 h-4" />, label: 'Payments', path: '/care-provider/payments' },
-                  // Help & Support used to be a mailto to support@eviacares.com — an inbox whose mail Resend suppresses (dead
+                  // Help & Support used to be a mailto to support@rosalycares.com — an inbox whose mail Resend suppresses (dead
                   // end; same reason the avatar menu's Give feedback went on 2026-09-30). The one support door is the support
                   // chat room, the same as the desktop ? popover's Message our team (2026-10-07).
                   { icon: <HelpCircle className="w-4 h-4" />, label: 'Message our team', path: 'support' },

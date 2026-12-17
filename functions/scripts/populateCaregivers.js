@@ -12,7 +12,7 @@ const dummyCaregivers = [
   {
     name: "Maria Gonzalez",
     phone: "+14155551001",
-    email: "maria.g@eviacares.com",
+    email: "maria.g@rosalycares.com",
     hourlyRate: 28,
     skills: ["dementia", "bathing", "meal prep", "medication reminders"],
     zipCode: "95050",
@@ -29,7 +29,7 @@ const dummyCaregivers = [
   {
     name: "David Kim",
     phone: "+14155551002",
-    email: "david.kim@eviacares.com",
+    email: "david.kim@rosalycares.com",
     hourlyRate: 32,
     skills: ["mobility assistance", "physical therapy", "meal prep", "companionship"],
     zipCode: "95050",
@@ -46,7 +46,7 @@ const dummyCaregivers = [
   {
     name: "Jennifer Walsh",
     phone: "+14155551003",
-    email: "jennifer.w@eviacares.com",
+    email: "jennifer.w@rosalycares.com",
     hourlyRate: 26,
     skills: ["companionship", "meal prep", "light housekeeping", "transportation"],
     zipCode: "95051",
@@ -63,7 +63,7 @@ const dummyCaregivers = [
   {
     name: "Robert Chen",
     phone: "+14155551004",
-    email: "robert.chen@eviacares.com",
+    email: "robert.chen@rosalycares.com",
     hourlyRate: 30,
     skills: ["dementia", "Alzheimer's", "medication management", "cooking"],
     zipCode: "95050",
@@ -80,7 +80,7 @@ const dummyCaregivers = [
   {
     name: "Amanda Foster",
     phone: "+14155551005",
-    email: "amanda.f@eviacares.com",
+    email: "amanda.f@rosalycares.com",
     hourlyRate: 27,
     skills: ["personal care", "bathing", "grooming", "mobility assistance"],
     zipCode: "95054",

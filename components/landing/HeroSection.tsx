@@ -14,6 +14,8 @@ interface HeroSectionProps {
 // is SHOWN (TextPreview: RosalyCares' real questions, replies labelled as
 // examples) and families can start by texting (TextEviacaresLink); the care
 // provider door moved into the small line so the hero keeps one primary action.
+// 2026-12-17: headline, sub-line and "No app to download. Start with a text." are
+// the founders' words.
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
     return (
         <section id="hero" className="relative overflow-hidden bg-paper-50">
@@ -24,19 +26,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
 
                 {/* Copy */}
                 <div className="flex flex-col items-center lg:items-start text-center lg:text-left">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-white border hairline text-ink-600 text-[13px] font-medium mb-8 shadow-sm">
-                        Start by text message. No app to install.
-                    </span>
-
                     <h1 className="font-display text-[44px] sm:text-6xl lg:text-[64px] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-900 mb-6">
-                        Care for the people you love,
+                        Finding care for your loved one
                         <br />
-                        <span className="text-ink-400">arranged by text.</span>
+                        <span className="text-ink-400">just got easier.</span>
                     </h1>
 
-                    <p className="text-lg text-ink-600 mb-9 leading-relaxed max-w-md">
-                        Answer a few questions by text or on the site. Meet care providers near you who
-                        have completed a background check, then book.
+                    <p className="text-lg text-ink-600 mb-3 leading-relaxed max-w-md">
+                        Tell Rosaly what your family needs. Meet background-checked local care providers,
+                        interview them by video and book care that fits your schedule.
+                    </p>
+                    <p className="text-[15px] font-medium text-ink-900 mb-9">
+                        No app to download. Start with a text.
                     </p>
 
                     {/* One CTA + one quiet way to start by text */}

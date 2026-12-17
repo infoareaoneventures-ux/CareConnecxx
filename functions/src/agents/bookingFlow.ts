@@ -202,7 +202,7 @@ async function answerQuestionMidFlow(text: string, caregiverName?: string): Prom
   // rest of the conversation — including anything Evia herself said earlier.
   // Must never claim something was/wasn't mentioned before, and must not
   // force an out-of-scope question into booking terms.
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator helping a family send a booking request" +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family send a booking request" +
       (caregiverName ? ` to a care provider named ${caregiverName}` : "") +
       ". You see ONLY this one message, not the rest of the conversation — including anything " +
       "RosalyCares herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. " +

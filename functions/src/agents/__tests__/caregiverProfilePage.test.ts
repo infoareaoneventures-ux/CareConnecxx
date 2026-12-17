@@ -3,7 +3,7 @@
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("firebase-admin", () => ({ firestore: () => ({ collection: () => ({ doc: () => ({ collection: () => ({}) }) }) }) }));
-vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://eviacares.com" }));
+vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://rosalycares.com" }));
 
 import {
   weeklySlotsToBlocks, mapRawToProfileRecord, shapeCaregiverProfilePage, deriveProfileActions, billedHourly, formatExperience, NO_RELATIONSHIP,
@@ -49,7 +49,7 @@ describe("shapeCaregiverProfilePage", () => {
     const page = shapeCaregiverProfilePage(rec, [], NO_RELATIONSHIP);
     expect(page.name).toBe("Alice Ng");
     expect(page.ratingLabel).toBe("4.7 (12 reviews)");
-    expect(page.profileUrl).toBe("https://eviacares.com/p/cg1");
+    expect(page.profileUrl).toBe("https://rosalycares.com/p/cg1");
     expect(page.billedHourlyRate).toBe(28.75);
     expect(page.rateLine).toBe("$25/hr · $28.75/hr billed");
     expect(page.published).toBe(true);
@@ -127,7 +127,7 @@ describe("not cleared for families (founder, 2026-10-06)", () => {
     const { mapRawToProfileRecord, shapeCaregiverProfilePage } = await import("../caregiverProfilePage");
     const rec = mapRawToProfileRecord("cg9", { firstName: "Pat", lastName: "Lee", onboardingStatus: "profile_complete", verificationStatus: "submitted", skills: ["Companionship"], hourlyRate: 25 });
     expect(rec.clearedForFamilies).toBe(false);
-    const page = shapeCaregiverProfilePage(rec, [], { isBooked: false, isRequested: false, hasPastBooking: false, hasCompletedInterview: false, hasCompletedShift: false, hasReviewed: false } as any, { appUrl: "https://eviacares.com" });
+    const page = shapeCaregiverProfilePage(rec, [], { isBooked: false, isRequested: false, hasPastBooking: false, hasCompletedInterview: false, hasCompletedShift: false, hasReviewed: false } as any, { appUrl: "https://rosalycares.com" });
     expect(page.available).toBe(false);
     expect(page.actions.message).toBe(false);
     expect(page.summary).toContain("This care provider isn't available yet.");

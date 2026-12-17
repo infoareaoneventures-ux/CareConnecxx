@@ -5,7 +5,7 @@ import { buildSmsHref, formatPhoneForDisplay, SMS_BODY } from '../auth/onboardin
 
 // "Start by text" on the public page (founder-approved 2026-12-03). The number
 // is RosalyCares' own line from config/public (lib/eviaPhone.ts), never a
-// build-time copy. A phone opens Messages with "Hey RosalyCares" ready to send;
+// build-time copy. A phone opens Messages with "Hey Rosaly" ready to send;
 // a computer shows the number to text. Nothing renders until the number loads.
 export const TextEviacaresLink: React.FC<{ verb?: string; className?: string }> = ({
     verb = 'Or text',

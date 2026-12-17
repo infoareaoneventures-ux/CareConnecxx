@@ -167,7 +167,20 @@ describe("the one public page says only what the product does", () => {
     for (const page of ["components/auth/LoginPage.tsx", "components/auth/onboarding/OnboardingFlow.tsx", "components/pages/PrivacyPolicyPage.tsx", "components/pages/TermsOfServicePage.tsx"]) expect(read(page)).toContain("<Footer />");
     const src = read("components/LandingView.tsx");
     expect(src).toContain("<SiteHeader />");
-    expect(src).not.toMatch(/FeaturedCaregiversSection|FeaturesSection|FAQSection|BlogSection|StatsBar|CaregiverSection|MobileStickyCTA|generateFAQSchema/);
+    expect(src).not.toMatch(/FeaturedCaregiversSection|FeaturesSection|FAQSection|StatsBar|CaregiverSection|MobileStickyCTA|generateFAQSchema/);
+  });
+});
+
+// The blog came back as it was on the founders' word (2026-12-18): /blog, /blog/:slug, the landing page's guides
+// section and its sitemap entries.
+describe("the blog is back", () => {
+  it("has its routes, its page, the landing section and the sitemap entries", () => {
+    const app = read("App.tsx");
+    expect(app).toContain('path="/blog"');
+    expect(app).toContain('path="/blog/:slug"');
+    for (const f of ["components/pages/BlogPage.tsx", "utils/blogData.ts", "components/landing/BlogSection.tsx"]) expect(exists(f), f).toBe(true);
+    expect(read("components/LandingView.tsx")).toContain("<BlogSection />");
+    expect(read("public/sitemap.xml")).toContain("https://www.rosalycares.com/blog</loc>");
   });
 });
 
@@ -180,14 +193,11 @@ describe("the placeholder public pages stay removed", () => {
     "components/HowItWorks.tsx",
     "components/Subscription.tsx",
     "components/LegalDocs.tsx",
-    "components/pages/BlogPage.tsx",
     "components/pages/CityPage.tsx",
-    "utils/blogData.ts",
     "utils/cityData.ts",
     "components/landing/FeaturedCaregiversSection.tsx",
     "components/landing/FeaturesSection.tsx",
     "components/landing/FAQSection.tsx",
-    "components/landing/BlogSection.tsx",
     "components/landing/StatsBar.tsx",
     "components/landing/CaregiverSection.tsx",
     "components/landing/MobileStickyCTA.tsx",
@@ -199,7 +209,7 @@ describe("the placeholder public pages stay removed", () => {
 
   it("App.tsx has no route for them (unknown paths fall through to NotFound)", () => {
     const app = read("App.tsx");
-    for (const route of ["/help", "/family-faq", "/trust", "/how-it-works", "/blog", "/care/:city", "/pricing"]) {
+    for (const route of ["/help", "/family-faq", "/trust", "/how-it-works", "/care/:city", "/pricing"]) {
       expect(app, route).not.toContain(`path="${route}`);
     }
     expect(app).toContain('<Route path="*" element={<NotFound');
@@ -213,7 +223,7 @@ describe("the placeholder public pages stay removed", () => {
   });
 
   it("nothing on the site or in RosalyCares' functions links to a removed path", () => {
-    const REMOVED_LINK = /["'`]\/(family-faq|trust|how-it-works|blog|pricing|help(\/(families|caregivers|general))?|care\/[a-z-]+)(\?[^"'`]*)?["'`]/;
+    const REMOVED_LINK = /["'`]\/(family-faq|trust|how-it-works|pricing|help(\/(families|caregivers|general))?|care\/[a-z-]+)(\?[^"'`]*)?["'`]/;
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -234,11 +244,11 @@ describe("the placeholder public pages stay removed", () => {
   it("robots.txt and the sitemap no longer advertise them", () => {
     const robots = read("public/robots.txt");
     const sitemap = read("public/sitemap.xml");
-    for (const p of ["/how-it-works", "/pricing", "/trust", "/blog", "/care/", "/family-faq", "/help", "/insurance"]) {
+    for (const p of ["/how-it-works", "/pricing", "/trust", "/care/", "/family-faq", "/help", "/insurance"]) {
       expect(robots, p).not.toContain(`Allow: ${p}`);
-      expect(sitemap, p).not.toContain(`eviacares.com${p}`);
+      expect(sitemap, p).not.toContain(`rosalycares.com${p}`);
     }
-    expect(sitemap).toContain("https://www.eviacares.com/</loc>");
+    expect(sitemap).toContain("https://www.rosalycares.com/</loc>");
   });
 });
 
@@ -247,7 +257,7 @@ describe("Privacy and Terms", () => {
     it(`${rel}: no suppressed support inbox, no HIPAA claim`, () => {
       const src = read(rel);
       expect(src).not.toMatch(/mailto:/);
-      expect(src).not.toMatch(/support@eviacares\.com/);
+      expect(src).not.toMatch(/support@(?:eviacares|rosalycares)\.com/);
       expect(src).toMatch(/message our team from your account/);
       // The only HIPAA sentence allowed is the disclaimer ("does not claim certification under HIPAA").
       const hipaa = src.match(/[^.]*HIPAA[^.]*\./g) ?? [];

@@ -18,12 +18,12 @@ const INDEX_HTML = `<!doctype html><html><head>
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Senior Care San Jose & Santa Clara County | RosalyCares" />
     <meta property="og:description" content="Find affordable senior care." />
-    <meta property="og:image" content="https://www.eviacares.com/icon-512.png" />
-    <meta property="og:url" content="https://www.eviacares.com/" />
+    <meta property="og:image" content="https://www.rosalycares.com/icon-512.png" />
+    <meta property="og:url" content="https://www.rosalycares.com/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Senior Care | RosalyCares" />
     <meta name="twitter:description" content="Find affordable senior care." />
-    <meta name="twitter:image" content="https://www.eviacares.com/icon-512.png" />
+    <meta name="twitter:image" content="https://www.rosalycares.com/icon-512.png" />
   </head><body><div id="root"></div></body></html>`;
 
 describe("buildProfileMeta", () => {
@@ -71,7 +71,7 @@ describe("injectProfileMeta", () => {
     title:       'Maria "G" & Co — Care Provider on RosalyCares',
     description: "Care provider in San Jose, CA who has completed a background check · $28/hr",
     image:       "https://cdn.example.com/maria.jpg",
-    url:         "https://www.eviacares.com/p/cg123",
+    url:         "https://www.rosalycares.com/p/cg123",
   };
 
   it("swaps title, og:*, twitter:*, and description tags", () => {
@@ -80,7 +80,7 @@ describe("injectProfileMeta", () => {
     expect(out).toContain('property="og:title" content="Maria &quot;G&quot; &amp; Co — Care Provider on RosalyCares"');
     expect(out).toContain('property="og:description" content="Care provider in San Jose, CA who has completed a background check · $28/hr"');
     expect(out).toContain('property="og:image" content="https://cdn.example.com/maria.jpg"');
-    expect(out).toContain('property="og:url" content="https://www.eviacares.com/p/cg123"');
+    expect(out).toContain('property="og:url" content="https://www.rosalycares.com/p/cg123"');
     expect(out).toContain('property="og:type" content="profile"');
     expect(out).toContain('name="twitter:title" content="Maria &quot;G&quot; &amp; Co — Care Provider on RosalyCares"');
     expect(out).toContain('name="twitter:image" content="https://cdn.example.com/maria.jpg"');

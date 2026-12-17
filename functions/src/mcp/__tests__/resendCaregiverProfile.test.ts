@@ -31,7 +31,7 @@ vi.mock("firebase-admin", () => ({
   }),
 }));
 vi.mock("../../observability/auditLog", () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://eviacares.com" }));
+vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://rosalycares.com" }));
 vi.mock("../../memory/memoryFiles", () => ({ readMemoryFile: vi.fn().mockResolvedValue(""), writeMemoryFile: vi.fn().mockResolvedValue(undefined), MemoryFile: {} }));
 vi.mock("../../memory/preferences", () => ({ getPreferences: vi.fn().mockResolvedValue(null) }));
 vi.mock("../../agents/caregiverSearch", () => ({
@@ -102,7 +102,7 @@ describe("resend_caregiver_profile", () => {
     expect(message).toContain("Basra Yousuf");
     expect(message).toContain("$28/hr");
     expect(message).toContain("Dementia care, Mobility assistance");
-    expect(message).toContain("https://eviacares.com/p/cg1");
+    expect(message).toContain("https://rosalycares.com/p/cg1");
   });
 
   it("never guesses a name-shaped id — resolves strictly by the given caregiverId", async () => {

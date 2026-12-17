@@ -110,7 +110,7 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 const CF_MIDFLOW_FALLBACK = "Good question — I don't want to guess on that one.";
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator helping a family correct the clock-in/clock-out times on a care provider's submitted " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family correct the clock-in/clock-out times on a care provider's submitted " +
       "timesheet before it is paid. You see ONLY this one message, not the rest of the conversation — including anything " +
       "RosalyCares herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. NEVER state " +
       "what the care provider will decide — they may accept or counter. If the message is clearly about something OTHER than " +

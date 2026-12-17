@@ -99,7 +99,7 @@ describe("sanitizeAiText", () => {
   // outputGuard's URL check is SMS-specific). These pin that emails, prose
   // typos, and even real domains pass through unchanged here.
   it("leaves the platform email address unchanged (no URL leg in the SPA sanitizer)", () => {
-    const text = "You can reach us at support@eviacares.com";
+    const text = "You can reach us at support@rosalycares.com";
     expect(sanitizeAiText(text, FALLBACK)).toBe(text);
   });
 

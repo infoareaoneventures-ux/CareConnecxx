@@ -69,7 +69,7 @@ vi.mock("firebase-admin", () => ({
 vi.mock("stripe", () => ({ __esModule: true, default: hoisted.StripeClass }));
 vi.mock("../agents/caraAgent", () => ({ sendViaInteractionAgent: async (phone: string, msg: any) => { hoisted.texts.push({ phone, content: msg.content, fixedString: msg.fixedString }); return true; } }));
 vi.mock("../linq/client", () => ({ sendToPhone: async (phone: string, content: string) => { hoisted.texts.push({ phone, content }); return "sent"; } }));
-vi.mock("../config/appUrl", () => ({ appLink: (p: string) => `https://eviacares.com${p}` }));
+vi.mock("../config/appUrl", () => ({ appLink: (p: string) => `https://rosalycares.com${p}` }));
 
 import { stripeWebhook, isCaregiverMembershipSubscription } from "../stripe";
 

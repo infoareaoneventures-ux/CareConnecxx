@@ -11,8 +11,8 @@ interface SEOProps {
   schema?: object;
 }
 
-const DEFAULT_IMAGE = 'https://www.eviacares.com/icon-512.png';
-const SITE_URL = 'https://www.eviacares.com';
+const DEFAULT_IMAGE = 'https://www.rosalycares.com/icon-512.png';
+const SITE_URL = 'https://www.rosalycares.com';
 
 export const SEO: React.FC<SEOProps> = ({
   title,

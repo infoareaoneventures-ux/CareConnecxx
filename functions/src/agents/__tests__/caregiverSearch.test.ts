@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("firebase-admin", () => ({ firestore: () => ({ collection: () => ({ doc: () => ({ collection: () => ({}) }) }) }) }));
-vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://eviacares.com" }));
+vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://rosalycares.com" }));
 
 import { caregiverCardText, describeActiveFilters, type CaregiverCard } from "../caregiverSearch";
 
@@ -19,7 +19,7 @@ function baseCard(overrides: Partial<CaregiverCard> = {}): CaregiverCard {
     skills: ["Companionship", "Transportation"], languages: ["English"],
     transportationLive: false, isFavorite: false,
     state: "request_interview", actions: ["message", "request_interview"],
-    profileUrl: "https://eviacares.com/p/cg1",
+    profileUrl: "https://rosalycares.com/p/cg1",
     ...overrides,
   };
 }

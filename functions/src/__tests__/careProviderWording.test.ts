@@ -83,7 +83,7 @@ function visibleText(raw: string): string {
   return raw
     .split(/(\s+)/)
     .filter((tok) => !(
-      /:\/\/|^\/|\.[a-z]{2,}\//i.test(tok) ||        // URL / path token (/caregiver/jobs, eviacares.com/…)
+      /:\/\/|^\/|\.[a-z]{2,}\//i.test(tok) ||        // URL / path token (/caregiver/jobs, rosalycares.com/…)
       /[_{}$.]|\/\{|s\//.test(tok) ||                  // caregiver_ask_rate, caregivers/{uid}, data.caregiverId, caregivers/
       /^["'`]caregivers?["'`][,.:;)]*$/i.test(tok)     // a quoted machine value: role: "caregiver"
     ))
@@ -131,7 +131,7 @@ describe('visible text says "care provider", never "caregiver" (founder 2026-10-
   it("the scanner itself catches a visible word and ignores machine names", () => {
     expect(VISIBLE_WORD.test(visibleText("Your caregiver cancelled the visit."))).toBe(true);
     expect(VISIBLE_WORD.test(visibleText("Caregiver: Jane"))).toBe(true);
-    expect(VISIBLE_WORD.test(visibleText("open https://eviacares.com/caregiver/jobs today"))).toBe(false);
+    expect(VISIBLE_WORD.test(visibleText("open https://rosalycares.com/caregiver/jobs today"))).toBe(false);
     expect(VISIBLE_WORD.test(visibleText("writes caregivers/{uid} and data.caregiverId"))).toBe(false);
     expect(VISIBLE_WORD.test(visibleText('role: "caregiver" on the session'))).toBe(false);
     expect(VISIBLE_WORD.test(visibleText("step caregiver_ask_rate then update_caregiver_profile"))).toBe(false);

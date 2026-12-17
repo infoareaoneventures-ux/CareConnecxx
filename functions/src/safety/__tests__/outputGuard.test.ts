@@ -94,19 +94,19 @@ describe("guardModelOutput — meta_response", () => {
 
 describe("guardModelOutput — url", () => {
   it("rejects an https URL", () => {
-    const res = guardModelOutput("Tap here: https://eviacares.com/pay");
+    const res = guardModelOutput("Tap here: https://rosalycares.com/pay");
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("url");
   });
 
   it("rejects a www. URL", () => {
-    const res = guardModelOutput("visit www.eviacares.com");
+    const res = guardModelOutput("visit www.rosalycares.com");
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("url");
   });
 
   it("rejects a bare domain", () => {
-    const res = guardModelOutput("check eviacares.com for details");
+    const res = guardModelOutput("check rosalycares.com for details");
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("url");
   });
@@ -118,8 +118,8 @@ describe("guardModelOutput — url", () => {
 
   // Email addresses are not composed links — the platform email appears in
   // legitimate copy and must never trip the URL check.
-  it("passes an email address (support@eviacares.com)", () => {
-    expect(guardModelOutput("You can reach us at support@eviacares.com"))
+  it("passes an email address (support@rosalycares.com)", () => {
+    expect(guardModelOutput("You can reach us at support@rosalycares.com"))
       .toEqual({ ok: true });
   });
 
@@ -153,11 +153,11 @@ describe("guardModelOutput — logging and fail-open", () => {
   it("never logs the message text itself (counts/reasons only)", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     guardModelOutput(INCIDENT_TEXT);
-    guardModelOutput("Tap here: https://eviacares.com/pay");
+    guardModelOutput("Tap here: https://rosalycares.com/pay");
     for (const call of warn.mock.calls) {
       const logged = call.map((a) => JSON.stringify(a)).join(" ");
       expect(logged).not.toContain("briefing context to write");
-      expect(logged).not.toContain("eviacares.com/pay");
+      expect(logged).not.toContain("rosalycares.com/pay");
     }
   });
 

@@ -91,7 +91,7 @@ describe("enforceCareProviderTerm (model-written text only)", () => {
     expect(enforceCareProviderTerm("the caregiver's rate")).toBe("the care provider's rate");
   });
   it("never touches a URL or path token", () => {
-    expect(enforceCareProviderTerm("Open https://eviacares.com/caregiver/jobs to apply")).toBe("Open https://eviacares.com/caregiver/jobs to apply");
+    expect(enforceCareProviderTerm("Open https://rosalycares.com/caregiver/jobs to apply")).toBe("Open https://rosalycares.com/caregiver/jobs to apply");
     expect(enforceCareProviderTerm("It's at /caregiver/settings now")).toBe("It's at /caregiver/settings now");
   });
   it("leaves identifiers and text without the word alone", () => {

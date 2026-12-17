@@ -7,7 +7,7 @@ Allow: /*.css$
 Allow: /*.js$
 
 # Sitemap location
-Sitemap: https://www.eviacares.com/sitemap.xml
+Sitemap: https://www.rosalycares.com/sitemap.xml
 
 # Crawl-delay for respectful crawling
 Crawl-delay: 1

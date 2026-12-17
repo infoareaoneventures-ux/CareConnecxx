@@ -95,7 +95,7 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 const VR_MIDFLOW_FALLBACK = "Good question — I don't want to guess on that one.";
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator helping a family request an additional care visit (a new day/time) on one of " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family request an additional care visit (a new day/time) on one of " +
       "their existing bookings. You see ONLY this one message, not the rest of the conversation — including anything " +
       "RosalyCares herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. NEVER " +
       "state whether a care provider is available at a time — you cannot see their schedule. If the message is clearly " +

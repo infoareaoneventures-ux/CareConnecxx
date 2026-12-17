@@ -39,7 +39,7 @@ async function addTestData() {
     {
       name: "Maria Gonzalez",
       phone: "+14155551001",
-      email: "maria.g@eviacares.com",
+      email: "maria.g@rosalycares.com",
       hourlyRate: 28,
       skills: ["dementia", "bathing", "meal prep", "medication reminders"],
       zipCode: "95050",
@@ -55,7 +55,7 @@ async function addTestData() {
     {
       name: "David Kim",
       phone: "+14155551002",
-      email: "david.kim@eviacares.com",
+      email: "david.kim@rosalycares.com",
       hourlyRate: 32,
       skills: ["mobility assistance", "physical therapy", "meal prep", "companionship"],
       zipCode: "95050",
@@ -71,7 +71,7 @@ async function addTestData() {
     {
       name: "Jennifer Walsh",
       phone: "+14155551003",
-      email: "jennifer.w@eviacares.com",
+      email: "jennifer.w@rosalycares.com",
       hourlyRate: 26,
       skills: ["companionship", "meal prep", "light housekeeping", "transportation"],
       zipCode: "95051",

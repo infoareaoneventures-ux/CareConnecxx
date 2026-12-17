@@ -2,24 +2,63 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <!-- The one public page (2026-10-12): the landing page. The former marketing
-       pages (/how-it-works, /pricing, /trust, /blog, /care/*, /family-faq,
-       /help) were removed; their paths now fall through to the app's 404. -->
+       pages (/how-it-works, /pricing, /trust, /care/*, /family-faq,
+       /help) were removed; their paths now fall through to the app's 404.
+       The blog came back on 2026-12-18 (founders). -->
   <url>
-    <loc>https://www.eviacares.com/</loc>
+    <loc>https://www.rosalycares.com/</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
+  <!-- Blog -->
+  <url>
+    <loc>https://www.rosalycares.com/blog</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.rosalycares.com/blog/senior-care-cost-san-jose-2026</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rosalycares.com/blog/signs-parent-needs-in-home-care</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rosalycares.com/blog/caregiver-interview-questions</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rosalycares.com/blog/dementia-care-guide</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rosalycares.com/blog/respite-care-santa-clara-county</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- Legal -->
   <url>
-    <loc>https://www.eviacares.com/privacy</loc>
+    <loc>https://www.rosalycares.com/privacy</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.eviacares.com/terms</loc>
+    <loc>https://www.rosalycares.com/terms</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
@@ -27,19 +66,19 @@
 
   <!-- Doors -->
   <url>
-    <loc>https://www.eviacares.com/login</loc>
+    <loc>https://www.rosalycares.com/login</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.eviacares.com/start?role=client</loc>
+    <loc>https://www.rosalycares.com/start?role=client</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.eviacares.com/start?role=care-provider</loc>
+    <loc>https://www.rosalycares.com/start?role=care-provider</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

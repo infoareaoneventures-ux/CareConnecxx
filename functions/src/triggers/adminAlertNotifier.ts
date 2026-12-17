@@ -117,7 +117,7 @@ export async function handleAdminAlertCreated(
       return;
     }
 
-    const adminEmail = process.env.ADMIN_EMAIL ?? "support@eviacares.com";
+    const adminEmail = process.env.ADMIN_EMAIL ?? "support@rosalycares.com";
     const now = new Date().toISOString();
     const subject = `[RosalyCares Alert] ${type ?? "unknown"} - ${priority ?? "medium"} priority`;
     const body =

@@ -24,7 +24,7 @@ vi.mock("firebase-admin", () => {
 vi.mock("../../linq/client", () => ({ sendMessage: vi.fn(async (_c: string, m: string) => { hoisted.sent.push(m); return { message_id: "m" }; }) }));
 vi.mock("../../utils/openaiClient", () => ({ quickComplete: (...a: any[]) => (hoisted.quick as any)(...a) }));
 vi.mock("../interviewFlow", () => ({ startInterviewFlow: (...a: any[]) => (hoisted.startInterview as any)(...a) }));
-vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://eviacares.com" }));
+vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://rosalycares.com" }));
 
 import { handlePendingDecisionReply, parkedDecision } from "../decisionNotices";
 
@@ -37,7 +37,7 @@ beforeEach(() => { hoisted.docs.clear(); hoisted.updates.length = 0; hoisted.ses
 describe("applicant notice → VIEW / INTERVIEW / DECLINE", () => {
   it("VIEW texts the profile link and keeps the decision parked", async () => {
     expect(await handlePendingDecisionReply("+1", "chat", "VIEW", session(pd()))).toBe("handled");
-    expect(hoisted.sent.at(-1)).toBe("Here's Imran's profile: https://eviacares.com/p/cg-imran\n\nWant to set up an interview with Imran, or pass on this one?");
+    expect(hoisted.sent.at(-1)).toBe("Here's Imran's profile: https://rosalycares.com/p/cg-imran\n\nWant to set up an interview with Imran, or pass on this one?");
     expect(hoisted.updates.filter((u) => u.path.startsWith("job_applications/"))).toEqual([]);
   });
   it("INTERVIEW starts the site's interview flow for that care provider, linked to the application", async () => {

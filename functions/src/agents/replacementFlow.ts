@@ -101,7 +101,7 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 const RP_MIDFLOW_FALLBACK = "Good question — I don't want to guess on that one.";
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator helping a family send a replacement request for a visit their care provider " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family send a replacement request for a visit their care provider " +
       "cancelled. You see ONLY this one message, not the rest of the conversation — including anything RosalyCares herself " +
       "said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. If the message is " +
       "clearly about something OTHER than finishing this replacement — a different visit, billing, a job post — do " +

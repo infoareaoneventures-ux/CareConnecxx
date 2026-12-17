@@ -1681,7 +1681,7 @@ async function handleAskRole(phone: string, chatId: string, text: string, sessio
       const msgKnownCg = await generateCaraMessage({
         audience: "caregiver",
         context: `${knownName} just said they're a care provider looking for work, and you already know their name is ${knownName}. ` +
-          `You ALREADY introduced yourself — never say "I'm RosalyCares" or re-introduce yourself. ` +
+          `You ALREADY introduced yourself — never say "I'm Rosaly" or re-introduce yourself. ` +
           `Warmly acknowledge them BY NAME — do NOT ask their name again — let them know setup takes about 3 minutes right here, ` +
           `then ask the first question — their street address, city, and zip code (families only ever see the city).`,
         fallback: `Great, ${knownName}! Setup takes about 3 minutes, all right here. What's your street address, city, and zip code? (Families only ever see the city.)`,
@@ -4947,13 +4947,14 @@ function deriveJobDataFromIntake(d: Record<string, unknown>): Record<string, unk
   };
 }
 
+const justAutoPosted = (p: Record<string, unknown>): boolean =>
+  p.source === "auto_post" && Date.now() - Date.parse(String(p.createdAt ?? "")) < 10 * 60_000;
+
 async function presentPrefilledJobPost(phone: string, chatId: string, session: AgentSession): Promise<void> {
-  // Site parity (2026-10-04): the dashboard's What's Next card posts the job the
-  // first time it loads with identity + membership both done — silently, after
-  // checking that no post exists for this family yet (components/client/
-  // WhatsNext.tsx). Same here: no question, one post per family, one line.
-  // (The old "post it as-is? YES" review step was Evia-only; handleJobConfirmPrefill
-  // stays only for sessions already parked on it.)
+  // Posts the family's first job at the end of the texted payment step, silently, one post per family. The same post
+  // also goes up on its own server-side once identity, membership and the care plan are done, whichever side did them
+  // (jobs/autoPostFirstJob.ts, 2026-12-17); whichever runs first makes it, the other finds it. (The old "post it
+  // as-is? YES" review step was Evia-only; handleJobConfirmPrefill stays only for sessions already parked on it.)
   const d       = session.onboardingData ?? {};
   const jobData = deriveJobDataFromIntake(d);
   await mergeOnboardingData(phone, jobData);
@@ -4969,7 +4970,8 @@ async function presentPrefilledJobPost(phone: string, chatId: string, session: A
   const existing = await db.collection("job_posts").where("clientId", "==", uid).limit(1).get().catch(() => null);
   if (existing && !existing.empty) {
     await updateSession(phone, { onboardingStep: "complete", optedIn: true });
-    await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
+    // Just posted on its own (jobs/autoPostFirstJob.ts) → the family was already told; one message, not two.
+    if (!justAutoPosted(existing.docs[0].data())) await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
     return;
   }
   try {
@@ -5015,7 +5017,7 @@ async function handleJobConfirmPrefill(
   const already = await db.collection("job_posts").where("clientId", "==", uid).limit(1).get().catch(() => null);
   if (already && !already.empty) {
     await updateSession(phone, { onboardingStep: "complete", optedIn: true });
-    await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
+    if (!justAutoPosted(already.docs[0].data())) await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
     return;
   }
   try {
@@ -5472,7 +5474,7 @@ async function answerQuestionMidFlow(text: string, session: AgentSession, phone:
     if (live) stepFacts = `${live} ${stepFacts ?? ""}`.trim();
   }
   return (await quickComplete(
-    CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a warm human-feeling care coordinator at RosalyCares. You help people entirely over text — " +
+    CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a warm human-feeling care coordinator at RosalyCares. You help people entirely over text — " +
       "YOU do the work for them: you find and match care providers and set everything up through this conversation. " +
       `The person you're texting is ${session.userType === "caregiver" ? "a care provider looking for work" : "a family member looking for care for a loved one"}` +
       `${name ? ` named ${name}` : ""}, and they're in the middle of signing up with you. They just said something — it may be a question, or just a comment. ` +
@@ -5487,7 +5489,7 @@ async function answerQuestionMidFlow(text: string, session: AgentSession, phone:
       (sharedProfile ? `${sharedProfile} ` : "") +
       "(5) Ask NO question of your own — none. The signup question is re-asked automatically right after your reply, so a question from you would leave the user answering two different things at once. " +
       "(6) Speak TO the person, never ABOUT them in the third person, and never narrate progress or process (no \"I'll keep her on track\", \"I'll get everything set for the next step\" — that reads like an internal status report). " +
-      "(7) If they ask for an email or contact address, the only one that exists is support@eviacares.com — never invent any other address. " +
+      "(7) If they ask for an email or contact address, the only one that exists is support@rosalycares.com — never invent any other address. " +
       "(8) NEVER write out a URL or web address — a URL you compose will be wrong and dead — and never claim you just sent, " +
       "resent, or will send a link: real links are delivered by the system as separate tappable messages, not by you. " +
       "(9) NEVER say you changed, updated, saved, fixed or removed anything — you cannot change their answers in this reply. " +

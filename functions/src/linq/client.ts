@@ -209,6 +209,7 @@ const NO_OG_HOSTS = new Set([
 ]);
 const LEGACY_APP_HOSTS = new Set([
   "careconnex-d4c8b.web.app", "careconnex-d4c8b.firebaseapp.com",
+  "eviacares.com", "www.eviacares.com", // the site's address until 2026-12-17; still serves the same site
 ]);
 
 function isCardSafeUrl(url: string): boolean {
@@ -1053,7 +1054,7 @@ export async function getOrCreateSession(
     // First message is a silent thread-opener; real content comes from the caller.
     // Per best-practices: no links or media in first message.
     const { chat_id } = await createChat(phone, {
-      parts: [{ type: "text", value: "Hi, I'm RosalyCares. I'm here whenever you need me." }],
+      parts: [{ type: "text", value: "Hi, I'm Rosaly. I'm here whenever you need me." }],
     });
 
     const session: AgentSession = {

@@ -387,7 +387,7 @@ async function answerQuestionMidFlow(phone: string, text: string, session: Agent
   // was flatly false (Evia's own prior text named the interview). This
   // function has no way to know that — it must not pretend otherwise, and
   // must not try to force an out-of-scope question into job-posting terms.
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator helping a client post a care job. " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a client post a care job. " +
       `They are setting up a job for ${recipientName}. ` +
       (sharedProfile ? `${sharedProfile} ` : "") +
       "You see ONLY this one message, not the rest of the conversation — including anything RosalyCares herself said earlier. " +

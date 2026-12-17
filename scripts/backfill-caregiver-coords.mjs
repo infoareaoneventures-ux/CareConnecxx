@@ -39,7 +39,7 @@ async function cityLookup(city) {
   try {
     const r = await axios.get('https://nominatim.openstreetmap.org/search', {
       params: { format: 'json', country: 'USA', state: 'California', city: city.trim(), limit: 1 },
-      headers: { 'User-Agent': 'EviaCares/1.0 (support@eviacares.com)' },
+      headers: { 'User-Agent': 'EviaCares/1.0 (support@rosalycares.com)' },
       timeout: 5000,
     });
     const p = r.data?.[0];

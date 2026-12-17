@@ -6,7 +6,7 @@ vi.mock("../../linq/client", () => ({ sendMessage: vi.fn() }));
 vi.mock("../../utils/openaiClient", () => ({ quickComplete: vi.fn() }));
 vi.mock("../stepHandler", () => ({ isBackOutRequest: vi.fn(), TRIVIAL_CONFIRM_WORDS: new Set(["YES"]), isQuestionOrOther: vi.fn(), answerMidFlow: vi.fn() }));
 vi.mock("../caregiverProfilePage", () => ({ readCaregiverProfilePage: vi.fn() }));
-vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://eviacares.com" }));
+vi.mock("../../config/appUrl", () => ({ getAppUrl: () => "https://rosalycares.com" }));
 
 import { validateComment, isValidRating, buildReviewRecap, reviewDocFor, REVIEW_COMMENT_MAX, RATING_QUESTION, RECOMMEND_QUESTION } from "../reviewFlow";
 import { firstVisitReviewPromptLine, firstVisitReviewNotification, freshReviewPromptCaregiver, classifyReviewPromptReply, handleReviewPromptReply } from "../reviewPrompt";

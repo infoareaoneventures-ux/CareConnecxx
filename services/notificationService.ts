@@ -184,7 +184,7 @@ export async function sendWeeklyDigest(
     photosCount: number;
   }
 ): Promise<void> {
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://eviacares.com';
+  const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://rosalycares.com';
   const subject = 'Weekly Care Summary';
   
   // HIPAA-compliant: Only aggregate data, no specific dates/times/activities

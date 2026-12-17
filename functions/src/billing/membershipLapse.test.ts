@@ -18,7 +18,7 @@ const hoisted = vi.hoisted(() => {
 vi.mock("firebase-admin", () => ({
   firestore: Object.assign(() => ({ collection: hoisted.coll }), { FieldValue: { delete: () => ({ __delete: true }) } }),
 }));
-vi.mock("../config/appUrl", () => ({ appLink: (p: string) => `https://www.eviacares.com${p}` }));
+vi.mock("../config/appUrl", () => ({ appLink: (p: string) => `https://www.rosalycares.com${p}` }));
 
 import {
   decideMembershipLapse, applyMembershipLapse, freezeFamilyText, freezeCaregiverText, reminderFamilyText,

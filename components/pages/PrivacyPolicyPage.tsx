@@ -85,7 +85,7 @@ export const PrivacyPolicyPage: React.FC = () => (
         <section>
           <h2 className="text-lg font-semibold text-ink-900 mb-2">11. Contact Us</h2>
           <p>General Support: message our team from your account (Message our team in the menu).</p>
-          <p>RosalyCares Inc. &nbsp;·&nbsp; www.eviacares.com</p>
+          <p>RosalyCares Inc. &nbsp;·&nbsp; www.rosalycares.com</p>
         </section>
 
         <p className="text-xs text-ink-400 pt-4 border-t hairline">This Privacy Policy was last updated February 7, 2026. We will notify you of material changes by posting the updated Policy on our platform and updating the effective date.</p>

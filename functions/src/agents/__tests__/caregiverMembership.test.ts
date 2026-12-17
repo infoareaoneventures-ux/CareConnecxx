@@ -40,7 +40,7 @@ vi.mock("firebase-admin", () => {
 vi.mock("../../linq/client", () => ({ sendMessage: vi.fn(async (_c: string, m: string) => { hoisted.sent.push(m); return { message_id: "m" }; }) }));
 vi.mock("../caregiverMatchScoring", () => ({ hasValidTransportDocs: () => hoisted.badgeLive }));
 vi.mock("../../stripe", () => ({ getStripeClient: () => ({ billingPortal: { sessions: { create: (...a: any[]) => (hoisted.portalCreate as any)(...a) } } }) }));
-vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://eviacares.com${p}` }));
+vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://rosalycares.com${p}` }));
 vi.mock("../actions/sendOnboardingLinkAction", () => ({ runSendOnboardingLinkAction: (...a: any[]) => { hoisted.linkAction(...a); return Promise.resolve(hoisted.linkResult); } }));
 
 import { loadMembershipTab, membershipTabText, handleMembershipKeyword, driverCardFor, bgCardFor, bgCardText, DRIVER_CARD_TEXT, WHATS_INCLUDED } from "../caregiverMembership";
@@ -142,7 +142,7 @@ describe("keywords — the section's buttons", () => {
     expect(hoisted.sent[0]).toContain("Settings · Membership & verification");
     hoisted.docs.set("customers/cg1", { stripeCustomerId: "cus_1" });
     expect(await handleMembershipKeyword("+1555", "chat", "cg1", "MANAGE MEMBERSHIP")).toBe("handled");
-    expect(hoisted.portalCreate).toHaveBeenCalledWith({ customer: "cus_1", return_url: "https://eviacares.com/care-provider/settings" });
+    expect(hoisted.portalCreate).toHaveBeenCalledWith({ customer: "cus_1", return_url: "https://rosalycares.com/care-provider/settings" });
     hoisted.docs.delete("customers/cg1");
     await handleMembershipKeyword("+1555", "chat", "cg1", "billing");
     expect(hoisted.sent.at(-1)).toBe("I don't see a billing account yet. Say activate and I'll send your membership link first.");

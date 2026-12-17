@@ -9,20 +9,20 @@ vi.mock("firebase-admin", () => {
   return { __esModule: true, default: { firestore }, firestore };
 });
 vi.mock("../userNotification", () => ({ writeUserNotification: vi.fn(async () => true) }));
-vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://eviacares.com${p}` }));
+vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://rosalycares.com${p}` }));
 vi.mock("../../utils/caregiverPhone", () => ({ resolveCaregiverPhone: vi.fn(async () => undefined) }));
 
 import { caregiverAccountEventCopy, caregiverAccountEventBellType, lifecycleTextOwnedByGate } from "../caregiverAccountEvents";
 
-const TAB = "https://eviacares.com/care-provider/settings";
+const TAB = "https://rosalycares.com/care-provider/settings";
 
 describe("caregiverAccountEventCopy — membership notices", () => {
   it("paid / renewed: the bell links to the dashboard, the text carries the consent page itself", () => {
-    const paid = caregiverAccountEventCopy("membership_paid", { consentUrl: "https://eviacares.com/bgcheck?t=tok" });
-    expect(paid.body).toContain("https://eviacares.com/care-provider/dashboard");
-    expect(paid.text).toBe("Your membership is active. Next: authorize your background check — it takes about 2 minutes: https://eviacares.com/bgcheck?t=tok");
-    const renewed = caregiverAccountEventCopy("membership_renewed", { amount: "69.99", consentUrl: "https://eviacares.com/bgcheck?t=tok" });
-    expect(renewed.text).toBe("Your annual membership renewed — $69.99 was charged. Authorize this year's background check within 7 days to stay bookable — it takes about 2 minutes: https://eviacares.com/bgcheck?t=tok");
+    const paid = caregiverAccountEventCopy("membership_paid", { consentUrl: "https://rosalycares.com/bgcheck?t=tok" });
+    expect(paid.body).toContain("https://rosalycares.com/care-provider/dashboard");
+    expect(paid.text).toBe("Your membership is active. Next: authorize your background check — it takes about 2 minutes: https://rosalycares.com/bgcheck?t=tok");
+    const renewed = caregiverAccountEventCopy("membership_renewed", { amount: "69.99", consentUrl: "https://rosalycares.com/bgcheck?t=tok" });
+    expect(renewed.text).toBe("Your annual membership renewed — $69.99 was charged. Authorize this year's background check within 7 days to stay bookable — it takes about 2 minutes: https://rosalycares.com/bgcheck?t=tok");
     // No link available → the text falls back to the dashboard rather than nothing.
     expect(caregiverAccountEventCopy("membership_paid").text).toContain("/care-provider/dashboard");
   });
@@ -36,7 +36,7 @@ describe("caregiverAccountEventCopy — membership notices", () => {
     const final = caregiverAccountEventCopy("membership_payment_failed", { attempt: 4, finalAttempt: true });
     expect(final.text).toContain("at risk of being canceled");
     expect(final.text).toContain("say manage membership");
-    expect(final.text).not.toContain("eviacares.com");
+    expect(final.text).not.toContain("rosalycares.com");
   });
 
   it("ending / cancelled / revoked: the text offers the keyword, never the redirecting Membership URL", () => {
@@ -67,7 +67,7 @@ describe("caregiverAccountEventCopy — membership notices", () => {
   });
 
   it("background / driving record / payouts notices: the bell links to the page, the text finishes by text", () => {
-    const url = "https://eviacares.com/bgcheck?t=tok";
+    const url = "https://rosalycares.com/bgcheck?t=tok";
     expect(caregiverAccountEventCopy("bgcheck_link_expired", { consentUrl: url }).text).toBe(`Your background check link expired. Authorize again and a fresh one comes right back — it takes about 2 minutes: ${url}`);
     expect(caregiverAccountEventCopy("bgcheck_revoked", { consentUrl: url }).text).toBe(`Your background check approval was removed. Authorize a new check to get booked again — it takes about 2 minutes: ${url}`);
     // The driving-record review is ONE text (mvr_review); the removal is bell-only, and no notice says "Reply SETTINGS".
@@ -89,7 +89,7 @@ describe("caregiverAccountEventCopy — membership notices", () => {
     expect(caregiverAccountEventCopy("payouts_enabled").text).toBe("Your payout account is set up. Earnings land in your bank automatically after each paid visit. Say payouts anytime to see your balance.");
     expect(caregiverAccountEventCopy("payouts_disabled").text).toBe("Your payout account needs attention. Say setup and I'll send your Stripe link to finish it.");
     for (const k of ["bgcheck_link_expired", "bgcheck_revoked", "payouts_enabled", "payouts_disabled"] as const) {
-      expect(caregiverAccountEventCopy(k, { consentUrl: url }).body).toContain("eviacares.com");
+      expect(caregiverAccountEventCopy(k, { consentUrl: url }).body).toContain("rosalycares.com");
       expect(caregiverAccountEventCopy(k, { consentUrl: url }).text).not.toContain("dashboard");
     }
   });

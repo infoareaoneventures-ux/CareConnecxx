@@ -1,4 +1,4 @@
-const DEFAULT_APP_URL = "https://www.eviacares.com";
+const DEFAULT_APP_URL = "https://www.rosalycares.com";
 
 export function getAppUrl(): string {
   const raw = (process.env.APP_URL ?? "").trim();

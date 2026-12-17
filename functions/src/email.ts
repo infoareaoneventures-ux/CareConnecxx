@@ -6,7 +6,7 @@ import { getAppUrl } from "./config/appUrl";
 const resendApiKey = process.env.RESEND_API_KEY || functions.config().resend?.api_key;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "support@eviacares.com";
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "support@rosalycares.com";
 const FROM_NAME = process.env.RESEND_FROM_NAME || "RosalyCares";
 const APP_URL = getAppUrl();
 
@@ -66,7 +66,7 @@ function emailWrapper(bodyContent: string, footerContent = ""): string {
                 &nbsp;·&nbsp;
                 <a href="${APP_URL}/terms" style="color:#64748b;text-decoration:none;">Terms of Service</a>
                 &nbsp;·&nbsp;
-                <a href="${APP_URL}" style="color:#64748b;text-decoration:none;">eviacares.com</a>
+                <a href="${APP_URL}" style="color:#64748b;text-decoration:none;">rosalycares.com</a>
               </p>
               <p style="margin:4px 0 0;">&copy; ${new Date().getFullYear()} RosalyCares. All rights reserved.</p>
             </td>

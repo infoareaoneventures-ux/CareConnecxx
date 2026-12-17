@@ -19,7 +19,7 @@ describe('plainNotificationBody — no raw web addresses', () => {
   it('drops the link and keeps a clean sentence', () => {
     expect(plainNotificationBody('Your interview with Basra is confirmed for Tuesday at 10:00 AM. Join from your Interviews tab: https://meet.google.com/abc-defg-hij'))
       .toBe('Your interview with Basra is confirmed for Tuesday at 10:00 AM. Join from your Interviews tab.');
-    expect(plainNotificationBody('Open it at www.eviacares.com/client/posts now.')).toBe('Open it at now.');
+    expect(plainNotificationBody('Open it at www.rosalycares.com/client/posts now.')).toBe('Open it at now.');
   });
   it('leaves ordinary text alone and survives non-strings', () => {
     expect(plainNotificationBody('New job near you: Care in Gilroy · $25/hr.')).toBe('New job near you: Care in Gilroy · $25/hr.');

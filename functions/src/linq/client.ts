@@ -209,6 +209,7 @@ const NO_OG_HOSTS = new Set([
 ]);
 const LEGACY_APP_HOSTS = new Set([
   "careconnex-d4c8b.web.app", "careconnex-d4c8b.firebaseapp.com",
+  "eviacares.com", "www.eviacares.com", // the site's address until 2026-12-17; still serves the same site
 ]);
 
 function isCardSafeUrl(url: string): boolean {

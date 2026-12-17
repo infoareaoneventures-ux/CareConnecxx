@@ -285,7 +285,7 @@ describe("URL neutralization — history never stores tokenized/bearer URLs", ()
   it("neutralizeUrlsForHistory replaces http(s) and www URLs with [link]; plain text untouched", () => {
     expect(neutralizeUrlsForHistory("Pay here: https://checkout.stripe.com/pay/cs_a1B2 today"))
       .toBe("Pay here: [link] today");
-    expect(neutralizeUrlsForHistory("Upload at www.eviacares.com/upload/photo?t=tok_9 please"))
+    expect(neutralizeUrlsForHistory("Upload at www.rosalycares.com/upload/photo?t=tok_9 please"))
       .toBe("Upload at [link] please");
     expect(neutralizeUrlsForHistory("http://example.com/bgcheck?token=abc\nSecond line"))
       .toBe("[link]\nSecond line");

@@ -2,13 +2,14 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
-## 2026-12-14 — Stated clock times dropped in Submit hours over text (NOT DEPLOYED — functions)
+## 2026-12-14 — Stated clock times dropped in Submit hours over text (DEPLOYED 2026-12-14, functions)
 
 - **Bug (live 2026-12-12, two care providers).** "Clock out 1:08pm", "Started 1:02pm and finished 1:10pm", "Finished at 1:10pm" were ignored; the recorded times stayed and the flow ended at "Let's pause this one".
 - **Cause.** OpenAI is out of credits (429 on every call), so every quick check runs on the Claude Haiku backup. `parseTimeFix` asked whether the message says the recorded time is WRONG and dropped the times when the answer was no; Haiku answered no to all 9 of the founders' messages that stated a time. "Clock out 1:08pm" was then read as "no charges" and moved on to the confirm.
 - **Fix (`caregiverTimesheets.ts`).** The check now asks only what times they gave; any stated time counts, at every step. AM / PM left out = the reading nearest the recorded time. "Update the clock out time" asks for that one, and a bare "1:10pm" answers it; a bare time that could be either is asked about. A start after the recorded clock-out (or a finish before the clock-in) is kept while the other time is asked. "Finished at 1pm" on a 1:04 PM clock-in no longer becomes a 24-hour visit. A finish in the future is asked again. A message that is not about charges is no longer "no charges".
 - **Payment note.** Changed hours now say there's no automatic approval, as the site does; the text still promised the 24-hour one.
 - **Backup model, everywhere (`openaiClient.ts`).** Haiku wraps one-value answers in a code fence, which exact-value readers (finish time at clock-out, visit picks) could not read: the fence is stripped, and tiny allowances get at least 32 tokens.
+- **Deploy.** The first run exited 0 but left `v1-linqWebhook` and `v1-uploadOnboardingFile` on the old code (update quota, no "Deploy complete!" in the log); a second run for those two finished. All 153 `v1-` functions updated, none created or deleted.
 - **Still open:** top up OpenAI. The new wording was checked live on the backup only, not on gpt-5.4-mini.
 - Checked: the founders' conversations replayed on the live backup model all land; typecheck clean, 489 files / 6,123 tests passing. `inShift.test.ts` expected an old sentence and failed at some times of day; corrected.
 

@@ -544,7 +544,7 @@ describe("cold inbound (no prior session) — consent gate", () => {
     });
     expect(sendMessage).toHaveBeenCalledTimes(1);
     const sent = String(sendMessage.mock.calls[0][1]);
-    expect(sent).toContain("eviacares.com");
+    expect(sent).toContain("rosalycares.com");
     expect(sent).not.toContain("care provider yourself");
     expect(classifyIntentDetailed).not.toHaveBeenCalled();
     expect(runQaAgent).not.toHaveBeenCalled();

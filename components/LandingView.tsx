@@ -40,7 +40,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
                   '@type': 'WebPage',
                   name: 'RosalyCares - Senior and Child Care Marketplace',
                   description: 'Connect with local care providers who have completed a background check. Matching by your care needs, schedule and distance.',
-                  url: 'https://www.eviacares.com/'
+                  url: 'https://www.rosalycares.com/'
                 }
               ]
             }}

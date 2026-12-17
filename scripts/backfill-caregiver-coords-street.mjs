@@ -61,7 +61,7 @@ async function nominatimStreet(street, city, state, zip) {
   try {
     const r = await axios.get('https://nominatim.openstreetmap.org/search', {
       params: { q, format: 'json', limit: 1, countrycodes: 'us' },
-      headers: { 'Accept-Language': 'en', 'User-Agent': 'Evia/1.0 (eviacares.com)' },
+      headers: { 'Accept-Language': 'en', 'User-Agent': 'Evia/1.0 (rosalycares.com)' },
       timeout: 6000,
     });
     const p = r.data?.[0];

@@ -95,8 +95,8 @@ describe('ErrorBoundary chunk recovery', () => {
     });
 
     it('DOES reload again for a different chunk (second deploy while the tab stayed open)', async () => {
-        const earlier = 'Failed to fetch dynamically imported module: https://www.eviacares.com/assets/CaregiverFamiliesPage-OLD111.js';
-        const later = 'Failed to fetch dynamically imported module: https://www.eviacares.com/assets/CaregiverFamiliesPage-NEW222.js';
+        const earlier = 'Failed to fetch dynamically imported module: https://www.rosalycares.com/assets/CaregiverFamiliesPage-OLD111.js';
+        const later = 'Failed to fetch dynamically imported module: https://www.rosalycares.com/assets/CaregiverFamiliesPage-NEW222.js';
         sessionStorage.setItem(RECOVERY_KEY, JSON.stringify({ key: chunkKeyFromError(new Error(earlier)), at: Date.now() - 5_000 }));
         render(
             <ErrorBoundary>
@@ -104,7 +104,7 @@ describe('ErrorBoundary chunk recovery', () => {
             </ErrorBoundary>
         );
         await waitFor(() => expect(reloadSpy).toHaveBeenCalled());
-        expect(JSON.parse(sessionStorage.getItem(RECOVERY_KEY) || 'null').key).toBe('https://www.eviacares.com/assets/CaregiverFamiliesPage-NEW222.js');
+        expect(JSON.parse(sessionStorage.getItem(RECOVERY_KEY) || 'null').key).toBe('https://www.rosalycares.com/assets/CaregiverFamiliesPage-NEW222.js');
     });
 
     it('DOES reload again for the same chunk once the window has passed', async () => {

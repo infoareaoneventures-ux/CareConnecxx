@@ -81,12 +81,12 @@ const ROLE_QUESTION = /\bwho(?:'s|\s+is|\s+are)\s+(?:the|this|that|your|my|our)\
 // always wrong; real links are sent by the system as separate card bubbles.
 // ---------------------------------------------------------------------------
 // All bare-domain patterns carry a negative lookbehind for "@": email
-// addresses (support@eviacares.com — the platform email appears in legitimate
+// addresses (support@rosalycares.com — the platform email appears in legitimate
 // copy) are not composed links and must never trip the check.
 const URL_PATTERNS: RegExp[] = [
   /\bhttps?:\/\/\S+/i,
   /\bwww\.[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/i,
-  // Bare domain with an UNAMBIGUOUS TLD (eviacares.com etc.). Bounded TLD list
+  // Bare domain with an UNAMBIGUOUS TLD (rosalycares.com etc.). Bounded TLD list
   // keeps false positives out ("5 p.m.", file names like resume.pdf never match).
   /(?<!@)\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|app|care|health|link)\b/i,
   // Short AMBIGUOUS TLDs (.me/.us/.co) false-positive on missing-space typos

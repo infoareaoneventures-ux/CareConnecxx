@@ -5487,7 +5487,7 @@ async function answerQuestionMidFlow(text: string, session: AgentSession, phone:
       (sharedProfile ? `${sharedProfile} ` : "") +
       "(5) Ask NO question of your own — none. The signup question is re-asked automatically right after your reply, so a question from you would leave the user answering two different things at once. " +
       "(6) Speak TO the person, never ABOUT them in the third person, and never narrate progress or process (no \"I'll keep her on track\", \"I'll get everything set for the next step\" — that reads like an internal status report). " +
-      "(7) If they ask for an email or contact address, the only one that exists is support@eviacares.com — never invent any other address. " +
+      "(7) If they ask for an email or contact address, the only one that exists is support@rosalycares.com — never invent any other address. " +
       "(8) NEVER write out a URL or web address — a URL you compose will be wrong and dead — and never claim you just sent, " +
       "resent, or will send a link: real links are delivered by the system as separate tappable messages, not by you. " +
       "(9) NEVER say you changed, updated, saved, fixed or removed anything — you cannot change their answers in this reply. " +

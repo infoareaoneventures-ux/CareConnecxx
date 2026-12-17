@@ -508,8 +508,8 @@ async function handleColdConsentReply(
     await db.collection("agent_sessions").doc(phone)
       .update({ consentReaskCount: reasks + 1 }).catch(() => {});
     await sendMessage(chatId, lang === "es"
-      ? "Antes de continuar, responde SÍ para aceptar los Términos y la Política de Privacidad de RosalyCares en eviacares.com — o STOP para cancelar."
-      : "Before we continue, reply YES to agree to RosalyCares' Terms and Privacy Policy at eviacares.com — or STOP to opt out.");
+      ? "Antes de continuar, responde SÍ para aceptar los Términos y la Política de Privacidad de RosalyCares en rosalycares.com — o STOP para cancelar."
+      : "Before we continue, reply YES to agree to RosalyCares' Terms and Privacy Policy at rosalycares.com — or STOP to opt out.");
     return;
   }
 
@@ -654,7 +654,7 @@ const handleInboundInner = traceable(
   if (phone.includes("@")) {
     const seen = await db.collection("agent_sessions").doc(phone).get().catch(() => null);
     if (!seen?.exists || !(seen.data() as { emailHandleNoticeSent?: boolean } | undefined)?.emailHandleNoticeSent) {
-      await sendMessage(chatId, "Hi, I'm RosalyCares. I can only set up accounts for a phone number, and your message came from an email address. Could you text me from your phone number instead? You can also start at eviacares.com.");
+      await sendMessage(chatId, "Hi, I'm RosalyCares. I can only set up accounts for a phone number, and your message came from an email address. Could you text me from your phone number instead? You can also start at rosalycares.com.");
       await db.collection("agent_sessions").doc(phone).set({ emailHandleNoticeSent: true }, { merge: true }).catch(() => {});
     }
     return;
@@ -1094,10 +1094,10 @@ const handleInboundInner = traceable(
     if (service === "iMessage") await startTyping(chatId).catch(() => {});
     const consentAsk = preferredLanguage === "es"
       ? "Hola — soy RosalyCares, tu coordinadora de cuidado.\n\n" +
-        "Responde SÍ para continuar — al responder, aceptas los Términos y la Política de Privacidad de RosalyCares en eviacares.com. " +
+        "Responde SÍ para continuar — al responder, aceptas los Términos y la Política de Privacidad de RosalyCares en rosalycares.com. " +
         "Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar."
       : "Hi — I'm RosalyCares, your care coordinator.\n\n" +
-        "Reply YES to continue — by texting back you agree to RosalyCares' Terms and Privacy Policy at eviacares.com. " +
+        "Reply YES to continue — by texting back you agree to RosalyCares' Terms and Privacy Policy at rosalycares.com. " +
         "Msg & data rates may apply. Reply STOP to opt out.";
     await sendMessage(chatId, consentAsk);
     // Share contact card AFTER the first outbound message — Linq requires at least

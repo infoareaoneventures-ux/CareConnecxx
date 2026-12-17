@@ -40,7 +40,7 @@ export const ClientNavigation: React.FC = () => {
 
   const avatarRef = React.useRef<HTMLDivElement>(null);
   const helpRef = React.useRef<HTMLDivElement>(null);
-  // The one support door (desktop ? popover and the mobile More sheet): the support chat room in the Inbox. No mailto: support@eviacares.com is suppressed.
+  // The one support door (desktop ? popover and the mobile More sheet): the support chat room in the Inbox. No mailto: support@rosalycares.com is suppressed.
   const openSupportRoom = async () => {
     const user = authService.getCurrentUser();
     if (!user) { navigate('/client/inbox'); return; }
@@ -356,7 +356,7 @@ export const ClientNavigation: React.FC = () => {
                   { icon: <Settings className="w-4 h-4" />, label: 'Account Settings', path: '/client/account' },
                   { icon: <CreditCard className="w-4 h-4" />, label: 'Payments', path: '/client/payments' },
                   { icon: <Crown className="w-4 h-4" />, label: 'Membership', path: '/client/membership' },
-                  // Was a mailto to support@eviacares.com (suppressed inbox — dead end). The one support door is the support chat room (2026-10-07).
+                  // Was a mailto to support@rosalycares.com (suppressed inbox — dead end). The one support door is the support chat room (2026-10-07).
                   { icon: <HelpCircle className="w-4 h-4" />, label: 'Message our team', path: 'support' },
                 ].map(item => (
                   <button key={item.path}

@@ -5,7 +5,7 @@
        pages (/how-it-works, /pricing, /trust, /blog, /care/*, /family-faq,
        /help) were removed; their paths now fall through to the app's 404. -->
   <url>
-    <loc>https://www.eviacares.com/</loc>
+    <loc>https://www.rosalycares.com/</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -13,13 +13,13 @@
 
   <!-- Legal -->
   <url>
-    <loc>https://www.eviacares.com/privacy</loc>
+    <loc>https://www.rosalycares.com/privacy</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.eviacares.com/terms</loc>
+    <loc>https://www.rosalycares.com/terms</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
@@ -27,19 +27,19 @@
 
   <!-- Doors -->
   <url>
-    <loc>https://www.eviacares.com/login</loc>
+    <loc>https://www.rosalycares.com/login</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.eviacares.com/start?role=client</loc>
+    <loc>https://www.rosalycares.com/start?role=client</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.eviacares.com/start?role=care-provider</loc>
+    <loc>https://www.rosalycares.com/start?role=care-provider</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

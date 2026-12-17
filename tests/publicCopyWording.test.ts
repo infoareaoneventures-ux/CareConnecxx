@@ -236,9 +236,9 @@ describe("the placeholder public pages stay removed", () => {
     const sitemap = read("public/sitemap.xml");
     for (const p of ["/how-it-works", "/pricing", "/trust", "/blog", "/care/", "/family-faq", "/help", "/insurance"]) {
       expect(robots, p).not.toContain(`Allow: ${p}`);
-      expect(sitemap, p).not.toContain(`eviacares.com${p}`);
+      expect(sitemap, p).not.toContain(`rosalycares.com${p}`);
     }
-    expect(sitemap).toContain("https://www.eviacares.com/</loc>");
+    expect(sitemap).toContain("https://www.rosalycares.com/</loc>");
   });
 });
 
@@ -247,7 +247,7 @@ describe("Privacy and Terms", () => {
     it(`${rel}: no suppressed support inbox, no HIPAA claim`, () => {
       const src = read(rel);
       expect(src).not.toMatch(/mailto:/);
-      expect(src).not.toMatch(/support@eviacares\.com/);
+      expect(src).not.toMatch(/support@(?:eviacares|rosalycares)\.com/);
       expect(src).toMatch(/message our team from your account/);
       // The only HIPAA sentence allowed is the disclaimer ("does not claim certification under HIPAA").
       const hipaa = src.match(/[^.]*HIPAA[^.]*\./g) ?? [];

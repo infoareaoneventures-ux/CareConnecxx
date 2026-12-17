@@ -64,7 +64,7 @@ vi.mock("../../ai/scoring", async (importOriginal) => {
 vi.mock("../../agents/caraAgent", () => ({ sendViaInteractionAgent: vi.fn(async (phone: string, out: any) => { hoisted.sent.push({ chatId: phone, text: out.text ?? out.content, out }); return true; }) }));
 vi.mock("../../linq/client", () => ({ sendMessage: vi.fn(async () => { throw new Error("raw sendMessage must not be used by the new-job notice (C13)"); }) }));
 vi.mock("../../notifications/userNotification", () => ({ writeUserNotification: vi.fn(async (n: any) => { hoisted.bells.push(n); return true; }) }));
-vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://eviacares.com${p}` }));
+vi.mock("../../config/appUrl", () => ({ appLink: (p: string) => `https://rosalycares.com${p}` }));
 
 import { sendNewJobNotices, caregiverHasActiveFamilies } from "../newJobNotice";
 

@@ -204,7 +204,7 @@ export { geocodeJobPost } from './triggers/jobPostGeocode';
 export { onJobPostCreatedNotifyCaregivers } from './triggers/newJobNotice';
 export { onCaregiverAccountChange } from './triggers/caregiverAccountEvents';
 // Family twin (2026-10-04): identity verified / reset, membership revoked / active again → bell + text once.
-export { onClientAccountChange } from './triggers/clientAccountEvents';
+export { onClientAccountChange, onCarePlanConfirmedAutoPost } from './triggers/clientAccountEvents';
 
 // CAREGIVER GEOCODING — re-geocodes lat/lng server-side when address fields change
 export { geocodeCaregiverDoc } from './triggers/caregiverGeocode';

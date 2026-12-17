@@ -4947,13 +4947,14 @@ function deriveJobDataFromIntake(d: Record<string, unknown>): Record<string, unk
   };
 }
 
+const justAutoPosted = (p: Record<string, unknown>): boolean =>
+  p.source === "auto_post" && Date.now() - Date.parse(String(p.createdAt ?? "")) < 10 * 60_000;
+
 async function presentPrefilledJobPost(phone: string, chatId: string, session: AgentSession): Promise<void> {
-  // Site parity (2026-10-04): the dashboard's What's Next card posts the job the
-  // first time it loads with identity + membership both done — silently, after
-  // checking that no post exists for this family yet (components/client/
-  // WhatsNext.tsx). Same here: no question, one post per family, one line.
-  // (The old "post it as-is? YES" review step was Evia-only; handleJobConfirmPrefill
-  // stays only for sessions already parked on it.)
+  // Posts the family's first job at the end of the texted payment step, silently, one post per family. The same post
+  // also goes up on its own server-side once identity, membership and the care plan are done, whichever side did them
+  // (jobs/autoPostFirstJob.ts, 2026-12-17); whichever runs first makes it, the other finds it. (The old "post it
+  // as-is? YES" review step was Evia-only; handleJobConfirmPrefill stays only for sessions already parked on it.)
   const d       = session.onboardingData ?? {};
   const jobData = deriveJobDataFromIntake(d);
   await mergeOnboardingData(phone, jobData);
@@ -4969,7 +4970,8 @@ async function presentPrefilledJobPost(phone: string, chatId: string, session: A
   const existing = await db.collection("job_posts").where("clientId", "==", uid).limit(1).get().catch(() => null);
   if (existing && !existing.empty) {
     await updateSession(phone, { onboardingStep: "complete", optedIn: true });
-    await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
+    // Just posted on its own (jobs/autoPostFirstJob.ts) → the family was already told; one message, not two.
+    if (!justAutoPosted(existing.docs[0].data())) await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
     return;
   }
   try {
@@ -5015,7 +5017,7 @@ async function handleJobConfirmPrefill(
   const already = await db.collection("job_posts").where("clientId", "==", uid).limit(1).get().catch(() => null);
   if (already && !already.empty) {
     await updateSession(phone, { onboardingStep: "complete", optedIn: true });
-    await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
+    if (!justAutoPosted(already.docs[0].data())) await sendMessage(chatId, "Your care request is already live — care providers nearby can apply, and I'll reach out as applications come in.");
     return;
   }
   try {

@@ -28,9 +28,29 @@ export const onClientAccountChange = functions.firestore
       await notifyClientMembershipActivatedOnce(uid).catch((err) => console.warn(`[onClientAccountChange] first-activation notice failed for ${uid}:`, err));
     }
 
+    // Identity or membership just finished → the first job goes up if the care plan is confirmed too (2026-12-17).
+    const identityDone = before?.identityCheckStatus !== "verified" && after.identityCheckStatus === "verified";
+    if (identityDone || (!clientMembershipActive(before) && clientMembershipActive(after))) {
+      const { maybeAutoPostFirstJob } = await import("../jobs/autoPostFirstJob");
+      await maybeAutoPostFirstJob(uid).catch((err) => console.error(`[onClientAccountChange] auto-post failed for ${uid}:`, err));
+    }
+
     const needsMembership = !clientMembershipActive(after);
     for (const kind of clientAccountTransitions(before, after)) {
       await notifyClientAccountEvent(uid, kind, { eventId: context.eventId, ctx: { needsMembership } })
         .catch((err) => console.error(`[onClientAccountChange] ${kind} failed for ${uid}:`, err));
     }
+  });
+
+// The care plan confirmed ("Looks good", on the site or by text) → the first job goes up if identity and membership are
+// done too (2026-12-17).
+export const onCarePlanConfirmedAutoPost = functions.firestore
+  .document("carePlans/{uid}")
+  .onWrite(async (change, context) => {
+    const before = change.before.exists ? (change.before.data() as Doc) : undefined;
+    const after = change.after.exists ? (change.after.data() as Doc) : undefined;
+    if (!after?.carePlanReviewedAt || before?.carePlanReviewedAt) return;
+    const uid = context.params.uid as string;
+    const { maybeAutoPostFirstJob } = await import("../jobs/autoPostFirstJob");
+    await maybeAutoPostFirstJob(uid).catch((err) => console.error(`[onCarePlanConfirmedAutoPost] auto-post failed for ${uid}:`, err));
   });

@@ -2,6 +2,20 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-17 — First job posted on its own again (NOT DEPLOYED — functions + hosting)
+
+- **Founders (live 2026-12-17):** Samira verified and paid, got "your membership is active", and her job was not posted; the dashboard showed "Your job isn't posted yet" with a Post this job button. They want the old behaviour: once membership is paid, identity is cleared and the care plan is confirmed, the job is posted, from either side.
+- **Why it stopped:** on 2026-11-09 (review fix "Looks good publishes a job post without saying so") the site's automatic post became the Post this job button. By text the job was posted only at the end of the texted payment step, so a family who paid any other way had nothing posted.
+- **Now:** `functions/src/jobs/autoPostFirstJob.ts` posts the saved care request (`job_postings/{uid}`) as `job_posts/{uid}` the moment all three are true, in any order: `onClientAccountChange` (identity verified / membership active) and the new `onCarePlanConfirmedAutoPost` (`carePlans/{uid}.carePlanReviewedAt` set). Written with create(), so only one post per family, and nothing if the family already has a post. The street is never on the post. The family gets a text and a bell ("your job is posted"); care providers get the usual new-job notice. The text side's own first post finds it and says nothing more.
+- **Site:** the Post this job / Not yet card is removed from the dashboard (`WhatsNext.tsx`).
+- **Not covered:** families who already met all three before the deploy (Samira) get nothing until one of the three changes; post theirs from the dashboard's Post a job, or run the rule for them once after the deploy.
+
+## 2026-12-17 — Domain and email moved to rosalycares.com (NOT DEPLOYED — hosting + functions)
+
+- Every link, canonical URL, sitemap, robots, texted address, email footer and legal page now says rosalycares.com; `APP_URL` and `CARA_AVATAR_URL` in `functions/.env` too. `eviacares.com` still serves the same site (old links keep working) and stays in the Storage CORS list and the link-card host list.
+- Email addresses moved to support@rosalycares.com (sender, `ADMIN_EMAIL`, every address in copy). **Before the functions deploy:** rosalycares.com must be verified in Resend (today only eviacares.com is), or every email fails; the support@rosalycares.com mailbox must exist (no MX record yet), or admin alerts go nowhere.
+- Also needed outside the code: rosalycares.com in Firebase Auth's authorized domains (phone sign-in), in the Google Maps key's allowed websites, and `cors.json` applied to the Storage bucket (`gsutil cors set cors.json gs://…`).
+
 ## 2026-12-14 — Stated clock times dropped in Submit hours over text (DEPLOYED 2026-12-14, functions)
 
 - **Bug (live 2026-12-12, two care providers).** "Clock out 1:08pm", "Started 1:02pm and finished 1:10pm", "Finished at 1:10pm" were ignored; the recorded times stayed and the flow ended at "Let's pause this one".

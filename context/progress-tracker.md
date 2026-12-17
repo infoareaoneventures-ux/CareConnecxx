@@ -2,6 +2,11 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-17 — Landing page hero copy + "Hey Rosaly" (NOT DEPLOYED — hosting + functions)
+
+- **Founders' copy:** the hero now reads "Finding care for your loved one just got easier." / "Tell Rosaly what your family needs. Meet background-checked local care providers, interview them by video and book care that fits your schedule." / "No app to download. Start with a text." (`components/landing/HeroSection.tsx`; the old "Start by text message. No app to install." pill is gone so it isn't said twice). Their other headline option was "Finding care for Mom or Dad just got easier."
+- **The pre-filled first text is "Hey Rosaly"** (was "Hey RosalyCares"): `smsLink.ts SMS_BODY`, the hero's phone preview, every "tap below / scan / text the words" caption, and the `v1-` web-to-text bridge's `smsBody` (functions). Over text, "Hey Rosaly" was already a greeting (`frustrationSignals.ts GREETING_RE`); "Hey RosalyCares" from older links still works.
+
 ## 2026-12-17 — First job posted on its own again (NOT DEPLOYED — functions + hosting)
 
 - **Founders (live 2026-12-17):** Samira verified and paid, got "your membership is active", and her job was not posted; the dashboard showed "Your job isn't posted yet" with a Post this job button. They want the old behaviour: once membership is paid, identity is cleared and the care plan is confirmed, the job is posted, from either side.

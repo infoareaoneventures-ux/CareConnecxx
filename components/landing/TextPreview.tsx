@@ -11,7 +11,7 @@ import { BloomMark } from '../ui/BloomMark';
 export type PreviewMessage = { from: 'eviacares' | 'family'; text: string };
 
 export const PREVIEW_MESSAGES: readonly PreviewMessage[] = [
-    { from: 'family', text: 'Hey RosalyCares' },
+    { from: 'family', text: 'Hey Rosaly' },
     { from: 'eviacares', text: 'Are you looking for care for a loved one, or are you a care provider looking for work?' },
     { from: 'family', text: 'Care for my mom' },
     { from: 'eviacares', text: 'How often do you need care — occasional, part-time, or full-time?' },

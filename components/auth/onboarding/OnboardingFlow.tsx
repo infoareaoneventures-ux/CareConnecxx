@@ -804,7 +804,7 @@ const HandoffScreen: React.FC<{
         tone={tone}
         caption={
           isCaregiver ? (
-            <>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey RosalyCares&rdquo; — just hit send.</>
+            <>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey Rosaly&rdquo; — just hit send.</>
           ) : (
             <>One last step: open Messages and send the pre-filled note to RosalyCares. She&rsquo;ll take it from there.</>
           )
@@ -820,7 +820,7 @@ const HandoffScreen: React.FC<{
       tone={tone}
       caption={
         isCaregiver ? (
-          <>Scan with your phone&rsquo;s camera. We&rsquo;ll open Messages with a quick &ldquo;Hey RosalyCares&rdquo; ready to send.</>
+          <>Scan with your phone&rsquo;s camera. We&rsquo;ll open Messages with a quick &ldquo;Hey Rosaly&rdquo; ready to send.</>
         ) : (
           <>
             <p className="text-xl font-display font-semibold text-ink-900 tracking-[-0.02em] mb-1">Scan to start your conversation</p>
@@ -830,8 +830,8 @@ const HandoffScreen: React.FC<{
       }
       helper={
         isCaregiver
-          ? <>No camera? Text the number above with the words <span className="font-semibold">Hey RosalyCares</span>.</>
-          : <>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey RosalyCares</span>.</>
+          ? <>No camera? Text the number above with the words <span className="font-semibold">Hey Rosaly</span>.</>
+          : <>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey Rosaly</span>.</>
       }
     />
   );

@@ -107,7 +107,7 @@ export const CaregiverDashboard: React.FC<CaregiverDashboardProps> = ({ onNaviga
                         <MobileHandoff
                            linqPhone={linqPhone}
                            tone="dark"
-                           caption="Tap below to open Messages. We've filled in a quick 'Hey RosalyCares' — just hit send."
+                           caption="Tap below to open Messages. We've filled in a quick 'Hey Rosaly' — just hit send."
                            ctaLabel="Open Messages"
                            helper="RosalyCares will reply and walk you through the rest of your setup."
                         />
@@ -115,8 +115,8 @@ export const CaregiverDashboard: React.FC<CaregiverDashboardProps> = ({ onNaviga
                         <QRHandoff
                            linqPhone={linqPhone}
                            tone="dark"
-                           caption="Scan with your phone's camera to open Messages with a quick 'Hey RosalyCares' ready to send."
-                           helper="No camera? Text the number above with the words Hey RosalyCares."
+                           caption="Scan with your phone's camera to open Messages with a quick 'Hey Rosaly' ready to send."
+                           helper="No camera? Text the number above with the words Hey Rosaly."
                         />
                      )
                   ) : (

@@ -529,7 +529,7 @@ export const createWebOnboardingSession = functions.https.onCall(async (data, co
   return {
     success:     true,
     linqPhone:   linqPhoneNumber,
-    smsBody:     "Hey RosalyCares",
+    smsBody:     "Hey Rosaly",
     expiresInMs: 30 * 60 * 1000,
   };
 });

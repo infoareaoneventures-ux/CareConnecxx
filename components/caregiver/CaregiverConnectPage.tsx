@@ -87,7 +87,7 @@ export const CaregiverConnectPage: React.FC = () => {
           <MobileHandoff
             linqPhone={linqPhone}
             tone="light"
-            caption={<>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey RosalyCares&rdquo; — just hit send.</>}
+            caption={<>Tap below to open Messages. We&rsquo;ve filled in a quick &ldquo;Hey Rosaly&rdquo; — just hit send.</>}
             ctaLabel="Send to RosalyCares"
             helper={<>RosalyCares will reply and walk you through the rest of your setup.</>}
           />
@@ -101,7 +101,7 @@ export const CaregiverConnectPage: React.FC = () => {
                 <p>Point your phone&rsquo;s camera at the code. Your Messages app will open with a note to RosalyCares — just press send.</p>
               </>
             }
-            helper={<>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey RosalyCares</span>.</>}
+            helper={<>Don&rsquo;t have a camera handy? Text the number above with the words <span className="font-semibold">Hey Rosaly</span>.</>}
           />
         )}
 

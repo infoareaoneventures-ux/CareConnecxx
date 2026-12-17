@@ -979,9 +979,10 @@ describe("web-onboarding name bridge", () => {
   const session = () => hoisted.docState.get(`agent_sessions/${PHONE}`);
   const greeting = () => (sendMessage.mock.calls.find((c) => typeof c[1] === "string")?.[1] ?? "") as string;
 
+  // The site pre-fills "Hey Rosaly" (founders, 2026-12-17); "Hey RosalyCares" from older links still works below.
   it("client with a name → the site's first question (fixed text), seeded firstName, greeted by name, account linked", async () => {
     seedWebSession({ role: "client", name: "Sarah" });
-    await handleInbound(makeEvent("Hey RosalyCares"));
+    await handleInbound(makeEvent("Hey Rosaly"));
     expect(session()?.onboardingStep).toBe("family_ask_frequency");
     expect(session()?.userId).toBe("web-uid");
     expect(session()?.onboardingData?.firstName).toBe("Sarah");
@@ -991,7 +992,7 @@ describe("web-onboarding name bridge", () => {
 
   it("care provider with a name → first real question (address), seeded FULL name, greeted by FIRST name, account linked", async () => {
     seedWebSession({ role: "caregiver", name: "Maria Lopez", firstName: "Maria", lastName: "Lopez" });
-    await handleInbound(makeEvent("Hey RosalyCares"));
+    await handleInbound(makeEvent("Hey Rosaly"));
     expect(session()?.onboardingStep).toBe("caregiver_ask_location");
     expect(session()?.onboardingData?.name).toBe("Maria Lopez");
     expect(session()?.userId).toBe("web-uid");

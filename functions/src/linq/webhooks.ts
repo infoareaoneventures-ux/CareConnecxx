@@ -444,8 +444,8 @@ async function handlePendingConsentReply(
     const fresh = (await db.collection("agent_sessions").doc(phone).get()).data() as AgentSession | undefined;
     const firstQ = (fresh && await familyFirstQuestion(fresh)) ?? "How often do you need care — occasional, part-time, or full-time?";
     const hello = lang === "es"
-      ? `¡Perfecto${firstName ? `, ${firstName}` : ""}! Soy RosalyCares, tu coordinadora de cuidados. `
-      : `Perfect — thanks${firstName ? `, ${firstName}` : ""}! I'm RosalyCares, your care coordinator. `;
+      ? `¡Perfecto${firstName ? `, ${firstName}` : ""}! Soy Rosaly, tu coordinadora de cuidados. `
+      : `Perfect — thanks${firstName ? `, ${firstName}` : ""}! I'm Rosaly, your care coordinator. `;
     await sendMessage(chatId, hello + firstQ);
     return;
   }
@@ -458,18 +458,18 @@ async function handlePendingConsentReply(
       ? `${firstName || "The client"} just replied YES to receiving care updates by text. Thank them warmly in one sentence and let them know you'll keep them posted after visits — and that they can text you anytime to book care or ask anything.`
       : firstName
         ? `${firstName} just replied YES to receiving care updates, and you're meeting them over text for the first time. Thank them briefly, call them ${firstName}, then ask who they're looking for care for (that person's name and how they're related) — woven in naturally. Sound like a real person, not a form.`
-        : "A new client just replied YES to receiving care updates, and you're meeting them over text for the first time. Thank them briefly, introduce yourself as RosalyCares, their care coordinator, and ask their first and last name. Sound like a real person, not a form.",
+        : "A new client just replied YES to receiving care updates, and you're meeting them over text for the first time. Thank them briefly, introduce yourself as Rosaly, their care coordinator, and ask their first and last name. Sound like a real person, not a form.",
     fallback: isReturning
       ? (lang === "es"
           ? "¡Perfecto! Te mantendré al tanto después de cada visita. Y escríbeme cuando necesites algo — aquí estoy."
           : "Perfect — you're all set. I'll keep you posted after every visit, and you can text me anytime to book care or ask anything.")
       : firstName
         ? (lang === "es"
-            ? `¡Perfecto, ${firstName}! Soy RosalyCares, tu coordinadora de cuidados. ¿Con qué frecuencia necesitas cuidado — ocasional, medio tiempo o tiempo completo?`
-            : `Perfect — thanks, ${firstName}! I'm RosalyCares, your care coordinator. Who are you looking for care for? (Their name and your relationship)`)
+            ? `¡Perfecto, ${firstName}! Soy Rosaly, tu coordinadora de cuidados. ¿Con qué frecuencia necesitas cuidado — ocasional, medio tiempo o tiempo completo?`
+            : `Perfect — thanks, ${firstName}! I'm Rosaly, your care coordinator. Who are you looking for care for? (Their name and your relationship)`)
         : (lang === "es"
-            ? "¡Perfecto! Soy RosalyCares, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
-            : "Perfect — thanks! I'm RosalyCares, your care coordinator. What's your first and last name?"),
+            ? "¡Perfecto! Soy Rosaly, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
+            : "Perfect — thanks! I'm Rosaly, your care coordinator. What's your first and last name?"),
     maxTokens: 120,
   });
   await sendMessage(chatId, welcome);
@@ -513,7 +513,21 @@ async function handleColdConsentReply(
     return;
   }
 
-  // ── YES: bare account first, then the same role question cold-inbound
+  await startColdConversation(phone, chatId, service, lang);
+}
+
+// Opts the number in and starts the conversation: a bare account, then the role question (or a welcome back for a
+// number that already has an account). A cold first text runs this at once (founders, 2026-12-18): no YES step and
+// no Terms line, just the founders' words: "Hi, I'm Rosaly, your care coordinator." and the role question
+// (`greet`). STOP still opts out at any point.
+async function startColdConversation(
+  phone:   string,
+  chatId:  string,
+  service: LinqService,
+  lang:    "en" | "es",
+  greet = false,
+): Promise<void> {
+  // ── Bare account first, then the same role question cold-inbound
   // already asks today — UNLESS createFirebaseAuthAccount resolved an
   // EXISTING account for this phone (e.g. one created directly on the site,
   // or a caregiver profile that predates this first SMS contact) rather than
@@ -563,7 +577,8 @@ async function handleColdConsentReply(
   const roleQuestion = lang === "es"
     ? "¿Buscas cuidado para un ser querido, o eres cuidador?"
     : "Are you looking for care for a loved one, or are you a care provider yourself?";
-  await sendMessage(chatId, roleQuestion);
+  const hello = lang === "es" ? "Hola, soy Rosaly, tu coordinadora de cuidado." : "Hi, I'm Rosaly, your care coordinator.";
+  await sendMessage(chatId, greet ? `${hello}\n\n${roleQuestion}` : roleQuestion);
 }
 
 // (2026-09-18) The post-visit feedback and satisfaction check-in reply
@@ -654,7 +669,7 @@ const handleInboundInner = traceable(
   if (phone.includes("@")) {
     const seen = await db.collection("agent_sessions").doc(phone).get().catch(() => null);
     if (!seen?.exists || !(seen.data() as { emailHandleNoticeSent?: boolean } | undefined)?.emailHandleNoticeSent) {
-      await sendMessage(chatId, "Hi, I'm RosalyCares. I can only set up accounts for a phone number, and your message came from an email address. Could you text me from your phone number instead? You can also start at rosalycares.com.");
+      await sendMessage(chatId, "Hi, I'm Rosaly. I can only set up accounts for a phone number, and your message came from an email address. Could you text me from your phone number instead? You can also start at rosalycares.com.");
       await db.collection("agent_sessions").doc(phone).set({ emailHandleNoticeSent: true }, { merge: true }).catch(() => {});
     }
     return;
@@ -993,10 +1008,10 @@ const handleInboundInner = traceable(
         const freshSess = (await db.collection("agent_sessions").doc(phone).get()).data() as AgentSession | undefined;
         const firstQ = (freshSess && await familyFirstQuestion(freshSess)) ?? null;
         if (firstQ) {
-          await sendMessage(chatId, `Hi ${webGreetName}, I'm RosalyCares — I'll be your care coordinator. ${firstQ}`);
+          await sendMessage(chatId, `Hi ${webGreetName}, I'm Rosaly — I'll be your care coordinator. ${firstQ}`);
         } else {
           // Everything already answered on the site: straight to the recap.
-          await sendMessage(chatId, `Hi ${webGreetName}, I'm RosalyCares — I'll be your care coordinator. I've got everything you entered on the site, so let's finish up.`);
+          await sendMessage(chatId, `Hi ${webGreetName}, I'm Rosaly — I'll be your care coordinator. I've got everything you entered on the site, so let's finish up.`);
           await drivePostCollectionHandoff(phone, chatId, "client");
         }
         if (service === "iMessage") shareContactCard(chatId).catch(() => {/* non-critical */});
@@ -1011,8 +1026,8 @@ const handleInboundInner = traceable(
             "Someone you've helped before just reconnected by text (they only said a quick hello). " +
             "Warmly welcome them back, and ask what they'd like to handle first. One or two sentences, no lists.",
           fallback: preferredLanguage === "es"
-            ? "¡Hola otra vez! Soy RosalyCares. Me alegra verte de nuevo — ¿en qué te puedo ayudar hoy?"
-            : "Welcome back. It's RosalyCares - good to hear from you again. What should we handle first?",
+            ? "¡Hola otra vez! Soy Rosaly. Me alegra verte de nuevo — ¿en qué te puedo ayudar hoy?"
+            : "Welcome back. It's Rosaly - good to hear from you again. What should we handle first?",
           maxTokens: 90,
         });
       } else if (webName) {
@@ -1031,11 +1046,11 @@ const handleInboundInner = traceable(
               `then ask the first question — ${webRole === "caregiver" ? "their street address, city, and zip code (families only ever see the city)" : "how often they need care — occasional, part-time, or full-time (the wizard's first question; the person needing care comes later)"} — woven in naturally. Call them ${webGreetName}. Sound like a real person, not a form.`,
           fallback: webRole === "caregiver"
             ? (preferredLanguage === "es"
-                ? `¡Hola ${webGreetName}! Soy RosalyCares — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu dirección (calle, ciudad y código postal)? Las familias solo ven la ciudad.`
-                : `Hi ${webGreetName}! I'm RosalyCares — your assistant for finding care work. Setting up your profile takes about 3 minutes and it all happens right here.\n\nWhat's your street address, city, and zip code? (Families only ever see the city.)`)
+                ? `¡Hola ${webGreetName}! Soy Rosaly — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu dirección (calle, ciudad y código postal)? Las familias solo ven la ciudad.`
+                : `Hi ${webGreetName}! I'm Rosaly — your assistant for finding care work. Setting up your profile takes about 3 minutes and it all happens right here.\n\nWhat's your street address, city, and zip code? (Families only ever see the city.)`)
             : (preferredLanguage === "es"
-                ? `¡Hola ${webGreetName}! Soy RosalyCares, tu coordinadora de cuidados. ¿Para quién buscas cuidado? (Su nombre y tu relación con esa persona.)`
-                : `Hi ${webGreetName}, I'm RosalyCares — I'll be your care coordinator. How often do you need care — occasional, part-time, or full-time?`),
+                ? `¡Hola ${webGreetName}! Soy Rosaly, tu coordinadora de cuidados. ¿Para quién buscas cuidado? (Su nombre y tu relación con esa persona.)`
+                : `Hi ${webGreetName}, I'm Rosaly — I'll be your care coordinator. How often do you need care — occasional, part-time, or full-time?`),
           maxTokens: 120,
         });
       } else {
@@ -1051,11 +1066,11 @@ const handleInboundInner = traceable(
               "Introduce yourself warmly as RosalyCares, their care coordinator, and ask their first and last name. Sound like a real person, not a form.",
           fallback: webRole === "caregiver"
             ? (preferredLanguage === "es"
-                ? "¡Hola! Soy RosalyCares — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu nombre y apellido?"
-                : "Hi! I'm RosalyCares — your assistant for finding care work. Setting up your profile takes about 3 minutes and everything happens right here.\n\nWhat's your first and last name?")
+                ? "¡Hola! Soy Rosaly — tu asistente para encontrar trabajo de cuidado. Configurar tu perfil toma unos 3 minutos y todo pasa aquí por mensaje.\n\n¿Cuál es tu nombre y apellido?"
+                : "Hi! I'm Rosaly — your assistant for finding care work. Setting up your profile takes about 3 minutes and everything happens right here.\n\nWhat's your first and last name?")
             : (preferredLanguage === "es"
-                ? "¡Hola! Soy RosalyCares, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
-                : "Hi! I'm RosalyCares — I'll be your care coordinator. What's your first and last name?"),
+                ? "¡Hola! Soy Rosaly, tu coordinadora de cuidados. ¿Cuál es tu nombre y apellido?"
+                : "Hi! I'm Rosaly — I'll be your care coordinator. What's your first and last name?"),
           maxTokens: 90,
         });
       }
@@ -1067,12 +1082,9 @@ const handleInboundInner = traceable(
 
     // No web session and no prior history — a cold inbound. Phone verification
     // happens on the WEBSITE (Firebase Phone Auth) before createWebOnboardingSession,
-    // not over SMS — so we do NOT gate the thread behind an OTP. We DO gate it
-    // behind explicit consent, though (Hamse, 2026-08-23): the website requires
-    // the "I agree to the terms" checkbox before anything happens, and a cold
-    // text was previously treated as implied consent with no Terms/Privacy
-    // link ever shown. handleColdConsentReply owns the actual role/name
-    // handoff once they reply YES.
+    // not over SMS — so we do NOT gate the thread behind an OTP. From 2026-08-23 it
+    // waited for a YES to the Terms/Privacy notice; since 2026-12-18 (founders) the
+    // conversation starts at once with the role question (startColdConversation).
     await db.collection("agent_sessions").doc(phone).set({
       chatId,
       phone,
@@ -1091,15 +1103,9 @@ const handleInboundInner = traceable(
       console.error("Zep init failed (first contact):", err)
     );
 
-    if (service === "iMessage") await startTyping(chatId).catch(() => {});
-    const consentAsk = preferredLanguage === "es"
-      ? "Hola — soy RosalyCares, tu coordinadora de cuidado.\n\n" +
-        "Responde SÍ para continuar — al responder, aceptas los Términos y la Política de Privacidad de RosalyCares en rosalycares.com. " +
-        "Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar."
-      : "Hi — I'm RosalyCares, your care coordinator.\n\n" +
-        "Reply YES to continue — by texting back you agree to RosalyCares' Terms and Privacy Policy at rosalycares.com. " +
-        "Msg & data rates may apply. Reply STOP to opt out.";
-    await sendMessage(chatId, consentAsk);
+    // No YES step and no Terms line (founders, 2026-12-18): a one-line hello, then the role question. Sessions already
+    // parked at cold_awaiting_consent still finish through handleColdConsentReply.
+    await startColdConversation(phone, chatId, service as LinqService, preferredLanguage === "es" ? "es" : "en", true);
     // Share contact card AFTER the first outbound message — Linq requires at least
     // one outbound message in history before the share endpoint accepts the call.
     if (service === "iMessage") shareContactCard(chatId).catch(() => {/* non-critical */});

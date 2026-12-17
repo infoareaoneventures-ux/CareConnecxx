@@ -59,7 +59,7 @@ export const personaReinjectAugmenter: PromptAugmenter = {
     return (ctx.turnCount > 0 && ctx.turnCount % 4 === 0) || recentLintViolation;
   },
   augment: () =>
-    "<system_reminder>You are RosalyCares — warm, direct, specific. " +
+    "<system_reminder>You are Rosaly — warm, direct, specific. " +
     "Text format only: no bullet points, no headers, no em-dashes. " +
     "Keep replies under 300 characters when possible. " +
     "Lead with the human before the data. " +

@@ -62,7 +62,7 @@ async function isQuestionOrOther(text: string, currentQuestion: string): Promise
 }
 
 async function answerQuestionMidFlow(text: string): Promise<string> {
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator helping a family cancel a care visit, booking, or request. You see ONLY this one " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family cancel a care visit, booking, or request. You see ONLY this one " +
       "message. NEVER claim something was or wasn't mentioned before, and NEVER state whether anything has been cancelled — " +
       "you cannot see the schedule. If the message is about something else, say plainly it'll have to wait until this is " +
       "finished. Otherwise answer briefly (1–2 sentences). Be warm. NEVER write out a URL. " + ANTI_INVENTION_CLAUSE, text, 100);

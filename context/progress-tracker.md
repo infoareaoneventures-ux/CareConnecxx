@@ -2,6 +2,19 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-18 — The assistant is "Rosaly" (NOT DEPLOYED — functions)
+
+- **Founders:** the assistant introduces itself as Rosaly everywhere ("Hi, I'm Rosaly, your care coordinator"), not RosalyCares. The company, the website, page titles, links and the "RosalyCares:" prefix on notices stay RosalyCares.
+- **Changed (functions only, 62 lines in 26 files):** every fixed introduction, EN + ES ("I'm / Soy / It's / this is Rosaly": web-signup greetings, returning-user welcomes, the identity-code text, the admin-assist consent ask, capability lists, the out-of-area reply, the link-card fallback, `userCreated` consent ask), and every prompt's "You are Rosaly" / "named Rosaly" / "never refer to yourself as "Rosaly" in the third person". `CARE_PROVIDER_TERM_RULE` (appended to every user-facing prompt) now also says "Your name is Rosaly … RosalyCares is the company and the website", so model-written replies use the name too.
+- Guard: `functions/src/__tests__/assistantName.test.ts` (no source line names the assistant RosalyCares; the rule carries the name). CLAUDE.md's brand paragraph updated.
+
+## 2026-12-18 — No "Reply YES" step for a first text (NOT DEPLOYED — functions)
+
+- **Founders (screenshot):** a family who texts "Hey Rosaly" first had to reply YES to a Terms message before anything happened. Remove that step.
+- **Now** (`linq/webhooks.ts`): a first text from an unknown number gets ONE reply in the founder's words, "Hi, I'm Rosaly, your care coordinator." then the role question ("Are you looking for care for a loved one, or are you a care provider yourself?"), and the number is opted in at once (`startColdConversation`, shared with the old YES path). The founder asked for the Terms/Privacy/STOP line to be removed completely, so a texting family is no longer shown the Terms link or the STOP instruction over text. A number that already has an account gets its welcome back. STOP still opts out at any point. Sessions already parked at `cold_awaiting_consent` finish through the old reply handler.
+- Web-signup families (the site's checkbox, then the texted consent ask from `onUserCreated`) are unchanged.
+- Tests: `handleInbound.routing.test.ts` (first reply = the hello + the role question; the next text answers the role question; STOP right after still opts out).
+
 ## 2026-12-18 — Blog restored as it was (NOT DEPLOYED — hosting)
 
 - **Founders' decision:** bring back the blog removed on 2026-10-12 (e7fecbe8) exactly as it was; they will edit the articles later. Restored from git: `components/pages/BlogPage.tsx` (`/blog`, `/blog/:slug`), `utils/blogData.ts` (the five articles), `components/landing/BlogSection.tsx` ("Senior care guides", three cards, back on the landing page after the questions section), the six sitemap entries.

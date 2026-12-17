@@ -115,7 +115,7 @@ async function answerQuestionMidFlow(text: string, caregiverName: string): Promi
   // message, never the rest of the conversation — including anything Evia
   // herself said earlier. Must never claim something was/wasn't mentioned
   // before, and must not force an out-of-scope question into interview terms.
-  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a care coordinator helping a family set up an interview with a care provider named " +
+  const answer = await flowAnswerCall(CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a care coordinator helping a family set up an interview with a care provider named " +
       `${caregiverName}. You see ONLY this one message, not the rest of the conversation — including anything ` +
       "RosalyCares herself said earlier. NEVER claim something was or wasn't mentioned before; you cannot know that. " +
       "If the message is clearly about something OTHER than finishing this interview request — a different topic " +

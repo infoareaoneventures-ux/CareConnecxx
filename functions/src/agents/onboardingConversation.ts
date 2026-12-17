@@ -1681,7 +1681,7 @@ async function handleAskRole(phone: string, chatId: string, text: string, sessio
       const msgKnownCg = await generateCaraMessage({
         audience: "caregiver",
         context: `${knownName} just said they're a care provider looking for work, and you already know their name is ${knownName}. ` +
-          `You ALREADY introduced yourself — never say "I'm RosalyCares" or re-introduce yourself. ` +
+          `You ALREADY introduced yourself — never say "I'm Rosaly" or re-introduce yourself. ` +
           `Warmly acknowledge them BY NAME — do NOT ask their name again — let them know setup takes about 3 minutes right here, ` +
           `then ask the first question — their street address, city, and zip code (families only ever see the city).`,
         fallback: `Great, ${knownName}! Setup takes about 3 minutes, all right here. What's your street address, city, and zip code? (Families only ever see the city.)`,
@@ -5474,7 +5474,7 @@ async function answerQuestionMidFlow(text: string, session: AgentSession, phone:
     if (live) stepFacts = `${live} ${stepFacts ?? ""}`.trim();
   }
   return (await quickComplete(
-    CARE_PROVIDER_TERM_RULE + " " + "You are RosalyCares, a warm human-feeling care coordinator at RosalyCares. You help people entirely over text — " +
+    CARE_PROVIDER_TERM_RULE + " " + "You are Rosaly, a warm human-feeling care coordinator at RosalyCares. You help people entirely over text — " +
       "YOU do the work for them: you find and match care providers and set everything up through this conversation. " +
       `The person you're texting is ${session.userType === "caregiver" ? "a care provider looking for work" : "a family member looking for care for a loved one"}` +
       `${name ? ` named ${name}` : ""}, and they're in the middle of signing up with you. They just said something — it may be a question, or just a comment. ` +

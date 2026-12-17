@@ -519,7 +519,8 @@ describe("pending TCPA consent (optedIn:false, web-signup auth trigger)", () => 
 });
 
 // A truly cold text — no agent_sessions doc, no web_onboarding_sessions bridge
-// — now gates behind explicit consent (Terms/Privacy + SMS) before anything
+// — starts at once since 2026-12-18 (the tests below the first three cover sessions
+// already parked at the old YES step). Before that it gated behind explicit consent (Terms/Privacy + SMS) before anything
 // else happens, mirroring the website's "I agree to the terms" checkbox.
 // Role is never known at this point, so YES hands off to ask_role rather than
 // assuming a role the way the web-signup consent handler does.
@@ -536,18 +537,34 @@ describe("cold inbound (no prior session) — consent gate", () => {
     });
   }
 
-  it("a truly cold text gets a consent ask, not the role question", async () => {
-    await handleInbound(makeEvent("Hey"));
+  // Founders, 2026-12-18: no YES step and no Terms line. The first reply is their hello and the role question, and
+  // the number is opted in at once.
+  it("a truly cold text gets ONE reply: the hello and the role question, no YES and no Terms line", async () => {
+    await handleInbound(makeEvent("Hey Rosaly"));
     expect(hoisted.docState.get(`agent_sessions/${PHONE}`)).toMatchObject({
-      optedIn:        false,
-      onboardingStep: "cold_awaiting_consent",
+      optedIn:        true,
+      onboardingStep: "ask_role",
     });
     expect(sendMessage).toHaveBeenCalledTimes(1);
     const sent = String(sendMessage.mock.calls[0][1]);
-    expect(sent).toContain("rosalycares.com");
-    expect(sent).not.toContain("care provider yourself");
+    expect(sent).toBe("Hi, I'm Rosaly, your care coordinator.\n\nAre you looking for care for a loved one, or are you a care provider yourself?");
     expect(classifyIntentDetailed).not.toHaveBeenCalled();
     expect(runQaAgent).not.toHaveBeenCalled();
+  });
+
+  it("the next text answers the role question (no consent reply in between)", async () => {
+    await handleInbound(makeEvent("Hey Rosaly"));
+    sendMessage.mockClear();
+    parseWithClaude.mockClear();
+    await handleInbound(makeEvent("Care for my mom"));
+    expect(hoisted.docState.get(`agent_sessions/${PHONE}`)?.onboardingStep).not.toBe("cold_awaiting_consent");
+    expect(optOutPhoneNumber).not.toHaveBeenCalled();
+  });
+
+  it("STOP right after the first reply still opts out", async () => {
+    await handleInbound(makeEvent("Hey Rosaly"));
+    await handleInbound(makeEvent("STOP"));
+    expect(optOutPhoneNumber).toHaveBeenCalledWith(PHONE);
   });
 
   it("YES opts in and asks role (not a hardcoded client assumption)", async () => {
@@ -986,7 +1003,7 @@ describe("web-onboarding name bridge", () => {
     expect(session()?.onboardingStep).toBe("family_ask_frequency");
     expect(session()?.userId).toBe("web-uid");
     expect(session()?.onboardingData?.firstName).toBe("Sarah");
-    expect(greeting()).toContain("Hi Sarah, I'm RosalyCares");
+    expect(greeting()).toContain("Hi Sarah, I'm Rosaly");
     expect(greeting()).toContain("How often do you need care");
   });
 

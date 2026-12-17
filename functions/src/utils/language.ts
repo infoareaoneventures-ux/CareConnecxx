@@ -69,8 +69,8 @@ export const t = {
   // addendum). Counsel to revisit.
   otp_greeting: (code: string, lang: Language): string =>
     lang === "es"
-      ? `Hola — soy RosalyCares, tu coordinadora de cuidado.\n\nPrimero un control de seguridad: por favor responde con el código ${code} para confirmar que eres tú en este número.`
-      : `Hi — I'm RosalyCares, your care coordinator.\n\nQuick security check first: please reply with the code ${code} so I know it's really you on this number.`,
+      ? `Hola — soy Rosaly, tu coordinadora de cuidado.\n\nPrimero un control de seguridad: por favor responde con el código ${code} para confirmar que eres tú en este número.`
+      : `Hi — I'm Rosaly, your care coordinator.\n\nQuick security check first: please reply with the code ${code} so I know it's really you on this number.`,
 
   otp_verified_role_question: (lang: Language): string =>
     lang === "es"

@@ -16,6 +16,7 @@ import { HowItWorksSection } from './landing/HowItWorksSection';
 import { TrustSafetySection } from './landing/TrustSafetySection';
 import { QuestionsSection } from './landing/QuestionsSection';
 import { ServicesSection } from './landing/ServicesSection';
+import { BlogSection } from './landing/BlogSection';
 import { Footer } from './landing/Footer';
 import { SiteHeader } from './landing/SiteHeader';
 
@@ -54,6 +55,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
             <TrustSafetySection onNavigate={onNavigate} />
             <ServicesSection onNavigate={onNavigate} />
             <QuestionsSection />
+            <BlogSection />
             <Footer />
          </main>
       </div>

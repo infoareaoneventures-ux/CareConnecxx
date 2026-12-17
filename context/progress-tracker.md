@@ -2,6 +2,13 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
+## 2026-12-18 — Blog restored as it was (NOT DEPLOYED — hosting)
+
+- **Founders' decision:** bring back the blog removed on 2026-10-12 (e7fecbe8) exactly as it was; they will edit the articles later. Restored from git: `components/pages/BlogPage.tsx` (`/blog`, `/blog/:slug`), `utils/blogData.ts` (the five articles), `components/landing/BlogSection.tsx` ("Senior care guides", three cards, back on the landing page after the questions section), the six sitemap entries.
+- **Changed from the old files only where the brand rules require it:** "Evia" → "RosalyCares" and eviacares.com → rosalycares.com; the footer call matches the current `<Footer />`. Article text, figures and wording are otherwise untouched (unsourced price figures, "caregiver" wording and the old $29 membership mention are still in them — the founders' to update).
+- **Admin posts:** `BlogPage` also lists posts published from the admin Blog Manager (`blog_posts`), but `firestore.rules` has no `blog_posts` rule (deny-all), so today only the five built-in articles show and the Blog Manager cannot save.
+- `tests/publicCopyWording.test.ts`: the blog left the "stays removed" lists; a new check keeps its routes, files, landing section and sitemap entries.
+
 ## 2026-12-17 — Landing page hero copy + "Hey Rosaly" (NOT DEPLOYED — hosting + functions)
 
 - **Founders' copy:** the hero now reads "Finding care for your loved one just got easier." / "Tell Rosaly what your family needs. Meet background-checked local care providers, interview them by video and book care that fits your schedule." / "No app to download. Start with a text." (`components/landing/HeroSection.tsx`; the old "Start by text message. No app to install." pill is gone so it isn't said twice). Their other headline option was "Finding care for Mom or Dad just got easier."

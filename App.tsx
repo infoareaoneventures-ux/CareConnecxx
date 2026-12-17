@@ -51,6 +51,7 @@ const BgcheckConsentPage  = lazy(() => import('./components/pages/BgcheckConsent
 const GenericSuccessPage  = lazy(() => import('./components/pages/GenericSuccessPage'));
 const AccountDeletedPage  = lazy(() => import('./components/pages/AccountDeletedPage'));
 const TermsOfServicePage  = lazy(() => import('./components/pages/TermsOfServicePage'));
+const BlogPage            = lazy(() => import('./components/pages/BlogPage').then(module => ({ default: module.BlogPage })));
 const PrivacyPolicyPage   = lazy(() => import('./components/pages/PrivacyPolicyPage'));
 const RequestAccountRecoveryPage = lazy(() => import('./components/pages/RequestAccountRecoveryPage'));
 const VerifyPhoneChangePage      = lazy(() => import('./components/pages/VerifyPhoneChangePage'));
@@ -443,6 +444,8 @@ const AppContent: React.FC = () => {
           <Route path="/admin" element={<AdminRoute element={<AdminView onBack={() => navigate('/')} />} />} />
           <Route path="/admin/audit" element={<AdminRoute element={<AuditDashboard />} />} />
           <Route path="/terms" element={<TermsOfServicePage />} />
+          <Route path="/blog" element={<BlogPage onNavigate={handleNavigation} />} />
+          <Route path="/blog/:slug" element={<BlogPage onNavigate={handleNavigation} />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/stripe/callback" element={<StripeCallback onNavigate={handleNavigation} />} />
           <Route path="/payment/success" element={<PaymentSuccess onNavigate={handleNavigation} />} />

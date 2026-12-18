@@ -11,7 +11,9 @@ export async function ensureCardOnFile(returnPath: string = '/client/posts'): Pr
   if (getActingContext()) return true;
   let hasCard = true;
   try {
-    hasCard = (await getClientPaymentMethodStatus()).hasCard;
+    const status = await getClientPaymentMethodStatus();
+    // A test account an admin marked "no card needed" books without one (same rule as the text booking).
+    hasCard = status.hasCard || status.noCardNeeded === true;
   } catch (e) {
     // A failed check must not stop a booking (the visit payment path still reports a missing card).
     reportError(e, { where: 'ensureCardOnFile: status check' });

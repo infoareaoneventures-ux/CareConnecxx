@@ -1989,11 +1989,14 @@ async function handleBkConfirm(
   }
 }
 
-/** True (and the family is told how to add a card) when there is no card on file. A failed check lets the booking through. */
+/** True (and the family is told how to add a card) when there is no card on file. A failed check, or a test account
+ * an admin marked "no card needed" (`users/{uid}.noCardNeeded`), lets the booking through. */
 export async function holdForCard(chatId: string, clientId: string, caregiverName: string): Promise<boolean> {
   let hasCard = true;
   try {
-    const { getPaymentMethodStatusFor } = await import("../stripe");
+    const { getPaymentMethodStatusFor, noCardNeededFor } = await import("../stripe");
+    // A test account an admin marked "no card needed" books without one.
+    if (await noCardNeededFor(clientId)) return false;
     hasCard = (await getPaymentMethodStatusFor(clientId)).hasCard;
   } catch (err) {
     console.warn("[bookingFlow] card check failed; sending anyway", err instanceof Error ? err.message : err);

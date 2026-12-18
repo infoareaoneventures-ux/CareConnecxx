@@ -94,9 +94,10 @@ vi.mock("../flowModelCall", () => {
 });
 const sendBookingRequest = vi.fn(async (_input: any, _opts: any): Promise<any> => ({ ok: true, bookingRequestId: "br-new" }));
 // A card is on file unless a test says otherwise (holdForCard reads Stripe).
-const cardState = vi.hoisted(() => ({ hasCard: true }));
+const cardState = vi.hoisted(() => ({ hasCard: true, noCardNeeded: false }));
 vi.mock("../../stripe", () => ({
   getPaymentMethodStatusFor: async () => ({ hasCard: cardState.hasCard }),
+  noCardNeededFor: async () => cardState.noCardNeeded,
   createCardSetupUrlFor: async () => "https://pay.example/setup",
 }));
 vi.mock("../bookingSend", () => ({ sendBookingRequest: (input: unknown, opts: unknown) => sendBookingRequest(input, opts) }));
@@ -1022,6 +1023,24 @@ describe("bk_confirm", () => {
       expect(hoisted.docState.get(`agent_sessions/${PHONE}`)?.bookingFlowStep).toBe("bk_confirm");
     } finally {
       cardState.hasCard = true;
+    }
+  });
+
+  it("sends the request with no card when an admin marked the test account \"no card needed\"", async () => {
+    cardState.hasCard = false;
+    cardState.noCardNeeded = true;
+    try {
+      hoisted.docState.set(`agent_sessions/${PHONE}`, { bookingFlowStep: "bk_confirm", bookingFlowData: CONFIRM_DATA });
+      modelReplies(JSON.stringify({ action: "confirm" }));
+
+      await handleBookingFlowStep(PHONE, CHAT, "yes send it", session({ bookingFlowStep: "bk_confirm", bookingFlowData: CONFIRM_DATA }));
+
+      expect(sendBookingRequest).toHaveBeenCalledTimes(1);
+      const all = sendMessage.mock.calls.map((c) => String(c[1])).join("\n");
+      expect(all).not.toContain("card on file");
+    } finally {
+      cardState.hasCard = true;
+      cardState.noCardNeeded = false;
     }
   });
 

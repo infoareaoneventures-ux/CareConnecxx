@@ -31,6 +31,8 @@ interface ClientRow extends AdminUser {
   subscriptionActive?: boolean;
   membershipStatus?: string;
   membershipPaid?: boolean;
+  /** Test accounts only: booking requests go out with no card on file. */
+  noCardNeeded?: boolean;
   approvedBy?: string;
   // intake fields merged from clientIntakes/{uid}
   intakeStatus?: string;
@@ -322,6 +324,17 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
       if (approve) await advanceClientOnboarding('payment');
       showToast(`Membership ${approve ? 'approved' : 'revoked'}`, 'success');
     } catch { showToast('Failed to update membership status', 'error'); }
+  };
+
+  // Test accounts only (founders, 2026-12-18): booking requests go out with no card on file.
+  // Visits on such an account can't be charged, so never use it for a real family.
+  const handleNoCardNeeded = async (on: boolean) => {
+    if (!selected) return;
+    try {
+      await adminService.updateClient(selected.uid, { noCardNeeded: on } as any);
+      patch({ noCardNeeded: on });
+      showToast(on ? 'Test account: no card needed to book' : 'Card required to book', 'success');
+    } catch { showToast('Failed to update the card setting', 'error'); }
   };
 
   const patch = (updates: Partial<ClientRow>) => {
@@ -618,6 +631,33 @@ export const AdminClientManager: React.FC<{ initialUid?: string; initialPanel?: 
                           }`}
                         >
                           Revoked
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-700" title="Test accounts only. Visits on this account can't be charged.">
+                        Card before booking
+                      </span>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleNoCardNeeded(false)}
+                          className={`text-xs px-3 py-1 rounded-lg font-medium border transition-colors ${
+                            !selected.noCardNeeded
+                              ? 'bg-green-100 text-green-700 border-green-200'
+                              : 'bg-white text-slate-500 border-slate-200 hover:bg-green-50'
+                          }`}
+                        >
+                          Required
+                        </button>
+                        <button
+                          onClick={() => handleNoCardNeeded(true)}
+                          className={`text-xs px-3 py-1 rounded-lg font-medium border transition-colors ${
+                            selected.noCardNeeded
+                              ? 'bg-amber-100 text-amber-700 border-amber-200'
+                              : 'bg-white text-slate-500 border-slate-200 hover:bg-amber-50'
+                          }`}
+                        >
+                          Not needed (test)
                         </button>
                       </div>
                     </div>

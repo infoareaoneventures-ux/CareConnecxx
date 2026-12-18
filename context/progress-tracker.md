@@ -2,32 +2,51 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
-## 2026-12-18 — The assistant is "Rosaly" (NOT DEPLOYED — functions)
+## 2026-12-18 — "No card needed" switch for test accounts (NOT DEPLOYED; needs functions + hosting + firestore rules)
+- Founders: a test family approved through admin (identity + membership) has no card saved with Stripe, so a booking request stopped at "I need a card on file". Families who pay the membership through Stripe Checkout already have the card saved, so they never see that step.
+- Admin → client → Field Overrides gains "Card before booking: Required / Not needed (test)", which writes `users/{uid}.noCardNeeded`. Only an admin can set it (`firestore.rules` blocks it on the owner's create and update).
+- `noCardNeededFor(uid)` (`functions/src/stripe.ts`). Rosaly's `holdForCard` lets the request through when it is set. `v1-getPaymentMethodStatus` returns `noCardNeeded`, and the site's `ensureCardOnFile` (Send Booking) does the same.
+- Visits on such an account can't be charged (the usual failed-payment text goes out). Test accounts only.
+- Test: bookingFlow "sends the request with no card when an admin marked the test account". Full suite 491 files / 6131 passed.
+
+## 2026-12-18 — Functions deploy (from main e2302cfe)
+
+- `./node_modules/.bin/firebase deploy --only functions --non-interactive` → "Deploy complete!", 153 updated + 1 created (`v1-onCarePlanConfirmedAutoPost`), Failed: 0 (quota retries all finished). After: 154 `v1-` functions; the 7 legacy non-v1 functions untouched. Stripe live check passed first.
+- A first attempt with `--force` was stopped before it did anything (that flag would have confirmed deleting the 7 legacy functions); never use it.
+- **Email, until Resend verifies rosalycares.com:** `functions/.env` has `RESEND_FROM_EMAIL=support@eviacares.com` and `ADMIN_EMAIL=support@eviacares.com` (verified sender; alerts to the existing inbox). When the founder has verified rosalycares.com in Resend and the support@rosalycares.com mailbox exists: change both to support@rosalycares.com and redeploy functions. Until the mailbox exists, mail to support@rosalycares.com (the address Rosaly gives) bounces.
+- Not done: families who already had identity + membership + care plan done before this deploy (Samira) have no automatic post; the rule runs only when one of the three changes.
+
+## 2026-12-18 — Site deploy (hosting only, from main e2302cfe)
+
+- `./node_modules/.bin/firebase deploy --only hosting` → "Deploy complete!"; `index-4Y8Mcgtk.js` served on www.rosalycares.com, www.eviacares.com and careconnex-d4c8b.web.app. Checked live: the new hero ("just got easier"), "Hey Rosaly" pre-fill, "Senior care guides" on the landing page, `/blog/dementia-care-guide` 200, six blog entries in the sitemap, no "Hey RosalyCares" in the bundle.
+- Out with it: rosalycares.com links/canonical/sitemap, the blog, the hero copy, "Hey Rosaly", and the dashboard WITHOUT the "Post this job" card. Functions are NOT deployed (Resend must verify rosalycares.com first), so the server-side auto-post, the "Rosaly" name, the shorter first text and the rosalycares.com email sender are not live yet.
+
+## 2026-12-18 — The assistant is "Rosaly" (DEPLOYED 2026-12-18, functions)
 
 - **Founders:** the assistant introduces itself as Rosaly everywhere ("Hi, I'm Rosaly, your care coordinator"), not RosalyCares. The company, the website, page titles, links and the "RosalyCares:" prefix on notices stay RosalyCares.
 - **Changed (functions only, 62 lines in 26 files):** every fixed introduction, EN + ES ("I'm / Soy / It's / this is Rosaly": web-signup greetings, returning-user welcomes, the identity-code text, the admin-assist consent ask, capability lists, the out-of-area reply, the link-card fallback, `userCreated` consent ask), and every prompt's "You are Rosaly" / "named Rosaly" / "never refer to yourself as "Rosaly" in the third person". `CARE_PROVIDER_TERM_RULE` (appended to every user-facing prompt) now also says "Your name is Rosaly … RosalyCares is the company and the website", so model-written replies use the name too.
 - Guard: `functions/src/__tests__/assistantName.test.ts` (no source line names the assistant RosalyCares; the rule carries the name). CLAUDE.md's brand paragraph updated.
 
-## 2026-12-18 — No "Reply YES" step for a first text (NOT DEPLOYED — functions)
+## 2026-12-18 — No "Reply YES" step for a first text (DEPLOYED 2026-12-18, functions)
 
 - **Founders (screenshot):** a family who texts "Hey Rosaly" first had to reply YES to a Terms message before anything happened. Remove that step.
 - **Now** (`linq/webhooks.ts`): a first text from an unknown number gets ONE reply in the founder's words, "Hi, I'm Rosaly, your care coordinator." then the role question ("Are you looking for care for a loved one, or are you a care provider yourself?"), and the number is opted in at once (`startColdConversation`, shared with the old YES path). The founder asked for the Terms/Privacy/STOP line to be removed completely, so a texting family is no longer shown the Terms link or the STOP instruction over text. A number that already has an account gets its welcome back. STOP still opts out at any point. Sessions already parked at `cold_awaiting_consent` finish through the old reply handler.
 - Web-signup families (the site's checkbox, then the texted consent ask from `onUserCreated`) are unchanged.
 - Tests: `handleInbound.routing.test.ts` (first reply = the hello + the role question; the next text answers the role question; STOP right after still opts out).
 
-## 2026-12-18 — Blog restored as it was (NOT DEPLOYED — hosting)
+## 2026-12-18 — Blog restored as it was (DEPLOYED 2026-12-18, hosting)
 
 - **Founders' decision:** bring back the blog removed on 2026-10-12 (e7fecbe8) exactly as it was; they will edit the articles later. Restored from git: `components/pages/BlogPage.tsx` (`/blog`, `/blog/:slug`), `utils/blogData.ts` (the five articles), `components/landing/BlogSection.tsx` ("Senior care guides", three cards, back on the landing page after the questions section), the six sitemap entries.
 - **Changed from the old files only where the brand rules require it:** "Evia" → "RosalyCares" and eviacares.com → rosalycares.com; the footer call matches the current `<Footer />`. Article text, figures and wording are otherwise untouched (unsourced price figures, "caregiver" wording and the old $29 membership mention are still in them — the founders' to update).
 - **Admin posts:** `BlogPage` also lists posts published from the admin Blog Manager (`blog_posts`), but `firestore.rules` has no `blog_posts` rule (deny-all), so today only the five built-in articles show and the Blog Manager cannot save.
 - `tests/publicCopyWording.test.ts`: the blog left the "stays removed" lists; a new check keeps its routes, files, landing section and sitemap entries.
 
-## 2026-12-17 — Landing page hero copy + "Hey Rosaly" (NOT DEPLOYED — hosting + functions)
+## 2026-12-17 — Landing page hero copy + "Hey Rosaly" (DEPLOYED 2026-12-18, site + functions)
 
 - **Founders' copy:** the hero now reads "Finding care for your loved one just got easier." / "Tell Rosaly what your family needs. Meet background-checked local care providers, interview them by video and book care that fits your schedule." / "No app to download. Start with a text." (`components/landing/HeroSection.tsx`; the old "Start by text message. No app to install." pill is gone so it isn't said twice). Their other headline option was "Finding care for Mom or Dad just got easier."
 - **The pre-filled first text is "Hey Rosaly"** (was "Hey RosalyCares"): `smsLink.ts SMS_BODY`, the hero's phone preview, every "tap below / scan / text the words" caption, and the `v1-` web-to-text bridge's `smsBody` (functions). Over text, "Hey Rosaly" was already a greeting (`frustrationSignals.ts GREETING_RE`); "Hey RosalyCares" from older links still works.
 
-## 2026-12-17 — First job posted on its own again (NOT DEPLOYED — functions + hosting)
+## 2026-12-17 — First job posted on its own again (DEPLOYED 2026-12-18, site + functions)
 
 - **Founders (live 2026-12-17):** Samira verified and paid, got "your membership is active", and her job was not posted; the dashboard showed "Your job isn't posted yet" with a Post this job button. They want the old behaviour: once membership is paid, identity is cleared and the care plan is confirmed, the job is posted, from either side.
 - **Why it stopped:** on 2026-11-09 (review fix "Looks good publishes a job post without saying so") the site's automatic post became the Post this job button. By text the job was posted only at the end of the texted payment step, so a family who paid any other way had nothing posted.
@@ -35,7 +54,7 @@
 - **Site:** the Post this job / Not yet card is removed from the dashboard (`WhatsNext.tsx`).
 - **Not covered:** families who already met all three before the deploy (Samira) get nothing until one of the three changes; post theirs from the dashboard's Post a job, or run the rule for them once after the deploy.
 
-## 2026-12-17 — Domain and email moved to rosalycares.com (NOT DEPLOYED — hosting + functions)
+## 2026-12-17 — Domain and email moved to rosalycares.com (DEPLOYED 2026-12-18, site + functions; email sender still eviacares.com until Resend verifies rosalycares.com)
 
 - Every link, canonical URL, sitemap, robots, texted address, email footer and legal page now says rosalycares.com; `APP_URL` and `CARA_AVATAR_URL` in `functions/.env` too. `eviacares.com` still serves the same site (old links keep working) and stays in the Storage CORS list and the link-card host list.
 - Email addresses moved to support@rosalycares.com (sender, `ADMIN_EMAIL`, every address in copy). **Before the functions deploy:** rosalycares.com must be verified in Resend (today only eviacares.com is), or every email fails; the support@rosalycares.com mailbox must exist (no MX record yet), or admin alerts go nowhere.

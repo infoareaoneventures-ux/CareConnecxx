@@ -310,6 +310,8 @@ export interface PaymentMethodStatus {
   hasCard: boolean;
   brand?: string | null;
   last4?: string | null;
+  /** Test account an admin marked "no card needed": booking requests go out with no card. */
+  noCardNeeded?: boolean;
 }
 
 // Live check against Stripe — NOT the same as customers/{uid}.stripeCustomerId

@@ -1128,12 +1128,26 @@ export async function getPaymentMethodStatusFor(userId: string): Promise<{ hasCa
   };
 }
 
+/**
+ * Test accounts only (founders, 2026-12-18): an admin sets `users/{uid}.noCardNeeded` so a booking request
+ * goes out with no card on file. Only an admin can set it (firestore.rules). Visits on such an account
+ * cannot be charged: the visit payment fails as it does for any family with no card.
+ */
+export async function noCardNeededFor(userId: string): Promise<boolean> {
+  const snap = await admin.firestore().collection('users').doc(userId).get();
+  return snap.data()?.noCardNeeded === true;
+}
+
 export const getPaymentMethodStatus = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated');
   }
   try {
-    return await getPaymentMethodStatusFor(context.auth.uid);
+    const [status, noCardNeeded] = await Promise.all([
+      getPaymentMethodStatusFor(context.auth.uid),
+      noCardNeededFor(context.auth.uid),
+    ]);
+    return { ...status, noCardNeeded };
   } catch (error) {
     console.error('Error getting payment method status:', error);
     throw new functions.https.HttpsError('internal', 'Failed to get payment method status');

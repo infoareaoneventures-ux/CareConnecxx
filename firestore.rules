@@ -150,7 +150,7 @@ service cloud.firestore {
           'verified', 'verificationStatus', 'totalEarnings',
           'identityCheckStatus', 'stripeIdentityVerificationId', 'identityVerifiedAt',
           'membershipStatus', 'subscriptionActive', 'subscriptionId',
-          'stripeCustomerId', 'referralCredit',
+          'stripeCustomerId', 'referralCredit', 'noCardNeeded',
         ])
       );
       // Owners may update most fields, but privilege fields (isAdmin/userType/
@@ -177,6 +177,8 @@ service cloud.firestore {
           'subscriptionId',
           'stripeCustomerId',
           'referralCredit',
+          // Test accounts only: set by an admin, lets a booking go out with no card (2026-12-18).
+          'noCardNeeded',
         ])
       );
       allow delete: if isAdmin();

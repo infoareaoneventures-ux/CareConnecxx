@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const rules = fs.readFileSync(path.join(process.cwd(), "firestore.rules"), "utf8");
+// firestore.rules is committed with CRLF; the slices below match on LF, so normalize once (2026-12-26).
+const rules = fs.readFileSync(path.join(process.cwd(), "firestore.rules"), "utf8").replace(/\r\n/g, "\n");
 
 function block(match: string): string {
   const start = rules.indexOf(`match /${match}`);
@@ -63,5 +64,29 @@ describe("blocking stops contact", () => {
     const booking = block("booking_requests/{requestId}");
     expect(booking.match(/allow create:[\s\S]*?;\n/)?.[0]).toContain("notBlockedBy(request.resource.data.caregiverId, request.resource.data.clientId)");
     expect(booking.match(/allow update:[\s\S]*?;\n/)?.[0]).toContain("notBlockedBy(request.resource.data.caregiverId, request.auth.uid)");
+  });
+});
+
+// ── 2026-12-26: the "fix first" items of docs/reports/2026-12-25-security-gaps-PRIVATE.md ──
+
+describe("caregivers: the gate fields are server-only (security gap #1)", () => {
+  const b = block("caregivers/{caregiverId}");
+  const update = b.slice(b.indexOf("allow update:"), b.indexOf("allow delete:"));
+
+  it.each(["status", "membershipStatus", "membershipPaid", "clearedForFamilies", "backgroundCheckComplete", "approvedAt"])(
+    "a care provider cannot change %s on their own record", (field) => {
+      expect(update).toMatch(new RegExp("hasAny\\(\\[[^\\]]*'" + field + "'"));
+    });
+
+  it("the wizard's one stamp survives: onboardingStatus may be set only to profile_complete", () => {
+    expect(update).toMatch(/hasAny\(\['onboardingStatus'\]\)\s*\|\| request\.resource\.data\.onboardingStatus == 'profile_complete'/);
+  });
+});
+
+describe("publicCaregiverProfiles: coordinates and ZIP are not public (security gap #4)", () => {
+  const b = block("publicCaregiverProfiles/{caregiverId}");
+  it("reads need sign-in; the logged-out share page goes through the callable", () => {
+    expect(b).toMatch(/allow read:\s*if isAuthenticated\(\);/);
+    expect(b).not.toMatch(/allow read:\s*if true;/);
   });
 });

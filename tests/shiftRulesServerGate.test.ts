@@ -43,12 +43,14 @@ describe('firestore.rules — shifts: caregiver status transitions are server-ow
     // moved to the server (onBookingAmendmentAccepted), so a caregiver may only
     // CREATE a 'scheduled' visit of their own — never one in any other status.
     // The family's pending extra-visit request create is unchanged.
-    it('a caregiver can create only a scheduled visit of their own; the family keeps the pending extra-visit create', () => {
+    // 2026-12-26 (security gap #2): no browser path creates a visit any more — the server writes them
+    // as admin — so the create is closed outright. A visit created from the browser would otherwise be
+    // billed by the 24-hour auto-approval with no booking behind it.
+    it('nobody can create a visit from the browser', () => {
         const create = shifts.slice(shifts.indexOf('allow create:'), shifts.indexOf('allow read:'));
-        expect(create).toMatch(/\(request\.resource\.data\.caregiverId == request\.auth\.uid &&\s*request\.resource\.data\.status == 'scheduled'\)/);
-        // The pre-2026-10-11 grant (any status for the caregiver's own caregiverId) is gone.
-        expect(create).not.toMatch(/request\.resource\.data\.caregiverId == request\.auth\.uid \|\|/);
-        expect(create).toMatch(/request\.resource\.data\.clientId == request\.auth\.uid &&\s*request\.resource\.data\.status == 'pending' &&\s*request\.resource\.data\.createdBy == 'client'/);
+        expect(create).toMatch(/allow create: if false;/);
+        expect(create).not.toMatch(/request\.resource\.data\.caregiverId == request\.auth\.uid/);
+        expect(create).not.toMatch(/createdBy == 'client'/);
     });
 });
 

@@ -1,6 +1,7 @@
 import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
 import { alertIsFromBlocked } from "./utils/contactBlocks";
+import { requireAdmin } from "./admin/requireAdmin";
 
 // Initialize admin if not already done
 if (!admin.apps.length) {
@@ -155,6 +156,12 @@ export const sendAppointmentReminder = functions.https.onCall(
         "invalid-argument",
         "Missing required fields"
       );
+    }
+
+    // Security gap #3 (2026-12-25 note, fixed 2026-12-26): any signed-in user could push any wording
+    // to any user. A person may only target their own devices; anyone else needs the admin role.
+    if (userId !== context.auth.uid) {
+      await requireAdmin(context);
     }
 
     try {

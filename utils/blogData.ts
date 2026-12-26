@@ -30,7 +30,7 @@ export const blogArticles: BlogArticle[] = [
       },
       {
         heading: 'Traditional Agencies vs. Direct-Match Platforms',
-        body: `Traditional home care agencies in San Jose charge $38–$55/hr to families — but the caregiver typically receives only $18–$22/hr. The difference (20–35%) goes to the agency's overhead, recruitment, and profit margin.\n\nDirect-match platforms like RosalyCares connect families with pre-vetted caregivers directly. Families pay $22–$35/hr directly to caregivers. The platform charges a low monthly membership fee ($29.95/mo) rather than a per-hour markup.\n\nFor a family using 30 hours of care per week, that difference can add up to $700–$1,200 per month in savings — without sacrificing care quality.`
+        body: `Traditional home care agencies in San Jose charge $38–$55/hr to families — but the caregiver typically receives only $18–$22/hr. The difference (20–35%) goes to the agency's overhead, recruitment, and profit margin.\n\nDirect-match platforms like RosalyCares connect families with background-checked care providers directly. Families pay $22–$35/hr directly to caregivers. The platform charges a low monthly membership fee ($9.99/mo) plus a 14.99% service fee on each visit.\n\nFor a family using 30 hours of care per week, that difference can add up to $700–$1,200 per month in savings — without sacrificing care quality.`
       },
       {
         heading: 'What Affects the Price',

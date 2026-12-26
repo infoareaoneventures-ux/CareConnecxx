@@ -244,11 +244,24 @@ service cloud.firestore {
             !request.resource.data.diff(resource.data).affectedKeys().hasAny(['bio'])
             || isValidBio(request.resource.data.bio)
           )
+          // Security gap #1 (2026-12-25 note, fixed 2026-12-26): the fields the family-visibility rule and the
+          // site gates read are written ONLY by the webhooks / the team (Admin SDK bypasses rules). The one
+          // owner write that exists is the wizard's bio save stamping onboardingStatus = 'profile_complete'.
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['onboardingStatus'])
+            || request.resource.data.onboardingStatus == 'profile_complete'
+          )
           && (
             !request.resource.data.diff(resource.data).affectedKeys()
               .hasAny([
                 'verified',
                 'backgroundCheckStatus',
+                'backgroundCheckComplete',
+                'status',
+                'membershipStatus',
+                'membershipPaid',
+                'clearedForFamilies',
+                'approvedAt',
                 'stripeAccountId',
                 'chargesEnabled',
                 'payoutsEnabled',
@@ -364,7 +377,10 @@ service cloud.firestore {
     }
 
     match /publicCaregiverProfiles/{caregiverId} {
-      allow read: if true;
+      // Security gap #4 (2026-12-25 note, fixed 2026-12-26): the projection carries lat/lng/zipCode for the
+      // nearby search, so it is for signed-in users only. The logged-out share page (/p/:id,
+      // /care-provider/:id) reads through v1-publicCaregiverProfile, not this collection.
+      allow read: if isAuthenticated();
       allow write: if false;
     }
     
@@ -886,13 +902,11 @@ service cloud.firestore {
       // onBookingAmendmentAccepted in functions/src/scheduled/shiftGenerator.ts;
       // every other status is written by the server as admin).
       // Client can create a pending extra-visit request (createdBy == 'client')
-      allow create: if isAuthenticated() && (
-        (request.resource.data.caregiverId == request.auth.uid &&
-         request.resource.data.status == 'scheduled') ||
-        (request.resource.data.clientId == request.auth.uid &&
-         request.resource.data.status == 'pending' &&
-         request.resource.data.createdBy == 'client')
-      );
+      // Security gap #2 (2026-12-25 note, fixed 2026-12-26): a visit record created from the browser
+      // would be billed by the 24-hour auto-approval with no booking behind it. No site code creates
+      // visits (services/visitRequestService.ts only reads them; shiftGenerator.ts and the queues
+      // write them as admin), so the browser create is closed outright.
+      allow create: if false;
 
       // Both parties and admin can read
       allow read: if isAuthenticated() && (

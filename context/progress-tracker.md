@@ -2,7 +2,7 @@
 
 > Update this file after every meaningful implementation change. This is the one living "where we are" doc â€” it replaces the scattered point-in-time reports that used to live under `docs/archive/` (deleted in the 2026-06-21 cleanup pass; recoverable from git history if ever needed).
 
-## 2026-12-18 — "No card needed" switch for test accounts (NOT DEPLOYED; needs functions + hosting + firestore rules)
+## 2026-12-18 — "No card needed" switch for test accounts (DEPLOYED 2026-12-18: rules + hosting + functions, from main cd9565d4; 154 functions updated, 0 failed, 7 legacy untouched)
 - Founders: a test family approved through admin (identity + membership) has no card saved with Stripe, so a booking request stopped at "I need a card on file". Families who pay the membership through Stripe Checkout already have the card saved, so they never see that step.
 - Admin → client → Field Overrides gains "Card before booking: Required / Not needed (test)", which writes `users/{uid}.noCardNeeded`. Only an admin can set it (`firestore.rules` blocks it on the owner's create and update).
 - `noCardNeededFor(uid)` (`functions/src/stripe.ts`). Rosaly's `holdForCard` lets the request through when it is set. `v1-getPaymentMethodStatus` returns `noCardNeeded`, and the site's `ensureCardOnFile` (Send Booking) does the same.

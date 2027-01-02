@@ -70,13 +70,10 @@ export const uploadPageMeta = functions.runWith({}).https.onRequest(async (req, 
   }
 
   try {
-    html = injectProfileMeta(html, buildUploadMeta(req.path));
-    // The upload routes are onboarding-only utility pages — keep them out of
-    // search results (the OG tags exist for messaging preview cards, not SEO).
-    html = html.replace(
-      /<\/head>/i,
-      `  <meta name="robots" content="noindex" />\n  </head>`
-    );
+    // An upload / consent card is a page, not a person: og:type "website". The injector marks it
+    // noindex (exactly one robots tag) and strips any canonical or schema the template could carry —
+    // the routes are onboarding-only utility pages; the OG tags exist for messaging preview cards, not SEO.
+    html = injectProfileMeta(html, buildUploadMeta(req.path), "website");
   } catch (err) {
     // Metadata is progressive enhancement — serve the plain SPA on any failure.
     console.error("uploadPageMeta: meta injection failed:", (err as Error)?.message);

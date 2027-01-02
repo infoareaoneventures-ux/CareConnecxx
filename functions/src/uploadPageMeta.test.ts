@@ -51,8 +51,12 @@ describe("buildUploadMeta", () => {
       <meta property="og:image" content="https://www.rosalycares.com/icon-512.png" />
       <meta property="og:url" content="https://www.rosalycares.com/" />
       </head><body><div id="root"></div></body></html>`;
-    const out = injectProfileMeta(html, buildUploadMeta("/upload/transport"));
+    const out = injectProfileMeta(html, buildUploadMeta("/upload/transport"), "website");
     expect(out).toContain("<title>No documents needed — RosalyCares</title>");
     expect(out).toMatch(/og:title" content="No documents needed — RosalyCares"/);
+    // 2027-01-02: a card is a page, not a person; noindex exactly once; the home canonical never survives.
+    expect(out).toContain('property="og:type" content="website"');
+    expect(out.match(/name="robots"/g)).toHaveLength(1);
+    expect(out).not.toContain('rel="canonical"');
   });
 });

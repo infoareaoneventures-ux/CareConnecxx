@@ -20,6 +20,7 @@ import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
 import { getAppUrl } from "./config/appUrl";
 import { fetchWithTimeout } from "./utils/httpTimeout";
+import { isCaregiverClearedForFamilies } from "./utils/caregiverEligibility";
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -74,17 +75,27 @@ function setMetaTag(
   );
 }
 
-/** Pure tag-swap — exported for unit tests. */
-export function injectProfileMeta(html: string, meta: ProfileMeta): string {
+/**
+ * Pure tag-swap — exported for unit tests.
+ *
+ * Public search fix (2027-01-02): a texted link is a preview card, never a search result. The page
+ * is marked noindex, and anything the neutral shell must not carry — the home page's canonical and
+ * JSON-LD — is stripped in case an older template is ever served. og:type is "profile" for a person
+ * and "website" for the upload / consent cards.
+ */
+export function injectProfileMeta(html: string, meta: ProfileMeta, ogType: "profile" | "website" = "profile"): string {
   let out = html.replace(
     /<title>[\s\S]*?<\/title>/i,
     () => `<title>${escapeHtml(meta.title)}</title>`
   );
+  out = out.replace(/\s*<link\s+rel="canonical"[^>]*>/gi, "");
+  out = out.replace(/\s*<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
+  out = setMetaTag(out, "name", "robots", "noindex, follow");
   out = setMetaTag(out, "property", "og:title",       meta.title);
   out = setMetaTag(out, "property", "og:description", meta.description);
   out = setMetaTag(out, "property", "og:image",       meta.image);
   out = setMetaTag(out, "property", "og:url",         meta.url);
-  out = setMetaTag(out, "property", "og:type",        "profile");
+  out = setMetaTag(out, "property", "og:type",        ogType);
   out = setMetaTag(out, "name", "twitter:title",       meta.title);
   out = setMetaTag(out, "name", "twitter:description", meta.description);
   out = setMetaTag(out, "name", "twitter:image",       meta.image);
@@ -141,12 +152,15 @@ export async function getIndexHtml(): Promise<string> {
   if (indexCache && Date.now() - indexCache.fetchedAt < INDEX_CACHE_TTL_MS) {
     return indexCache.html;
   }
-  // /index.html is a real static file in dist, so hosting serves it directly —
-  // this never re-enters the /p/** rewrite.
-  const res = await fetchWithTimeout(`${getAppUrl()}/index.html`, { method: "GET" });
-  if (!res.ok) throw new Error(`index.html fetch failed: ${res.status}`);
+  // Public search fix (2027-01-02): the template is the NEUTRAL app shell (dist/app.html — noindex,
+  // no canonical, no home-page schema), not the home page, so a texted card never claims to be the
+  // home page. Both are real static files in dist, so hosting serves them directly — this never
+  // re-enters the /p/** rewrite. /index.html remains the fallback for a deploy that predates the shell.
+  let res = await fetchWithTimeout(`${getAppUrl()}/app.html`, { method: "GET" });
+  if (!res.ok) res = await fetchWithTimeout(`${getAppUrl()}/index.html`, { method: "GET" });
+  if (!res.ok) throw new Error(`template fetch failed: ${res.status}`);
   const html = await res.text();
-  if (!html.includes("</head>")) throw new Error("index.html fetch returned unexpected content");
+  if (!html.includes("</head>")) throw new Error("template fetch returned unexpected content");
   indexCache = { html, fetchedAt: Date.now() };
   return html;
 }
@@ -171,8 +185,10 @@ export const caregiverProfileMeta = functions.runWith({}).https.onRequest(async 
     if (DOC_ID_RE.test(id)) {
       const snap = await db.collection("caregivers").doc(id).get();
       const cg = snap.data();
-      if (cg && cg.profileVisibility !== "hidden") {
-        html = injectProfileMeta(html, buildProfileMeta(id, cg));
+      // The same criteria the profile page itself applies (utils/caregiverEligibility, 2027-01-02):
+      // a hidden, missing, or not-yet-cleared record gets the plain neutral shell — no name, no photo.
+      if (cg && cg.profileVisibility !== "hidden" && isCaregiverClearedForFamilies(cg)) {
+        html = injectProfileMeta(html, buildProfileMeta(id, cg), "profile");
       }
     }
   } catch (err) {
@@ -180,6 +196,8 @@ export const caregiverProfileMeta = functions.runWith({}).https.onRequest(async 
     console.error("caregiverProfileMeta: meta injection failed:", (err as Error)?.message);
   }
 
-  res.set("Cache-Control", "public, max-age=300, s-maxage=600");
+  // Never cache a personal preview in a shared cache: a profile that turns hidden or loses its
+  // clearance must stop previewing at once (2027-01-02). The template itself is cached in-module.
+  res.set("Cache-Control", "private, no-store");
   res.status(200).type("text/html; charset=utf-8").send(html);
 });

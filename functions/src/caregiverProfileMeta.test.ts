@@ -104,4 +104,23 @@ describe("injectProfileMeta", () => {
     });
     expect(out).not.toContain("<script>alert(1)</script>");
   });
+
+  // Public search fix (2027-01-02): a texted card is never a search result, and never claims to be the home page.
+  it("marks the page noindex (one robots tag) and strips a home-page canonical and schema if the template carries them", () => {
+    const home = INDEX_HTML.replace("</head>", `<link rel="canonical" href="https://www.rosalycares.com/" />
+    <script type="application/ld+json" id="rosaly-page-jsonld">{"@type":"WebSite"}</script>
+    <meta name="robots" content="index, follow" />
+    </head>`);
+    const out = injectProfileMeta(home, meta);
+    expect(out).not.toContain('rel="canonical"');
+    expect(out).not.toContain("application/ld+json");
+    expect(out.match(/name="robots"/g)).toHaveLength(1);
+    expect(out).toContain('name="robots" content="noindex, follow"');
+    expect(out).toContain('property="og:url" content="https://www.rosalycares.com/p/cg123"');
+  });
+
+  it("og:type is profile for a person and website for an upload or consent card", () => {
+    expect(injectProfileMeta(INDEX_HTML, meta)).toContain('property="og:type" content="profile"');
+    expect(injectProfileMeta(INDEX_HTML, meta, "website")).toContain('property="og:type" content="website"');
+  });
 });

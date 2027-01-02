@@ -1,7 +1,8 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useToasts } from './context/ToastContext';
 import { pageTitleFor } from './utils/pageTitle';
-const HOME_TITLE = typeof document !== 'undefined' ? document.title : 'RosalyCares'; // the title in index.html, kept for the home page
+import { appPage, publicPageFor } from './utils/publicPages';
+import { applyPageHead } from './utils/headManager';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { ViewType } from './types';
 
@@ -189,9 +190,16 @@ const AdminRoute: React.FC<{ element: React.ReactElement }> = ({ element }) => {
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  // Each page gets its own tab title ("Calendar · Evia"); the home page keeps the one in index.html.
+  // ONE owner of the document head (public search fix, 2027-01-02): a public page (home, blog, guides,
+  // legal) gets its full head from utils/publicPages — the same description the build wrote into its
+  // static HTML — and every app screen gets its tab title ("Calendar · RosalyCares"), noindex, and
+  // no canonical or schema, so nothing from the previous page lingers after in-app navigation.
+  // A blog slug that is not built in is resolved by BlogPage itself (it applies its own head once loaded).
   useEffect(() => {
-    document.title = pageTitleFor(location.pathname) ?? HOME_TITLE;
+    const page = publicPageFor(location.pathname);
+    if (page) { applyPageHead(page); return; }
+    if (location.pathname.startsWith('/blog/')) return; // BlogPage owns the head for a non-built-in slug
+    applyPageHead(appPage(pageTitleFor(location.pathname) ?? 'RosalyCares'));
   }, [location.pathname]);
   const {
     isLoading, authResolved, authRecovery, retryAuth, signOutFromRecovery,

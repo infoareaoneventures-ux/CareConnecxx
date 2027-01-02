@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowLeft, Home, Search } from 'lucide-react';
 import { ViewType } from '../types';
 import { Button } from './ui/Button';
-import { SEO } from './SEO';
 import { useCareConnex } from '../context/CareConnexContext';
 
 interface NotFoundProps {
@@ -20,12 +19,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onNavigate }) => {
   const signedIn = dashboardPath !== null;
   return (
     <div className="min-h-screen bg-paper-50 flex items-center justify-center px-4">
-      <SEO
-        title="Page Not Found"
-        description="Sorry, the page you're looking for doesn't exist. Return to RosalyCares home or search for care providers."
-        noindex={true}
-      />
-      
+      {/* The head (noindex, no canonical) comes from App's head owner: an unknown path is an app screen. */}
       <div className="max-w-md w-full text-center">
         <div className="mb-8">
           <div className="text-9xl font-display font-semibold text-ink-400 mb-4">404</div>

@@ -3,10 +3,12 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Clock, Tag, ArrowRight } from 'lucide-react';
 import { BloomMark } from '../ui/BloomMark';
 import { ViewType } from '../../types';
-import { SEO } from '../SEO';
 import { Footer } from '../landing/Footer';
 import { blogArticles, getBlogArticle, BlogArticle } from '../../utils/blogData';
+import { parseArticleBody } from '../../utils/blogFormat';
 import { blogService, BlogPost } from '../../services/blogService';
+import { appPage, articlePage } from '../../utils/publicPages';
+import { applyPageHead } from '../../utils/headManager';
 import { Button } from '../ui/Button';
 
 interface BlogPageProps {
@@ -30,33 +32,71 @@ function firestorePostToArticle(post: BlogPost): BlogArticle {
   };
 }
 
+// The published posts in Firestore (the admin editor's). Four states, never a guess: the five built-in
+// guides render at once; a slug that is not built in waits for this load, shows "not found" only once
+// the load has CONFIRMED it, and offers a retry when the load fails (public search fix, 2027-01-02 —
+// before, a rejected request was swallowed and a valid slug could flash a false "Article not found").
+type PostsState =
+  | { status: 'pending' }
+  | { status: 'ready'; posts: BlogPost[] }
+  | { status: 'failed' };
+
 export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate }) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [firestorePosts, setFirestorePosts] = useState<BlogPost[]>([]);
+  const [posts, setPosts] = useState<PostsState>({ status: 'pending' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    blogService.getPublished().then(setFirestorePosts).catch(() => {});
-  }, []);
+    let cancelled = false; // a late answer after navigating away never lands
+    setPosts({ status: 'pending' });
+    blogService.getPublished().then(
+      loaded => { if (!cancelled) setPosts({ status: 'ready', posts: loaded }); },
+      () => { if (!cancelled) setPosts({ status: 'failed' }); },
+    );
+    return () => { cancelled = true; };
+  }, [attempt]);
 
   const staticSlugs = new Set(blogArticles.map(a => a.slug));
-  const firestoreArticles = firestorePosts
+  const firestoreArticles = (posts.status === 'ready' ? posts.posts : [])
     .filter(p => !staticSlugs.has(p.slug))
     .map(firestorePostToArticle);
   const allArticles = [...blogArticles, ...firestoreArticles].sort(
     (a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()
   );
 
-  const article = slug
-    ? (getBlogArticle(slug) ?? firestoreArticles.find(a => a.slug === slug) ?? null)
-    : null;
+  const builtIn = slug ? getBlogArticle(slug) : undefined;
+  const article = slug ? (builtIn ?? firestoreArticles.find(a => a.slug === slug) ?? null) : null;
+  const loadedArticle = article && !builtIn ? article : null;
+  const confirmedMissing = !!slug && !article && posts.status === 'ready';
+  const unavailable = !!slug && !article && posts.status === 'failed';
+
+  // The head for what App's owner cannot know statically: a Firestore article, or a confirmed miss.
+  useEffect(() => {
+    if (loadedArticle) applyPageHead(articlePage(loadedArticle));
+    else if (confirmedMissing || unavailable) applyPageHead(appPage('Article not found · RosalyCares'));
+  }, [loadedArticle, confirmedMissing, unavailable]);
 
   if (slug && !article) {
     return (
       <div className="min-h-screen bg-paper-50 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-ink-600 mb-4">Article not found.</p>
-          <Button onClick={() => navigate('/blog')}>Back to Blog</Button>
+          {posts.status === 'pending' ? (
+            <p className="text-ink-600">Loading…</p>
+          ) : unavailable ? (
+            <>
+              <p className="text-ink-600 mb-4">We couldn't load this article right now.</p>
+              <div className="flex gap-3 justify-center">
+                <Button onClick={() => setAttempt(n => n + 1)}>Try again</Button>
+                <Button variant="secondary" onClick={() => navigate('/blog')}>Back to Blog</Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-ink-600 mb-4">Article not found.</p>
+              <Button onClick={() => navigate('/blog')}>Back to Blog</Button>
+            </>
+          )}
         </div>
       </div>
     );
@@ -67,23 +107,15 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate }) => {
       {article ? (
         <ArticleView article={article} allArticles={allArticles} onNavigate={onNavigate} />
       ) : (
-        <BlogIndex articles={allArticles} onNavigate={onNavigate} />
+        <BlogIndex articles={allArticles} loadFailed={posts.status === 'failed'} onRetry={() => setAttempt(n => n + 1)} onNavigate={onNavigate} />
       )}
     </div>
   );
 };
 
-const BlogIndex: React.FC<{ articles: BlogArticle[]; onNavigate: (view: ViewType) => void }> = ({ articles, onNavigate }) => {
-  const navigate = useNavigate();
-
+const BlogIndex: React.FC<{ articles: BlogArticle[]; loadFailed: boolean; onRetry: () => void; onNavigate: (view: ViewType) => void }> = ({ articles, loadFailed, onRetry, onNavigate }) => {
   return (
     <>
-      <SEO
-        title="Senior Care Resources & Guides"
-        description="Expert articles on senior care costs, dementia care, hiring caregivers, and respite care in the Bay Area. Free guides for Santa Clara County families."
-        keywords="senior care guide, dementia care Bay Area, in-home care San Jose, respite care Santa Clara County"
-      />
-
       <header className="sticky top-0 z-50 bg-paper-50/95 backdrop-blur-sm border-b hairline">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
           <div className="flex items-center space-x-2 cursor-pointer" onClick={() => onNavigate('landing')}>
@@ -102,6 +134,13 @@ const BlogIndex: React.FC<{ articles: BlogArticle[]; onNavigate: (view: ViewType
             Practical guidance for Bay Area families navigating in-home senior care — from hiring your first caregiver to managing advanced dementia at home.
           </p>
         </div>
+
+        {loadFailed && (
+          <div className="mb-8 flex items-center gap-4 rounded-xl bg-white border hairline p-4 text-sm text-ink-600">
+            <span>Some newer articles couldn't be loaded right now.</span>
+            <Button size="sm" variant="secondary" onClick={onRetry}>Try again</Button>
+          </div>
+        )}
 
         <div className="grid md:grid-cols-2 gap-8">
           {articles.map(article => (
@@ -142,30 +181,8 @@ const BlogIndex: React.FC<{ articles: BlogArticle[]; onNavigate: (view: ViewType
 };
 
 const ArticleView: React.FC<{ article: BlogArticle; allArticles: BlogArticle[]; onNavigate: (view: ViewType) => void }> = ({ article, allArticles, onNavigate }) => {
-  const navigate = useNavigate();
-
   return (
     <>
-      <SEO
-        title={article.title}
-        description={article.metaDescription}
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: article.title,
-          description: article.metaDescription,
-          author: { '@type': 'Organization', name: 'RosalyCares' },
-          publisher: {
-            '@type': 'Organization',
-            name: 'RosalyCares',
-            logo: { '@type': 'ImageObject', url: 'https://www.rosalycares.com/icon-512.png' }
-          },
-          datePublished: article.publishDate,
-          dateModified: article.publishDate,
-          mainEntityOfPage: { '@type': 'WebPage', '@id': `https://www.rosalycares.com/blog/${article.slug}` }
-        }}
-      />
-
       <header className="sticky top-0 z-50 bg-paper-50/95 backdrop-blur-sm border-b hairline">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
           <div className="flex items-center gap-3">
@@ -206,33 +223,27 @@ const ArticleView: React.FC<{ article: BlogArticle; allArticles: BlogArticle[]; 
           </p>
         </div>
 
-        {/* Article body */}
+        {/* Article body — the same parser the build uses for the static HTML (utils/blogFormat.ts) */}
         <div className="prose prose-slate max-w-none">
           {article.sections.map((section, i) => (
             <section key={i} className="mb-10">
               <h2 className="font-display text-xl font-semibold text-ink-900 tracking-[-0.02em] mb-4">{section.heading}</h2>
               <div className="text-ink-600 leading-relaxed space-y-4">
-                {section.body.split('\n\n').map((para, j) => {
-                  if (para.startsWith('**') && para.includes(':**')) {
-                    const parts = para.split('\n');
-                    return (
-                      <div key={j} className="space-y-2">
-                        {parts.map((line, k) => {
-                          const boldMatch = line.match(/^\*\*(.+?)\*\*:?\s*(.*)/);
-                          if (boldMatch) {
-                            return (
-                              <p key={k}>
-                                <strong className="text-ink-900">{boldMatch[1]}:</strong>{boldMatch[2] ? ` ${boldMatch[2]}` : ''}
-                              </p>
-                            );
-                          }
-                          return line ? <p key={k}>{line}</p> : null;
-                        })}
-                      </div>
-                    );
-                  }
-                  return <p key={j}>{para}</p>;
-                })}
+                {parseArticleBody(section.body).map((block, j) =>
+                  block.kind === 'paragraph' ? (
+                    <p key={j}>{block.text}</p>
+                  ) : (
+                    <div key={j} className="space-y-2">
+                      {block.items.map((item, k) => (
+                        <p key={k}>
+                          {item.label ? <strong className="text-ink-900">{item.label}:</strong> : null}
+                          {item.label && item.text ? ' ' : ''}
+                          {item.text}
+                        </p>
+                      ))}
+                    </div>
+                  )
+                )}
               </div>
             </section>
           ))}

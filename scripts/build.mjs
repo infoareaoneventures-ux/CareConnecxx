@@ -47,3 +47,12 @@ function run(args) {
 
 run(['exec', '--', 'tsc', '--noEmit']);
 run(['exec', '--', 'vite', 'build']);
+
+// Public search fix (2027-01-02): one static HTML file per public page, the neutral app shell, the
+// 404 page and sitemap.xml — generated from dist/index.html (see scripts/prerender.ts). esbuild
+// bundles the TypeScript with the shared page descriptors; the bundle is a build artifact.
+run(['exec', '--', 'esbuild', 'scripts/prerender.ts', '--bundle', '--platform=node', '--format=esm', '--target=node22', '--log-level=warning', '--outfile=dist/.prerender.mjs']);
+const prerender = spawnSync(process.execPath, ['dist/.prerender.mjs', 'dist'], { stdio: 'inherit', env });
+fs.rmSync('dist/.prerender.mjs', { force: true });
+if (prerender.error) throw prerender.error;
+if (prerender.status !== 0) process.exit(prerender.status ?? 1);

@@ -3,6 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { PRIMARY_SERVICES, serviceLabel } from "../components/caregiver/signup/constants";
 import { PREVIEW_MESSAGES } from "../components/landing/TextPreview";
+import { renderSitemapXml } from "../utils/publicPages";
 
 // Public (logged-out) copy — the founder's standing wording rules (2026-10-04
 // public-pages sweep, 2026-10-12 one-page rebuild, 2026-12-03 refresh). The
@@ -42,9 +43,7 @@ const LANDING_FILES = [
   "components/landing/TrustSafetySection.tsx",
   "components/landing/ServicesSection.tsx",
   "components/landing/Footer.tsx",
-  "components/NotFound.tsx",
-  "components/SEO.tsx",
-  "index.html",
+  "components/NotFound.tsx",  "index.html",
 ];
 
 const LEGAL_FILES = [
@@ -180,7 +179,7 @@ describe("the blog is back", () => {
     expect(app).toContain('path="/blog/:slug"');
     for (const f of ["components/pages/BlogPage.tsx", "utils/blogData.ts", "components/landing/BlogSection.tsx"]) expect(exists(f), f).toBe(true);
     expect(read("components/LandingView.tsx")).toContain("<BlogSection />");
-    expect(read("public/sitemap.xml")).toContain("https://www.rosalycares.com/blog</loc>");
+    expect(renderSitemapXml()).toContain("https://www.rosalycares.com/blog</loc>");
   });
 });
 
@@ -243,7 +242,7 @@ describe("the placeholder public pages stay removed", () => {
 
   it("robots.txt and the sitemap no longer advertise them", () => {
     const robots = read("public/robots.txt");
-    const sitemap = read("public/sitemap.xml");
+    const sitemap = renderSitemapXml();
     for (const p of ["/how-it-works", "/pricing", "/trust", "/care/", "/family-faq", "/help", "/insurance"]) {
       expect(robots, p).not.toContain(`Allow: ${p}`);
       expect(sitemap, p).not.toContain(`rosalycares.com${p}`);
@@ -274,15 +273,23 @@ describe("Privacy and Terms", () => {
 // COPY, so comments, imports and identifier/path/kebab contexts are excluded.
 describe("the public page and the legal pages say \"care provider\", never \"caregiver\"", () => {
   const CAREGIVER_IN_COPY = /(?<![\w/\-])caregiv(?:er|ers|ing)(?![\w\-])/i;
-  for (const rel of [...LANDING_FILES, ...LEGAL_FILES, "public/manifest.json", "public/sitemap.xml"]) {
+  for (const rel of [...LANDING_FILES, ...LEGAL_FILES, "public/manifest.json"]) {
     it(`${rel}: no "caregiver" in visible copy`, () => {
       expect(copyOf(read(rel)).match(CAREGIVER_IN_COPY), rel).toBeNull();
     });
   }
 
+  it("the generated sitemap (2027-01-02) has no \"caregiver\" and lists no sign-in or signup form", () => {
+    const xml = renderSitemapXml();
+    expect(xml.match(CAREGIVER_IN_COPY)).toBeNull();
+    expect(xml).not.toContain("/login");
+    expect(xml).not.toContain("/start");
+    expect(xml).toContain("https://www.rosalycares.com/blog/respite-care-santa-clara-county</loc>");
+  });
+
   it("the site's signup link says role=care-provider; /start still accepts role=caregiver for the links already texted", () => {
     expect(copyOf(read("App.tsx"))).not.toMatch(/\/start\?role=caregiver\b/);
-    expect(read("public/sitemap.xml")).toContain("/start?role=care-provider");
+    expect(read("components/landing/Footer.tsx")).toContain("/start?role=care-provider");
     const start = read("components/auth/PhoneSignupPage.tsx");
     expect(start).toContain("'care-provider': 'caregiver'");
     expect(start).toContain("caregiver: 'caregiver'");

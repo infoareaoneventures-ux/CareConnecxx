@@ -1,6 +1,5 @@
 import React from 'react';
 import { ViewType } from '../types';
-import { SEO, generateOrganizationSchema, generateServiceSchema } from './SEO';
 
 // The ONE public page (founder, 2026-10-12): hero, "look into before you
 // book", the eight services, a minimal footer. The other marketing sections
@@ -28,24 +27,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
 
    return (
       <div className="flex flex-col min-h-screen bg-paper-50 font-sans">
-         <SEO
-            title="Find a Care Provider in Santa Clara County"
-            description="RosalyCares connects families in Santa Clara County with local care providers who have completed a background check. Non-medical help at home — start by text or on the site."
-            keywords="senior care, child care, care provider, elderly care, in-home care, companionship, personal care, dementia care, Santa Clara County"
-            schema={{
-              '@context': 'https://schema.org',
-              '@graph': [
-                generateOrganizationSchema(),
-                generateServiceSchema(),
-                {
-                  '@type': 'WebPage',
-                  name: 'RosalyCares - Senior and Child Care Marketplace',
-                  description: 'Connect with local care providers who have completed a background check. Matching by your care needs, schedule and distance.',
-                  url: 'https://www.rosalycares.com/'
-                }
-              ]
-            }}
-         />
+         {/* The head (title, canonical, schema) comes from App's head owner + utils/publicPages (2027-01-02). */}
 
          <SiteHeader />
 
